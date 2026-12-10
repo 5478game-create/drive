@@ -1,0 +1,64 @@
+name: 建置電腦版
+
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 複製網頁到程式內
+        shell: bash
+        run: mkdir -p app && cp ../index.html app/index.html
+      - run: npm install --no-audit --no-fund
+      - name: 打包
+        run: npx electron-builder --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+          if-no-files-found: ignore
+
+  release:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: 發佈到 Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -la out
+          files=$(ls out/*.exe out/*.dmg 2>/dev/null || true)
+          if [ -z "$files" ]; then echo "沒有產生任何安裝檔"; exit 1; fi
+          gh release create "v1.0.${{ github.run_number }}" $files \
+            --repo "${{ github.repository }}" \
+            --title "雲端檔案總管 電腦版 1.0.${{ github.run_number }}" \
+            --notes "Windows：下載 CloudExplorer-Setup（安裝版）或 CloudExplorer-Portable（免安裝，直接執行）。Mac：Apple 晶片下載 mac-arm64.dmg，Intel 下載 mac-x64.dmg。" \
+            --latest

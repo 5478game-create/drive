@@ -75,6 +75,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .hamb{display:none;width:40px;height:40px;border-radius:8px;place-items:center}
 .cmd{display:flex;align-items:center;gap:2px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
 .cmd>*{flex:none}
+.cmd{flex-wrap:wrap;overflow:visible;row-gap:2px}
+@media (max-width:1280px){.cmd .tb:not(.pri) .lb{display:none}.cmd .tb{padding:0 9px}}
 .tb{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 11px;border-radius:7px;white-space:nowrap;font-size:14px;text-decoration:none;color:inherit}
 .tb:hover:not(:disabled){background:var(--hov)}
 .tb:disabled{opacity:.38;cursor:default}
@@ -245,21 +247,21 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   <button class="tb" data-a="addAcc" style="color:#e9ecf8;border:1px solid rgba(255,255,255,.2)"><svg class="i"><use href="#i-new"/></svg>新增 Google 帳號</button>
 </header>
 <nav class="cmd" aria-label="工具列">
-  <button class="tb pri" data-a="menuNew"><svg class="i"><use href="#i-new"/></svg>新增</button>
-  <button class="tb" data-a="menuUpload"><svg class="i"><use href="#i-upload"/></svg>上傳</button>
+  <button class="tb pri" data-a="menuNew"><svg class="i"><use href="#i-new"/></svg><span class="lb">新增</span></button>
+  <button class="tb" data-a="menuUpload"><svg class="i"><use href="#i-upload"/></svg><span class="lb">上傳</span></button>
   <span class="sep"></span>
-  <button class="tb" data-a="cut" title="剪下 (Ctrl+X)"><svg class="i"><use href="#i-cut"/></svg>剪下</button>
-  <button class="tb" data-a="copy" title="複製 (Ctrl+C)"><svg class="i"><use href="#i-copy"/></svg>複製</button>
-  <button class="tb" data-a="paste" title="貼上 (Ctrl+V)"><svg class="i"><use href="#i-paste"/></svg>貼上</button>
-  <button class="tb" data-a="rename" title="重新命名 (F2)"><svg class="i"><use href="#i-rename"/></svg>重新命名</button>
-  <button class="tb" data-a="del" title="移到垃圾桶 (Del)"><svg class="i"><use href="#i-trash"/></svg>刪除</button>
-  <button class="tb" data-a="restore"><svg class="i"><use href="#i-restore"/></svg>還原</button>
-  <button class="tb" data-a="emptyTrash"><svg class="i"><use href="#i-trash"/></svg>清空垃圾桶</button>
+  <button class="tb" data-a="cut" title="剪下 (Ctrl+X)"><svg class="i"><use href="#i-cut"/></svg><span class="lb">剪下</span></button>
+  <button class="tb" data-a="copy" title="複製 (Ctrl+C)"><svg class="i"><use href="#i-copy"/></svg><span class="lb">複製</span></button>
+  <button class="tb" data-a="paste" title="貼上 (Ctrl+V)"><svg class="i"><use href="#i-paste"/></svg><span class="lb">貼上</span></button>
+  <button class="tb" data-a="rename" title="重新命名 (F2)"><svg class="i"><use href="#i-rename"/></svg><span class="lb">重新命名</span></button>
+  <button class="tb" data-a="del" title="移到垃圾桶 (Del)"><svg class="i"><use href="#i-trash"/></svg><span class="lb">刪除</span></button>
+  <button class="tb" data-a="restore"><svg class="i"><use href="#i-restore"/></svg><span class="lb">還原</span></button>
+  <button class="tb" data-a="emptyTrash"><svg class="i"><use href="#i-trash"/></svg><span class="lb">清空垃圾桶</span></button>
   <span class="sep"></span>
-  <button class="tb" data-a="download"><svg class="i"><use href="#i-down"/></svg>下載</button>
-  <button class="tb" data-a="share"><svg class="i"><use href="#i-link"/></svg>取得連結</button>
+  <button class="tb" data-a="download"><svg class="i"><use href="#i-down"/></svg><span class="lb">下載</span></button>
+  <button class="tb" data-a="share"><svg class="i"><use href="#i-link"/></svg><span class="lb">取得連結</span></button>
   <span class="sep"></span>
-  <button class="tb" data-a="menuSort"><svg class="i"><use href="#i-sort"/></svg>排序</button>
+  <button class="tb" data-a="menuSort"><svg class="i"><use href="#i-sort"/></svg><span class="lb">排序</span></button>
   <button class="tb" data-a="viewList" title="詳細資料"><svg class="i"><use href="#i-list"/></svg></button>
   <button class="tb" data-a="viewGrid" title="大圖示"><svg class="i"><use href="#i-grid"/></svg></button>
   <button class="tb" data-a="toggleDet" title="詳細資料窗格"><svg class="i"><use href="#i-panel"/></svg></button>
@@ -664,7 +666,8 @@ function renderDet(){
   if(!c||c.home){d.innerHTML='<h3>首頁</h3><p style="color:var(--mute);font-size:13px">選擇左側的帳號與資料夾開始瀏覽。可以同時登入多個 Google 帳號，在帳號之間複製或移動檔案。</p>';return}
   if(list.length>1){let s=0;for(const f of list)s+=+(f.size||0);d.innerHTML=`<h3>已選取 ${list.length} 個項目</h3><dl><dt>大小</dt><dd>${esc(fmtSize(s))}</dd></dl>`;return}
   const f=list[0];
-  if(!f){d.innerHTML=`<h3>${esc(c.path[c.path.length-1].n)}</h3><dl><dt>帳號</dt><dd>${esc(c.email)}</dd><dt>項目</dt><dd>${shown.length} 個</dd></dl>`;return}
+  if(!f){const a=acc(c.email),q=a&&a.quota;let nd=0,nf=0,sz=0;for(const x of shown){if(isDir(x))nd++;else{nf++;sz+=+(x.size||0)}}
+    d.innerHTML=`<div class="pv"><span class="ic"><svg viewBox="0 0 48 40"><use href="#f-folder"/></svg></span></div><h3>${esc(c.path[c.path.length-1].n)}</h3><dl><dt>帳號</dt><dd>${esc(c.email)}</dd><dt>資料夾</dt><dd>${nd} 個</dd><dt>檔案</dt><dd>${nf} 個</dd><dt>檔案大小</dt><dd>${esc(fmtSize(sz))||'0 位元組'}</dd>${q?`<dt>已用空間</dt><dd>${esc(fmtSize(q.usage))}</dd>`+(q.limit!=null?`<dt>剩餘空間</dt><dd>${esc(fmtSize(Math.max(0,q.limit-q.usage)))} / ${esc(fmtSize(q.limit))}</dd>`:''):''}</dl>${q&&q.limit?`<div class="stack" style="margin-top:12px"><i style="width:${Math.max(.5,q.usage/q.limit*100).toFixed(1)}%;background:var(--acc)"></i></div>`:''}<p style="color:var(--mute);font-size:13px;margin-top:14px">點選檔案可以在這裡看到詳細資料與預覽。</p>`;return}
   const own=f.owners&&f.owners[0];
   d.innerHTML=`<div class="pv">${f.thumbnailLink?`<img src="${esc(f.thumbnailLink)}" alt="" referrerpolicy="no-referrer">`:ico(f)}</div><h3>${esc(f.name)}</h3><dl><dt>類型</dt><dd>${esc(kind(f)[0])}</dd>${isDir(f)?'':`<dt>大小</dt><dd>${isG(f)?'不佔儲存空間':esc(fmtSize(f.size))}</dd>`}${own?`<dt>擁有者</dt><dd>${esc(f.ownedByMe?'我':own.displayName||own.emailAddress)}</dd>`:''}<dt>修改日期</dt><dd>${esc(fmtDate(f.modifiedTime))}</dd><dt>建立日期</dt><dd>${esc(fmtDate(f.createdTime))}</dd><dt>帳號</dt><dd>${esc(c.email)}</dd></dl>
   <div class="acts">${f.webViewLink&&/^https:\/\//.test(f.webViewLink)?`<a class="tb bd" href="${esc(f.webViewLink)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-open"/></svg>在 Google 開啟</a>`:''}${isDir(f)?'':'<button class="tb bd" data-a="download"><svg class="i"><use href="#i-down"/></svg>下載</button>'}</div>`;

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* 雲端檔案總管 — Google Drive 獨立版
+/* 雲端檔案總管 — 多雲端獨立版（Google 雲端硬碟、Dropbox、OneDrive、Box）
    直接以 Google 官方 OAuth 登入，可同時登入多個 Google 帳號。
    使用前請先建立 OAuth 用戶端 ID（見「設定教學.md」），再把 ID 填在第一次開啟時的設定畫面，
    或直接填入下方 script 的 CLIENT_ID_DEFAULT。 */
@@ -61,11 +61,12 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></symbol>
 <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 </defs></svg>
 
 <style>
-.app{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+.app{display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;height:100vh;height:100dvh}
 .top{background:var(--chrome);color:#e9ecf8;display:flex;align-items:center;gap:12px;padding:10px 14px}
 .brand{display:flex;align-items:center;gap:10px;font:800 19px/1 "Red Hat Display","PingFang TC","Microsoft JhengHei",sans-serif;white-space:nowrap}
 .brand .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(145deg,#4f63f0,#2a38a8);display:grid;place-items:center}
@@ -225,6 +226,76 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);display:inline-block;animation:sp .8s linear infinite;vertical-align:middle}
 @keyframes sp{to{transform:rotate(360deg)}}
 .marq{position:absolute;border:1px solid var(--acc);background:rgba(59,79,216,.12);pointer-events:none;z-index:3}
+.pb{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;color:#fff;font:700 10px/1 "Red Hat Text",sans-serif;flex:none}
+.pb.big{width:32px;height:32px;border-radius:8px;font-size:16px}
+.avw{position:relative;flex:none;display:inline-block}
+.avw>.pb{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;font-size:9px;border:2px solid var(--panel);box-sizing:content-box}
+.acc .avw img,.acc .avw .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;object-fit:cover}
+.card header .avw img,.card header .avw .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.nv .pb{margin-left:auto}
+.crumbs .pb{margin:0 2px 0 6px}
+.plist{display:grid;gap:8px}
+.htiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.htile{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.htile:hover{border-color:var(--c);background:var(--hov)}
+.htile .hic{grid-row:span 2;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.htile .hic .i{width:22px;height:22px}
+.htile b{font-size:15px}
+.htile small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hchips,.achips{display:flex;flex-wrap:wrap;gap:8px}
+.achips{margin:0 0 12px}
+.hchip{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:99px;font-size:14px}
+.hchip:hover{background:var(--hov)}.hchip.on{background:var(--sel);border-color:var(--selb);font-weight:600}
+.hchip small{color:var(--mute);font-size:12px}
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-align:left;min-height:56px;width:100%}
+.hrow:hover{background:var(--hov)}.hrow.add{border-style:dashed;color:var(--mute);justify-content:center}
+.hrow .hn{flex:1;display:flex;flex-direction:column;overflow:hidden;line-height:1.3}
+.hrow .hn small{color:var(--mute);font-size:12px}
+.htools{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.htool{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:1px solid var(--line);border-radius:12px;text-align:left}
+.htool:hover{background:var(--hov)}.htool .i{width:22px;height:22px;color:var(--acc);margin-bottom:4px}.htool small{color:var(--mute);font-size:12px}
+.anah{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:24px 0 10px}.anah .ssec{margin:0}.anah span{color:var(--mute);font-size:13px;flex:1}
+.home>p .tb{height:30px;font-size:13px}
+.bars{display:grid;gap:6px;max-width:760px}
+.brow{display:grid;grid-template-columns:70px minmax(0,1fr) 150px;align-items:center;gap:10px;font-size:13px;padding:3px 6px;border-radius:6px}
+.brow[data-cat]{cursor:pointer}.brow[data-cat]:hover{background:var(--hov)}
+.bt{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bt i{display:block;height:100%;border-radius:6px}
+.bv{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.alist{display:grid;gap:4px;max-width:900px}
+.arow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.arow:hover{background:var(--hov)}.arow .an{flex:1;display:flex;flex-direction:column;overflow:hidden;line-height:1.3}
+.arow .an b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arow .an small{color:var(--mute);font-size:12px}
+.arow .as{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.arow input{width:18px;height:18px;flex:none}
+.agrp{border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:6px}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.fbar select{height:36px;border:1px solid var(--line);border-radius:7px;padding:0 8px;background:var(--bg);font-size:14px}
+.fbar .i{color:var(--mute)}.fbar .fcount{color:var(--mute);font-size:13px;margin-left:auto}
+.seg{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 12px}.seg label{display:flex;align-items:center;gap:6px}
+.prev{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:14px;font-size:13px}
+.prev div{display:flex;gap:8px;justify-content:space-between;padding:3px 0}.prev span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prev b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdl{display:grid;gap:4px;margin:0 0 16px;font-size:13px}.hdl dt{color:var(--mute);margin-top:8px}.hdl dd{margin:0;overflow-wrap:anywhere}
+.vrow{display:flex;align-items:center;gap:8px;padding:6px 0}.vrow select{height:34px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.pset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.pset.hl{border-color:var(--acc);box-shadow:0 0 0 3px rgba(59,79,216,.2)}
+.psh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.psh b{flex:1}.psh .ok{color:var(--ok);font-size:13px}.psh .no{color:var(--warn);font-size:13px}.psh a{font-size:13px}
+.pset label{display:block;font-size:13px;color:var(--mute)}.pset .txt{margin:4px 0 8px}.pset .sfine{margin:0}
+.zl{align-self:stretch;justify-self:stretch;padding:16px 20px;background:var(--bg);overflow:auto}.zl ul{list-style:none;padding:0;margin:10px 0 0;font-size:13px}.zl li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid var(--line)}.zl small{color:var(--mute)}.zl .tb{margin-left:12px}
+@media (max-width:640px){.brow{grid-template-columns:56px minmax(0,1fr) 100px}}
+.pdl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0 0 16px;font-size:14px}.pdl dt{color:var(--mute);white-space:nowrap}.pdl dd{margin:0;overflow-wrap:anywhere}
+.nv .cnt{margin-left:auto;color:var(--mute);font-size:12px}
+.arow .nb{opacity:.5}.arow:hover .nb{opacity:1}
+.pvh .tb{height:34px;font-size:13px;padding:0 10px}.pvh .tb.on{background:var(--sel)}
+.pvn{color:var(--mute);font-size:13px;white-space:nowrap;margin-right:4px}
+.pvsel{height:34px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:0 6px}
+.pvb img{transition:transform .2s;cursor:zoom-in}.pvb img.zoom{max-width:none;max-height:none;cursor:zoom-out}
+.ted{align-self:stretch;justify-self:stretch;width:100%;height:100%;border:0;resize:none;padding:18px 20px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);outline:0}
+.aud{display:grid;justify-items:center;gap:14px;padding:30px;text-align:center}.aud audio{width:min(480px,80vw)}
+.aart{width:140px;height:140px;border-radius:20px;background:linear-gradient(145deg,#d6457a,#3b4fd8);display:grid;place-items:center;color:#fff}.aart .i{width:56px;height:56px}
+.fbar select[data-qscope]{margin-left:8px}
+.fl{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}.fl .txt,.fl select{margin-top:4px}.fl select{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;margin-bottom:14px;font-size:15px;color:var(--ink)}
+.frow{display:flex;gap:10px;align-items:flex-start}.frow .tb{height:42px;margin-top:4px}
+.urlrow{display:flex;align-items:center;gap:8px;margin:4px 0}.urlrow code{flex:1;background:var(--panel);padding:8px 10px;border-radius:7px;font-size:14px;overflow-wrap:anywhere}
+.sform{max-width:720px}.sform .frow .txt{margin-bottom:10px}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -242,9 +313,9 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <header class="top">
   <button class="hamb" id="hamb" aria-label="開啟側欄"><svg class="i"><use href="#i-menu"/></svg></button>
   <div class="brand"><span class="logo"><svg class="i"><use href="#i-cloud"/></svg></span>雲端檔案總管</div>
-  <span class="tag">Google Drive・直接登入</span>
+  <span class="tag">Google・Dropbox・OneDrive・Box</span>
   <span class="sp"></span>
-  <button class="tb" data-a="addAcc" style="color:#e9ecf8;border:1px solid rgba(255,255,255,.2)"><svg class="i"><use href="#i-new"/></svg>新增 Google 帳號</button>
+  <button class="tb" data-a="addAcc" style="color:#e9ecf8;border:1px solid rgba(255,255,255,.2)"><svg class="i"><use href="#i-new"/></svg>新增雲端帳號</button>
 </header>
 <nav class="cmd" aria-label="工具列">
   <button class="tb pri" data-a="menuNew"><svg class="i"><use href="#i-new"/></svg><span class="lb">新增</span></button>
@@ -261,6 +332,9 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   <button class="tb" data-a="download"><svg class="i"><use href="#i-down"/></svg><span class="lb">下載</span></button>
   <button class="tb" data-a="share"><svg class="i"><use href="#i-link"/></svg><span class="lb">取得連結</span></button>
   <span class="sep"></span>
+  <button class="tb" data-a="menuTools" title="工具"><svg class="i"><use href="#i-more"/></svg><span class="lb">工具</span></button>
+  <span class="sep"></span>
+  <button class="tb" data-a="toggleFlt" title="篩選 (Ctrl+F)"><svg class="i"><use href="#i-filter"/></svg><span class="lb">篩選</span></button>
   <button class="tb" data-a="menuSort"><svg class="i"><use href="#i-sort"/></svg><span class="lb">排序</span></button>
   <button class="tb" data-a="viewList" title="詳細資料"><svg class="i"><use href="#i-list"/></svg></button>
   <button class="tb" data-a="viewGrid" title="大圖示"><svg class="i"><use href="#i-grid"/></svg></button>
@@ -274,6 +348,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   <button class="nb" data-a="refresh" title="重新整理 (F5)"><svg class="i"><use href="#i-refresh"/></svg></button>
   <label class="srch"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="搜尋這個帳號" aria-label="搜尋"></label>
 </div>
+<div class="fbar" id="fbar" hidden></div>
 <div class="body" id="body">
   <aside class="nav" id="nav" aria-label="帳號與資料夾"></aside>
   <section class="mainw"><div class="main" id="main" tabindex="0" aria-label="檔案清單"></div></section>
@@ -290,122 +365,333 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <script>
 {
 /* ================= 設定 ================= */
-const CLIENT_ID_DEFAULT='444238289631-4hhqq8hmc6kpm4pf2lvhoqsjhonh4i2m.apps.googleusercontent.com';            // 可直接填入你的 OAuth 用戶端 ID，例如 '1234-abc.apps.googleusercontent.com'
-const SCOPE='https://www.googleapis.com/auth/drive';
-const API='https://www.googleapis.com/drive/v3';
-const UPL='https://www.googleapis.com/upload/drive/v3';
 const FOLDER='application/vnd.google-apps.folder';
 const GDOC='application/vnd.google-apps.';
-const FIELDS='id,name,mimeType,size,quotaBytesUsed,modifiedTime,createdTime,starred,trashed,parents,webViewLink,iconLink,thumbnailLink,hasThumbnail,ownedByMe,owners(displayName,emailAddress),capabilities(canEdit,canRename,canTrash,canDelete,canDownload,canAddChildren,canCopy,canShare,canUntrash),shortcutDetails(targetId,targetMimeType),driveId';
+const GSCOPE='https://www.googleapis.com/auth/drive';
+const GAPI='https://www.googleapis.com/drive/v3';
+const GUPL='https://www.googleapis.com/upload/drive/v3';
+const GFIELDS='id,name,mimeType,size,quotaBytesUsed,modifiedTime,createdTime,starred,trashed,parents,webViewLink,thumbnailLink,md5Checksum,ownedByMe,owners(displayName,emailAddress),capabilities(canEdit,canRename,canTrash,canDelete,canDownload,canAddChildren,canCopy,canShare,canUntrash),shortcutDetails(targetId,targetMimeType),driveId';
+/* 各家雲端的應用程式 ID（可在「設定」中修改）。Box 的 client secret 只存在你的瀏覽器，不要寫進這個檔案。 */
+const CFG0={google:'444238289631-4hhqq8hmc6kpm4pf2lvhoqsjhonh4i2m.apps.googleusercontent.com',dropbox:'',onedrive:'',box:'',boxSecret:''};
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('gfx.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('gfx.'+k,JSON.stringify(v))}catch{}}};
 const SS={get(k,d){try{const v=sessionStorage.getItem('gfx.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{sessionStorage.setItem('gfx.'+k,JSON.stringify(v))}catch{}}};
-const S={cid:LS.get('cid','')||CLIENT_ID_DEFAULT,accs:LS.get('accs',[]),tok:SS.get('tok',{}),open:new Set(LS.get('openAcc',[])),
+const oldCid=LS.get('cid','');
+const S={cfg:{...CFG0,...(oldCid?{google:oldCid}:{}),...LS.get('cfg',{})},
+  accs:LS.get('accs',[]).map(a=>({...a,prov:a.prov||'google',mail:a.mail||a.email})),tok:SS.get('tok',{}),open:new Set(LS.get('openAcc',[])),
   cur:null,items:[],sel:new Set(),anchor:null,view:LS.get('view','list'),sort:LS.get('sort',{k:'n',d:1}),details:LS.get('details',true),
-  q:'',clip:null,loading:false,err:'',hist:[],hi:-1,xfers:[],drives:{},ren:null,next:null,quotaBusy:new Set()};
-const saveAccs=()=>{LS.set('accs',S.accs.map(a=>({email:a.email,name:a.name,photo:a.photo,quota:a.quota,qAt:a.qAt})));LS.set('openAcc',[...S.open])};
+  q:'',clip:null,loading:false,err:'',hist:[],hi:-1,xfers:[],drives:{},ren:null,quotaBusy:new Set(),
+  pins:LS.get('pins',[]),favs:LS.get('favs',[]),recent:LS.get('recentOpen',[]),player:{rep:'off',shuf:false,rate:1},slide:false,qScope:'all',vset:{thumbs:true,confirm:true,warn:90,theme:'auto',df:'full',unit:'gb',hidden:false,...LS.get('vset',{})},flt:{on:false,type:'',date:'',size:''},scan:{},scanBusy:new Set(),homeAcc:LS.get('homeAcc',''),anaSel:new Set(),warned:new Set()};
+const saveAccs=()=>{LS.set('accs',S.accs.map(a=>({email:a.email,prov:a.prov,mail:a.mail,name:a.name,photo:a.photo,quota:a.quota,qAt:a.qAt,root:a.root,ntype:a.ntype})));LS.set('openAcc',[...S.open])};
 const saveTok=()=>SS.set('tok',S.tok);
-const acc=email=>S.accs.find(a=>a.email===email);
-const tokOk=email=>{const t=S.tok[email];return!!(t&&t.exp>Date.now()+60000)};
+const saveCfg=()=>LS.set('cfg',S.cfg);
+const acc=key=>S.accs.find(a=>a.email===key);
+const tokOk=key=>{const a=acc(key);if(a&&PROV[a.prov]&&PROV[a.prov].noAuth)return!!NATIVE;const t=S.tok[key];return!!(t&&t.exp>Date.now()+60000)};
+const rootOf=k=>{const P=PV(k);return P.rootOf?P.rootOf(k):P.root};
+const NATIVE=window.native&&typeof window.native.call==='function'?window.native:null;
+const nat=(op,a)=>NATIVE?NATIVE.call(op,a).catch(e=>{throw{message:String(e&&e.message||e)}}):Promise.reject({message:'這個功能只有電腦版可以使用'});
+const connOf=k=>k==='local:pc'?'local':k.slice(4);
+const PV=key=>PROV[(acc(key)||{}).prov||'google'];
+const mailOf=key=>{const a=acc(key);return a?a.mail||a.email:key};
 
 /* ================= 格式 ================= */
-const fmtSize=b=>{if(b==null||b==='')return'';b=+b;if(b<1024)return b+' 位元組';const u=['KB','MB','GB','TB','PB'];let i=-1;do{b/=1024;i++}while(b>=1024&&i<4);return(b<10?b.toFixed(1):Math.round(b))+' '+u[i]};
+const fmtSize=b=>{if(b==null||b==='')return'';b=+b;const u0=S.vset.unit,base=u0==='dec'?1000:1024;if(b<base)return b+' 位元組';const u=u0==='gib'?['KiB','MiB','GiB','TiB','PiB']:['KB','MB','GB','TB','PB'];let i=-1;do{b/=base;i++}while(b>=base&&i<4);return(b<10?b.toFixed(1):Math.round(b))+' '+u[i]};
 const pad=v=>String(v).padStart(2,'0');
-const fmtDate=s=>{if(!s)return'';const d=new Date(s);return`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtDate=s=>{if(!s)return'';const d=new Date(s);if(isNaN(d))return'';const df=S.vset.df,hm=`${pad(d.getHours())}:${pad(d.getMinutes())}`;if(df==='rel'){const t0=new Date();t0.setHours(0,0,0,0);const diff=(t0-d)/864e5;if(d>=t0)return'今天 '+hm;if(diff<1)return'昨天 '+hm;if(diff<7)return Math.ceil(diff)+' 天前'}const day=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;return df==='short'?day:`${day} ${hm}`};
+const applyTheme=()=>{document.documentElement.style.colorScheme=S.vset.theme==='auto'?'':S.vset.theme};
 const ext=n=>{const m=/\.([^.\/]+)$/.exec(n||'');return m?m[1].toLowerCase():''};
 const isDir=f=>f.mimeType===FOLDER||(f.shortcutDetails&&f.shortcutDetails.targetMimeType===FOLDER);
 const isG=f=>f.mimeType&&f.mimeType.startsWith(GDOC)&&f.mimeType!==FOLDER&&!f.mimeType.endsWith('shortcut');
 const GTYPE={document:['Google 文件','#3b6fd8','DOC'],spreadsheet:['Google 試算表','#1e8e3e','XLS'],presentation:['Google 簡報','#e8710a','PPT'],form:['Google 表單','#7248b9','FRM'],drawing:['Google 繪圖','#c8322a','DRW'],shortcut:['捷徑','#5d667a','LNK'],site:['Google 協作平台','#2b3a7a','WEB'],jam:['Jamboard','#e8710a','JAM'],map:['Google 我的地圖','#1d9a8a','MAP']};
-const CAT=[['圖片','#1d9a8a',/^image\//],['影片','#e8452c',/^video\//],['音訊','#d6457a',/^audio\//],['PDF 文件','#c8322a',/^application\/pdf/],['壓縮檔','#8a6d3b',/zip|rar|7z|tar|gzip/],['文字文件','#5d667a',/^text\//],['文件','#3b4fd8',/word|officedocument\.wordprocessing|rtf|opendocument\.text/],['試算表','#1e8e3e',/excel|spreadsheet|csv/],['簡報','#e8710a',/powerpoint|presentation/]];
+const CAT=[['圖片','#1d9a8a',/^image\//],['影片','#e8452c',/^video\//],['音訊','#d6457a',/^audio\//],['PDF 文件','#c8322a',/^application\/pdf/],['壓縮檔','#8a6d3b',/zip|rar|7z|tar|gzip/],['安裝檔','#3ddc84',/android\.package/],['文字文件','#5d667a',/^text\//],['文件','#3b4fd8',/word|officedocument\.wordprocessing|rtf|opendocument\.text/],['試算表','#1e8e3e',/excel|spreadsheet|csv/],['簡報','#e8710a',/powerpoint|presentation/]];
 function kind(f){if(isDir(f))return['資料夾','',''];if(isG(f)){const g=GTYPE[f.mimeType.slice(GDOC.length)];if(g)return g}const c=CAT.find(c=>c[2].test(f.mimeType||''));const e=ext(f.name).toUpperCase();return c?[(e?e+' ':'')+c[0],c[1],e.slice(0,4)]:[e?e+' 檔案':'檔案','#8892a0',e.slice(0,4)]}
 function ico(f,big){
   if(isDir(f))return`<span class="ic"><svg viewBox="0 0 48 40"><use href="#f-folder"/></svg></span>`;
-  if(big&&f.thumbnailLink)return`<img class="thumb" loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(f.thumbnailLink)}">`;
+  if(big&&S.vset.thumbs&&f.thumbnailLink)return`<img class="thumb" loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(f.thumbnailLink)}">`;
   const [,c,e]=kind(f);return`<span class="ic" style="color:${c}"><svg><use href="#f-file"/></svg><span class="ex">${esc(e)}</span></span>`;
 }
-const SECTIONS=[['drive','我的雲端硬碟','i-drive'],['shared','與我共用','i-users'],['starred','已加星號','i-star'],['recent','最近使用','i-clock'],['trash','垃圾桶','i-trash']];
-const secName=s=>s.startsWith('sd:')?(S.drives[S.cur?.email]||[]).find(d=>'sd:'+d.id===s)?.name||'共用雲端硬碟':s==='large'?'大型檔案':(SECTIONS.find(x=>x[0]===s)||[])[1]||'';
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',heic:'image/heic',bmp:'image/bmp',svg:'image/svg+xml',tif:'image/tiff',tiff:'image/tiff',mp4:'video/mp4',mov:'video/quicktime',mkv:'video/x-matroska',avi:'video/x-msvideo',webm:'video/webm',m4v:'video/mp4',wmv:'video/x-ms-wmv',mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',flac:'audio/flac',ogg:'audio/ogg',aac:'audio/aac',pdf:'application/pdf',zip:'application/zip',rar:'application/x-rar-compressed','7z':'application/x-7z-compressed',gz:'application/gzip',tar:'application/x-tar',txt:'text/plain',md:'text/markdown',csv:'text/csv',json:'application/json',xml:'text/xml',html:'text/html',htm:'text/html',js:'text/javascript',css:'text/css',log:'text/plain',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',rtf:'application/rtf',apk:'application/vnd.android.package-archive'};
+const guessMime=n=>MIME[ext(n)]||'application/octet-stream';
+const enc=encodeURIComponent;
 
-/* ================= Google 登入 ================= */
-let gisP=null,tc=null,pend=null;
-function loadGIS(){return gisP||(gisP=new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>{gisP=null;rej({error:'gis'})};document.head.appendChild(s)}))}
-function initTC(){if(tc||!window.google||!google.accounts)return tc;tc=google.accounts.oauth2.initTokenClient({client_id:S.cid,scope:SCOPE,prompt:'',callback:r=>{const p=pend;pend=null;if(!p)return;if(r.error)p.rej(r);else if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))p.rej({error:'scope'});else p.res(r)},error_callback:e=>{const p=pend;pend=null;p&&p.rej({error:e&&e.type||'unknown'})}});return tc}
-function requestToken(opts){return new Promise((res,rej)=>{
-  const go=()=>{const c=initTC();if(!c){rej({error:'gis'});return}if(pend)pend.rej({error:'superseded'});pend={res,rej};c.requestAccessToken(opts)};
-  if(tc)go();else loadGIS().then(go,rej);
-})}
-const AUTH_ERR={popup_closed:'登入視窗已關閉，沒有完成登入。',popup_failed_to_open:'瀏覽器擋住了 Google 登入視窗，請允許這個網站開啟彈出式視窗後再試一次。',access_denied:'你沒有允許存取 Google 雲端硬碟。',scope:'需要允許「查看、編輯、建立及刪除你所有的 Google 雲端硬碟檔案」才能使用。請重新登入，並在授權畫面勾選這個項目。',gis:'無法載入 Google 登入元件。請檢查網路連線，或暫停會擋住 accounts.google.com 的廣告攔截器。',superseded:''};
-const authMsg=e=>AUTH_ERR[e&&e.error]??`登入失敗：${(e&&(e.error_description||e.error))||'未知錯誤'}`;
-function redirectLogin(hint){const p=new URLSearchParams({client_id:S.cid,redirect_uri:location.origin+location.pathname,response_type:'token',scope:SCOPE,include_granted_scopes:'true',prompt:hint?'':'select_account'});if(hint)p.set('login_hint',hint);location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p}
-async function fromHash(){const h=new URLSearchParams(location.hash.slice(1));const t=h.get('access_token');if(!t){if(h.get('error'))toast('登入失敗：'+h.get('error'),7000);return}history.replaceState(null,'',location.pathname);try{const ab=await rawApi(t,'/about?fields=user(displayName,emailAddress,photoLink),storageQuota');const email=ab.user.emailAddress;S.tok[email]={t,exp:Date.now()+(+h.get('expires_in')||3600)*1000};saveTok();let a=acc(email);if(!a){a={email,name:ab.user.displayName||email,photo:ab.user.photoLink||''};S.accs.push(a)}setQuota(a,ab.storageQuota);S.open.add(email);saveAccs();toast('已登入 '+email);openSec(email,'drive')}catch(e){toast('登入失敗：'+(e.message||''),7000)}}
-async function addAccount(){
-  try{
-    const r=await requestToken({prompt:'select_account'});
-    const t={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};
-    const ab=await rawApi(t.t,'/about?fields=user(displayName,emailAddress,photoLink),storageQuota');
-    const email=ab.user.emailAddress;
-    S.tok[email]=t;saveTok();
-    let a=acc(email);
-    if(!a){a={email,name:ab.user.displayName||email,photo:ab.user.photoLink||''};S.accs.push(a);toast(`已登入 ${email}`)}else toast(`已重新連線 ${email}`);
-    a.name=ab.user.displayName||a.name;a.photo=ab.user.photoLink||a.photo;setQuota(a,ab.storageQuota);
-    S.open.add(email);saveAccs();openSec(email,'drive');
-  }catch(e){if(e&&e.error==='popup_failed_to_open'){redirectLogin();return}const m=authMsg(e);if(m)toast(m,7000)}
+/* ================= 共用連線 ================= */
+async function tfetch(t,url,o={}){
+  const h={...(t?{Authorization:'Bearer '+t}:{}),...(o.headers||{})};let body=o.body;
+  if(body!==undefined&&!(body instanceof Blob)&&!(body instanceof FormData)&&!(body instanceof URLSearchParams)&&typeof body!=='string'){h['Content-Type']='application/json';body=JSON.stringify(body)}
+  let r;try{r=await fetch(url,{method:o.method||(body!==undefined?'POST':'GET'),headers:h,body})}catch(e){throw{message:'網路連線失敗，或這個網站被對方擋住（CORS）'}}
+  if(!r.ok){let m='',j=null;try{j=await r.json();m=(j.error&&typeof j.error==='object'&&j.error.message)||j.error_summary||j.error_description||j.message||(typeof j.error==='string'?j.error:'')}catch{}
+    throw{status:r.status,message:m||('HTTP '+r.status),j}}
+  if(o.raw)return r;if(r.status===204)return null;const tx=await r.text();if(!tx)return null;try{return JSON.parse(tx)}catch{return null}
 }
-async function reconnect(email,then){
-  try{
-    const r=await requestToken({prompt:'',login_hint:email});
-    const t={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};
-    const ab=await rawApi(t.t,'/about?fields=user(emailAddress),storageQuota');
-    const got=ab.user.emailAddress;
-    S.tok[got]=t;saveTok();
-    if(got!==email){if(!acc(got)){S.accs.push({email:got,name:got,photo:''});saveAccs()}toast(`你登入的是 ${got}，不是 ${email}`,6000);render();return false}
-    setQuota(acc(email),ab.storageQuota);saveAccs();render();then&&then();return true;
-  }catch(e){if(e&&e.error==='popup_failed_to_open'){redirectLogin(email);return false}const m=authMsg(e);if(m)toast(m,7000);return false}
+async function hreq(key,url,o){
+  if(!tokOk(key))throw{status:401,auth:true,message:'需要重新連線'};
+  try{return await tfetch(S.tok[key].t,url,o)}
+  catch(e){if(e.status===401){delete S.tok[key];saveTok();renderNav();e.auth=true;e.message='連線已過期，請重新連線'}throw e}
 }
-function signOut(email){
-  const t=S.tok[email];if(t&&window.google&&google.accounts)try{google.accounts.oauth2.revoke(t.t,()=>{})}catch{}
-  delete S.tok[email];saveTok();S.accs=S.accs.filter(a=>a.email!==email);S.open.delete(email);saveAccs();
-  if(S.cur&&S.cur.email===email){S.cur=null;S.items=[]}
-  toast(`已登出並移除 ${email}`);render();
-}
-
-/* ================= Drive API ================= */
-async function rawApi(token,path,o={}){
-  const h={Authorization:'Bearer '+token,...(o.headers||{})};let body=o.body;
-  if(body&&!(body instanceof Blob)&&typeof body!=='string'){h['Content-Type']='application/json';body=JSON.stringify(body)}
-  const r=await fetch((o.base||API)+path,{method:o.method||'GET',headers:h,body});
-  if(!r.ok){let m='';try{const j=await r.json();m=j.error&&j.error.message}catch{}throw{status:r.status,message:m||('HTTP '+r.status)}}
-  if(o.raw)return r;if(r.status===204)return null;const tx=await r.text();return tx?JSON.parse(tx):null;
-}
-async function api(email,path,o){
-  if(!tokOk(email))throw{status:401,auth:true,message:'需要重新連線'};
-  try{return await rawApi(S.tok[email].t,path,o)}
-  catch(e){if(e.status===401){delete S.tok[email];saveTok();renderNav();e.auth=true;e.message='連線已過期，請重新連線'}throw e}
-}
-const qs=o=>Object.entries(o).filter(([,v])=>v!=null&&v!=='').map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+function xhrSend(url,{method='POST',headers={},body,onProgress}){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open(method,url);for(const k in headers)x.setRequestHeader(k,headers[k]);
+  x.upload.onprogress=e=>{if(e.lengthComputable&&onProgress)onProgress(e.loaded)};
+  x.onload=()=>{let j=null;try{j=JSON.parse(x.responseText||'null')}catch{}if(x.status>=200&&x.status<300)res(j||{});else rej({status:x.status,auth:x.status===401,message:(j&&((j.error&&j.error.message)||j.error_summary||j.message))||'上傳失敗（'+x.status+'）'})};
+  x.onerror=()=>rej({message:'網路中斷，上傳失敗'});x.send(body)})}
+async function tokenPost(url,params){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params)});let j={};try{j=await r.json()}catch{}if(!r.ok||!j.access_token)throw{message:j.error_description||j.error||('HTTP '+r.status)};return j}
+const qs=o=>Object.entries(o).filter(([,v])=>v!=null&&v!=='').map(([k,v])=>k+'='+enc(v)).join('&');
 const gq=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-async function listAll(email,params,max=5000){
+const REDIR=()=>location.origin+location.pathname;
+
+/* ================= Google ================= */
+async function gList(key,params,max=5000){
   let out=[],tok=null;
-  do{const r=await api(email,'/files?'+qs({...params,fields:`nextPageToken,files(${FIELDS})`,pageSize:Math.min(1000,max),supportsAllDrives:true,includeItemsFromAllDrives:true,pageToken:tok}));out=out.concat(r.files||[]);tok=r.nextPageToken}while(tok&&out.length<max);
+  do{const r=await hreq(key,GAPI+'/files?'+qs({...params,fields:`nextPageToken,files(${GFIELDS})`,pageSize:Math.min(1000,max),supportsAllDrives:true,includeItemsFromAllDrives:true,pageToken:tok}));out=out.concat(r.files||[]);tok=r.nextPageToken}while(tok&&out.length<max);
   return out;
 }
-function setQuota(a,q){if(!a||!q)return;a.quota={limit:q.limit!=null?+q.limit:null,usage:+q.usage||0,drive:+q.usageInDrive||0,trash:+q.usageInDriveTrash||0};a.qAt=Date.now()}
-async function refreshQuota(email){
-  if(S.quotaBusy.has(email)||!tokOk(email))return;S.quotaBusy.add(email);
-  try{const ab=await api(email,'/about?fields=user(displayName,photoLink),storageQuota');const a=acc(email);setQuota(a,ab.storageQuota);if(ab.user){a.name=ab.user.displayName||a.name;a.photo=ab.user.photoLink||a.photo}saveAccs()}catch{}
-  S.quotaBusy.delete(email);renderNav();if(!S.cur||S.cur.home)renderMain();
+const gcorp=()=>S.cur&&S.cur.sec&&S.cur.sec.startsWith('sd:')?{corpora:'allDrives'}:{};
+const GCATQ={image:"mimeType contains 'image/'",video:"mimeType contains 'video/'",audio:"mimeType contains 'audio/'",doc:"(mimeType contains 'pdf' or mimeType contains 'text/' or mimeType contains 'word' or mimeType contains 'excel' or mimeType contains 'powerpoint' or mimeType contains 'officedocument' or mimeType = 'application/vnd.google-apps.document' or mimeType = 'application/vnd.google-apps.spreadsheet' or mimeType = 'application/vnd.google-apps.presentation')",zip:"(mimeType contains 'zip' or mimeType contains 'rar' or mimeType contains '7z' or mimeType contains 'x-tar')",apk:"(name contains '.apk' or mimeType = 'application/vnd.android.package-archive')"};
+const EXPORTS={document:[['PDF','application/pdf','pdf'],['Word','application/vnd.openxmlformats-officedocument.wordprocessingml.document','docx'],['純文字','text/plain','txt']],spreadsheet:[['Excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','xlsx'],['PDF','application/pdf','pdf'],['CSV（第一個工作表）','text/csv','csv']],presentation:[['PowerPoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','pptx'],['PDF','application/pdf','pdf']],drawing:[['PNG','image/png','png'],['PDF','application/pdf','pdf']]};
+const G={id:'google',name:'Google 雲端硬碟',short:'Google',color:'#1a73e8',letter:'G',root:'root',rootName:'我的雲端硬碟',trashSec:true,star:true,gdocs:true,
+  secs:[['drive','我的雲端硬碟','i-drive'],['shared','與我共用','i-users'],['starred','已加星號','i-star'],['recent','最近使用','i-clock'],['trash','垃圾桶','i-trash']],
+  storageUrl:'https://one.google.com/storage',
+  authUrl({st,hint}){const p=new URLSearchParams({client_id:S.cfg.google,redirect_uri:REDIR(),response_type:'token',scope:GSCOPE,include_granted_scopes:'true',state:st,prompt:hint?'':'select_account'});if(hint)p.set('login_hint',hint);return'https://accounts.google.com/o/oauth2/v2/auth?'+p},
+  async about(t){const ab=await tfetch(t,GAPI+'/about?fields=user(displayName,emailAddress,photoLink),storageQuota');const q=ab.storageQuota||{};return{mail:ab.user.emailAddress,name:ab.user.displayName,photo:ab.user.photoLink||'',quota:{limit:q.limit!=null?+q.limit:null,usage:+q.usage||0,drive:+q.usageInDrive||0,trash:+q.usageInDriveTrash||0,other:Math.max(0,(+q.usage||0)-(+q.usageInDrive||0)-(+q.usageInDriveTrash||0))}}},
+  list:(k,id)=>gList(k,{orderBy:'folder,name_natural',q:`'${gq(id)}' in parents and trashed=false`,...gcorp()}),
+  listSec(k,sec){
+    if(sec==='shared')return gList(k,{q:'sharedWithMe and trashed=false',orderBy:'sharedWithMeTime desc'},1000);
+    if(sec==='starred')return gList(k,{q:'starred and trashed=false',orderBy:'folder,name_natural'},1000);
+    if(sec==='recent')return gList(k,{q:`trashed=false and mimeType != '${FOLDER}'`,orderBy:'recency desc'},200);
+    if(sec==='trash')return gList(k,{q:'trashed=true',orderBy:'folder,name_natural'},2000);
+    if(sec==='large')return gList(k,{q:`'me' in owners and trashed=false and mimeType != '${FOLDER}'`,orderBy:'quotaBytesUsed desc'},100);
+    return Promise.resolve([]);
+  },
+  search:(k,q)=>gList(k,{q:`name contains '${gq(q)}' and trashed=false`,...gcorp()},500),
+  cat(k,c){if(c==='new')return gList(k,{q:`trashed=false and mimeType != '${FOLDER}' and createdTime > '${new Date(Date.now()-NEWDAYS*864e5).toISOString()}'`,orderBy:'createdTime desc'},1000);return gList(k,{q:`trashed=false and ${GCATQ[c]}`,orderBy:'modifiedTime desc'},2000)},
+  scan:k=>gList(k,{q:`'me' in owners and trashed=false`},6000),
+  mkdir:(k,p,name)=>hreq(k,GAPI+'/files?supportsAllDrives=true&fields='+enc(GFIELDS),{body:{name,mimeType:FOLDER,parents:[p]}}),
+  rename:(k,f,name)=>hreq(k,GAPI+`/files/${f.id}?supportsAllDrives=true&fields=id`,{method:'PATCH',body:{name}}),
+  move:(k,f,to,from)=>hreq(k,GAPI+`/files/${f.id}?supportsAllDrives=true&addParents=${enc(to)}&removeParents=${enc((f.parents||[from]).join(','))}&fields=id`,{method:'PATCH',body:{}}),
+  copy:(k,f,to,name)=>hreq(k,GAPI+`/files/${f.id}/copy?supportsAllDrives=true&fields=id`,{body:{parents:[to],name:name||f.name}}),
+  trash:(k,f)=>hreq(k,GAPI+`/files/${f.id}?supportsAllDrives=true&fields=id`,{method:'PATCH',body:{trashed:true}}),
+  restore:(k,f)=>hreq(k,GAPI+`/files/${f.id}?supportsAllDrives=true&fields=id`,{method:'PATCH',body:{trashed:false}}),
+  purge:(k,f)=>hreq(k,GAPI+`/files/${f.id}?supportsAllDrives=true`,{method:'DELETE'}),
+  emptyTrash:k=>hreq(k,GAPI+'/files/trash',{method:'DELETE'}),
+  star:(k,f,on)=>hreq(k,GAPI+`/files/${f.id}?supportsAllDrives=true&fields=id`,{method:'PATCH',body:{starred:on}}),
+  async blob(k,f,exp){
+    if(isG(f)){const t=f.mimeType.slice(GDOC.length),o=exp||(EXPORTS[t]||[])[0];if(!o)throw{message:'這種 Google 檔案無法下載，請在 Google 開啟'};const r=await hreq(k,GAPI+`/files/${f.id}/export?mimeType=${enc(o[1])}`,{raw:true});return{blob:await r.blob(),name:f.name.replace(/\.[^.]+$/,'')+'.'+o[2]}}
+    const r=await hreq(k,GAPI+`/files/${f.id}?alt=media&supportsAllDrives=true`,{raw:true});return{blob:await r.blob(),name:f.name};
+  },
+  async upload(k,file,parent,{name,existingId,convertTo,onProgress}={}){
+    if(!tokOk(k))throw{auth:true};
+    const meta=existingId?{}:{name:name||file.name,parents:[parent],...(convertTo?{mimeType:convertTo}:{})};
+    const path=existingId?`/files/${existingId}?uploadType=resumable&supportsAllDrives=true`:`/files?uploadType=resumable&supportsAllDrives=true`;
+    const r=await fetch(GUPL+path,{method:existingId?'PATCH':'POST',headers:{Authorization:'Bearer '+S.tok[k].t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'application/octet-stream'},body:JSON.stringify(meta)});
+    if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}if(r.status===401){delete S.tok[k];saveTok();throw{auth:true}}throw{status:r.status,message:m||'無法開始上傳'}}
+    const loc=r.headers.get('Location');if(!loc)throw{message:'Google 沒有回傳上傳位址'};
+    return xhrSend(loc,{method:'PUT',body:file,onProgress});
+  },
+  async share(k,f){await hreq(k,GAPI+`/files/${f.id}/permissions?supportsAllDrives=true`,{body:{role:'reader',type:'anyone'}});return(await hreq(k,GAPI+`/files/${f.id}?supportsAllDrives=true&fields=webViewLink`)).webViewLink},
+  hash:f=>f.md5Checksum?['MD5',f.md5Checksum]:null,
+  revoke:t=>fetch('https://oauth2.googleapis.com/revoke?token='+enc(t),{method:'POST'}).catch(()=>{}),
+};
+
+/* ================= Dropbox ================= */
+const DBX='https://api.dropboxapi.com/2',DBC='https://content.dropboxapi.com/2';
+const dpath=id=>id==='root'?'':id;
+const dparent=p=>{const i=p.lastIndexOf('/');return i>0?p.slice(0,i):'root'};
+const dArg=o=>JSON.stringify(o).replace(/[\u007f-￿]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+const DJ={'Content-Type':'application/json'};
+function dnorm(e){const d=e['.tag']==='folder',p=e.path_display||('/'+e.name),par=dparent(p);return{id:p,name:e.name,mimeType:d?FOLDER:guessMime(e.name),size:d?undefined:e.size,modifiedTime:e.server_modified||e.client_modified,parents:[par],webViewLink:'https://www.dropbox.com/home'+encodeURI(d?p:par==='root'?'':par)+(d?'':'?preview='+enc(e.name)),_hash:e.content_hash,_hl:'Dropbox content hash',capabilities:{}}}
+async function dList(k,body,max=10000){let r=await hreq(k,DBX+'/files/list_folder',{body});let out=r.entries||[];while(r.has_more&&out.length<max){r=await hreq(k,DBX+'/files/list_folder/continue',{body:{cursor:r.cursor}});out=out.concat(r.entries||[])}return out.filter(e=>e['.tag']!=='deleted').map(dnorm)}
+const D={id:'dropbox',name:'Dropbox',short:'Dropbox',color:'#0061fe',letter:'D',root:'root',rootName:'Dropbox',trashSec:true,secs:[['drive','Dropbox','i-drive'],['trash','已刪除的檔案','i-trash']],storageUrl:'https://www.dropbox.com/account/plan',
+  authUrl({st,c,hint}){const p=new URLSearchParams({client_id:S.cfg.dropbox,response_type:'code',redirect_uri:REDIR(),code_challenge:c,code_challenge_method:'S256',state:st,token_access_type:'online'});if(!hint&&S.accs.some(a=>a.prov==='dropbox'))p.set('force_reauthentication','true');return'https://www.dropbox.com/oauth2/authorize?'+p},
+  token:(code,v)=>tokenPost('https://api.dropboxapi.com/oauth2/token',{code,grant_type:'authorization_code',client_id:S.cfg.dropbox,redirect_uri:REDIR(),code_verifier:v}),
+  async about(t){const a=await tfetch(t,DBX+'/users/get_current_account',{method:'POST',headers:DJ,body:'null'});const s=await tfetch(t,DBX+'/users/get_space_usage',{method:'POST',headers:DJ,body:'null'});const al=s.allocation||{};const lim=al.allocated!=null?al.allocated:null;return{mail:a.email,name:a.name&&a.name.display_name,photo:a.profile_photo_url||'',quota:{limit:lim,usage:+s.used||0,drive:+s.used||0,trash:0}}},
+  list:(k,id)=>dList(k,{path:dpath(id),limit:2000}),
+  async listSec(k,sec){if(sec!=='trash')return[];let r=await hreq(k,DBX+'/files/list_folder',{body:{path:'',recursive:true,include_deleted:true,limit:2000}});let out=r.entries||[];while(r.has_more&&out.length<20000){r=await hreq(k,DBX+'/files/list_folder/continue',{body:{cursor:r.cursor}});out=out.concat(r.entries||[])}return out.filter(e=>e['.tag']==='deleted').slice(0,2000).map(e=>({...dnorm({...e,'.tag':'file'}),_del:true}))},
+  async restore(k,f){const r=await hreq(k,DBX+'/files/list_revisions',{body:{path:f.id,mode:'path',limit:1}});const rev=r.entries&&r.entries[0]&&r.entries[0].rev;if(!rev)throw{message:`「${f.name}」沒有可還原的版本（資料夾請在 Dropbox 網站還原）`};return hreq(k,DBX+'/files/restore',{body:{path:f.id,rev}})},
+  async search(k,q){const r=await hreq(k,DBX+'/files/search_v2',{body:{query:q,options:{max_results:200,file_status:'active'}}});return(r.matches||[]).map(m=>m.metadata&&m.metadata.metadata).filter(Boolean).map(dnorm)},
+  scan:k=>dList(k,{path:'',recursive:true,limit:2000},8000),
+  async mkdir(k,p,name){const r=await hreq(k,DBX+'/files/create_folder_v2',{body:{path:dpath(p)+'/'+name,autorename:true}});return dnorm({...r.metadata,'.tag':'folder'})},
+  rename:(k,f,name)=>hreq(k,DBX+'/files/move_v2',{body:{from_path:f.id,to_path:dpath(dparent(f.id))+'/'+name}}),
+  move:(k,f,to)=>hreq(k,DBX+'/files/move_v2',{body:{from_path:f.id,to_path:dpath(to)+'/'+f.name,autorename:true}}),
+  copy:(k,f,to,name)=>hreq(k,DBX+'/files/copy_v2',{body:{from_path:f.id,to_path:dpath(to)+'/'+(name||f.name),autorename:true}}),
+  trash:(k,f)=>hreq(k,DBX+'/files/delete_v2',{body:{path:f.id}}),
+  async blob(k,f){const r=await hreq(k,DBC+'/files/download',{method:'POST',headers:{'Dropbox-API-Arg':dArg({path:f.id})},raw:true});return{blob:await r.blob(),name:f.name}},
+  async upload(k,file,parent,{name,existingId,onProgress}={}){
+    if(!tokOk(k))throw{auth:true};const T='Bearer '+S.tok[k].t;
+    const commit={path:existingId||(dpath(parent)+'/'+(name||file.name)),mode:existingId?'overwrite':'add',autorename:!existingId,mute:true};
+    const H=a=>({Authorization:T,'Content-Type':'application/octet-stream','Dropbox-API-Arg':dArg(a)});
+    if(file.size<=140*1048576)return xhrSend(DBC+'/files/upload',{headers:H(commit),body:file,onProgress});
+    const CH=64*1048576;let off=0;const st=await xhrSend(DBC+'/files/upload_session/start',{headers:H({close:false}),body:file.slice(0,CH),onProgress});off=Math.min(CH,file.size);
+    while(file.size-off>CH){const b=file.slice(off,off+CH);await xhrSend(DBC+'/files/upload_session/append_v2',{headers:H({cursor:{session_id:st.session_id,offset:off},close:false}),body:b,onProgress:n=>onProgress&&onProgress(off+n)});off+=CH}
+    return xhrSend(DBC+'/files/upload_session/finish',{headers:H({cursor:{session_id:st.session_id,offset:off},commit}),body:file.slice(off),onProgress:n=>onProgress&&onProgress(off+n)});
+  },
+  async share(k,f){try{return(await hreq(k,DBX+'/sharing/create_shared_link_with_settings',{body:{path:f.id}})).url}catch(e){const r=await hreq(k,DBX+'/sharing/list_shared_links',{body:{path:f.id,direct_only:true}});if(r.links&&r.links[0])return r.links[0].url;throw e}},
+  hash:f=>f._hash?[f._hl,f._hash]:null,
+  revoke:t=>fetch(DBX+'/auth/token/revoke',{method:'POST',headers:{Authorization:'Bearer '+t}}).catch(()=>{}),
+};
+
+/* ================= OneDrive ================= */
+const MSG='https://graph.microsoft.com/v1.0';
+const OSCOPE='openid profile offline_access User.Read Files.ReadWrite.All';
+const oip=id=>id==='root'?'/me/drive/root':id.includes('|')?`/drives/${id.split('|')[0]}/items/${id.split('|')[1]}`:`/me/drive/items/${id}`;
+const oid=id=>id.includes('|')?id.split('|')[1]:id;
+function onorm(x){const r=x.remoteItem,b=r||x,d=!!(x.folder||(r&&r.folder)),hs=b.file&&b.file.hashes||{};
+  return{id:r?`${r.parentReference&&r.parentReference.driveId}|${r.id}`:x.id,name:x.name,mimeType:d?FOLDER:(b.file&&b.file.mimeType)||guessMime(x.name),size:d?undefined:b.size,modifiedTime:x.lastModifiedDateTime,createdTime:x.createdDateTime,parents:[x.parentReference&&x.parentReference.id],webViewLink:x.webUrl,_hash:hs.sha1Hash||hs.sha256Hash||hs.quickXorHash,_hl:hs.sha1Hash?'SHA-1':hs.sha256Hash?'SHA-256':'QuickXorHash',capabilities:{}}}
+async function oPages(k,url,max=10000){let out=[],u=MSG+url;while(u&&out.length<max){const r=await hreq(k,u);out=out.concat(r.value||[]);u=r['@odata.nextLink']}return out}
+const ORT={};
+const oroot=async k=>ORT[k]||(ORT[k]=await hreq(k,MSG+'/me/drive/root?$select=id,parentReference'));
+const O={id:'onedrive',name:'OneDrive',short:'OneDrive',color:'#0078d4',letter:'O',root:'root',rootName:'OneDrive',secs:[['drive','我的檔案','i-drive'],['recent','最近使用','i-clock'],['shared','與我共用','i-users']],storageUrl:'https://onedrive.live.com/?v=managestorage',
+  authUrl({st,c,hint}){const p=new URLSearchParams({client_id:S.cfg.onedrive,response_type:'code',redirect_uri:REDIR(),response_mode:'query',scope:OSCOPE,state:st,code_challenge:c,code_challenge_method:'S256',prompt:hint?'login':'select_account'});if(hint)p.set('login_hint',hint);return'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?'+p},
+  token:(code,v)=>tokenPost('https://login.microsoftonline.com/common/oauth2/v2.0/token',{client_id:S.cfg.onedrive,scope:OSCOPE,code,redirect_uri:REDIR(),grant_type:'authorization_code',code_verifier:v}),
+  async about(t){const me=await tfetch(t,MSG+'/me');const dr=await tfetch(t,MSG+'/me/drive');const q=dr.quota||{};const used=+q.used||0,del=+q.deleted||0;return{mail:me.mail||me.userPrincipalName,name:me.displayName,photo:'',quota:{limit:q.total!=null?+q.total:null,usage:used,drive:Math.max(0,used-del),trash:del}}},
+  list:(k,id)=>oPages(k,oip(id)+'/children?$top=999').then(a=>a.map(onorm)),
+  listSec(k,sec){if(sec==='recent')return oPages(k,'/me/drive/recent',300).then(a=>a.map(onorm));if(sec==='shared')return oPages(k,'/me/drive/sharedWithMe',1000).then(a=>a.map(onorm));return Promise.resolve([])},
+  search:(k,q)=>oPages(k,`/me/drive/root/search(q='${enc(q.replace(/'/g,"''"))}')?$top=200`,500).then(a=>a.map(onorm)),
+  scan:k=>oPages(k,'/me/drive/root/delta?$top=999',8000).then(a=>a.filter(x=>(x.file||x.folder)&&!x.deleted&&!x.root).map(onorm)),
+  async mkdir(k,p,name){return onorm(await hreq(k,MSG+oip(p)+'/children',{body:{name,folder:{},'@microsoft.graph.conflictBehavior':'rename'}}))},
+  rename:(k,f,name)=>hreq(k,MSG+oip(f.id),{method:'PATCH',body:{name}}),
+  async move(k,f,to){const id=to==='root'?(await oroot(k)).id:oid(to);return hreq(k,MSG+oip(f.id),{method:'PATCH',body:{parentReference:{id},'@microsoft.graph.conflictBehavior':'rename'}})},
+  async copy(k,f,to,name){const rt=await oroot(k);return hreq(k,MSG+oip(f.id)+'/copy?@microsoft.graph.conflictBehavior=rename',{body:{parentReference:{driveId:rt.parentReference&&rt.parentReference.driveId,id:to==='root'?rt.id:oid(to)},name:name||f.name}})},
+  trash:(k,f)=>hreq(k,MSG+oip(f.id),{method:'DELETE'}),
+  async blob(k,f){const m=await hreq(k,MSG+oip(f.id));const u=m['@microsoft.graph.downloadUrl'];if(!u)throw{message:'OneDrive 沒有提供下載位址'};const r=await fetch(u);if(!r.ok)throw{message:'下載失敗（'+r.status+'）'};return{blob:await r.blob(),name:f.name}},
+  async upload(k,file,parent,{name,existingId,onProgress}={}){
+    if(!tokOk(k))throw{auth:true};const nm=name||file.name,cb=existingId?'replace':'rename';
+    if(file.size<4*1048576)return xhrSend(MSG+oip(parent)+':/'+enc(nm)+':/content?@microsoft.graph.conflictBehavior='+cb,{method:'PUT',headers:{Authorization:'Bearer '+S.tok[k].t,'Content-Type':'application/octet-stream'},body:file,onProgress});
+    const s=await hreq(k,MSG+oip(parent)+':/'+enc(nm)+':/createUploadSession',{body:{item:{'@microsoft.graph.conflictBehavior':cb}}});
+    const CH=327680*20;let off=0,last={};
+    while(off<file.size){const end=Math.min(off+CH,file.size);const o=off;last=await xhrSend(s.uploadUrl,{method:'PUT',headers:{'Content-Range':`bytes ${off}-${end-1}/${file.size}`},body:file.slice(off,end),onProgress:n=>onProgress&&onProgress(o+n)});off=end}
+    return last;
+  },
+  async share(k,f){return(await hreq(k,MSG+oip(f.id)+'/createLink',{body:{type:'view',scope:'anonymous'}})).link.webUrl},
+  hash:f=>f._hash?[f._hl,f._hash]:null,
+};
+
+/* ================= Box ================= */
+const BOX='https://api.box.com/2.0',BUP='https://upload.box.com/api/2.0';
+const BF='id,type,name,size,modified_at,created_at,parent,sha1';
+function bnorm(x){const d=x.type==='folder';return{id:x.id,name:x.name,mimeType:d?FOLDER:guessMime(x.name),size:d?undefined:x.size,modifiedTime:x.modified_at,createdTime:x.created_at,parents:[x.parent?x.parent.id:'0'],webViewLink:`https://app.box.com/${d?'folder':'file'}/${x.id}`,_hash:x.sha1,_hl:'SHA-1',_bt:x.type,capabilities:{}}}
+const bt=f=>(f._bt||(isDir(f)?'folder':'file'))+'s';
+async function bPages(k,url,max=10000){let out=[],off=0;for(;;){const r=await hreq(k,BOX+url+(url.includes('?')?'&':'?')+'limit=1000&offset='+off);const e=r.entries||[];out=out.concat(e);off+=e.length;if(!e.length||off>=(r.total_count||0)||out.length>=max)break}return out}
+const B={id:'box',name:'Box',short:'Box',color:'#0061d5',letter:'b',root:'0',rootName:'所有檔案',trashSec:true,secs:[['drive','所有檔案','i-drive'],['trash','垃圾桶','i-trash']],storageUrl:'https://app.box.com/account',
+  authUrl({st}){return'https://account.box.com/api/oauth2/authorize?'+new URLSearchParams({response_type:'code',client_id:S.cfg.box,redirect_uri:REDIR(),state:st})},
+  token:code=>tokenPost('https://api.box.com/oauth2/token',{grant_type:'authorization_code',code,client_id:S.cfg.box,client_secret:S.cfg.boxSecret}),
+  async about(t){const u=await tfetch(t,BOX+'/users/me?fields=login,name,space_amount,space_used');const lim=+u.space_amount;return{mail:u.login,name:u.name,photo:'',quota:{limit:lim&&lim<1e15?lim:null,usage:+u.space_used||0,drive:+u.space_used||0,trash:0}}},
+  list:(k,id)=>bPages(k,`/folders/${id}/items?fields=${BF}`).then(a=>a.map(bnorm)),
+  listSec(k,sec){if(sec==='trash')return bPages(k,`/folders/trash/items?fields=${BF}`,2000).then(a=>a.map(bnorm));return Promise.resolve([])},
+  async search(k,q){const r=await hreq(k,BOX+`/search?query=${enc(q)}&fields=${BF}&limit=200`);return(r.entries||[]).map(bnorm)},
+  async scan(k){const out=[],qq=['0'];let nf=0;while(qq.length&&out.length<6000&&nf<400){const id=qq.shift();nf++;for(const f of await B.list(k,id)){if(isDir(f))qq.push(f.id);out.push(f)}}return out},
+  async mkdir(k,p,name){try{return bnorm(await hreq(k,BOX+'/folders',{body:{name,parent:{id:p}}}))}catch(e){const c=e.j&&e.j.context_info&&e.j.context_info.conflicts;if(e.status===409&&c&&c[0])throw{message:`已經有名為「${name}」的項目`};throw e}},
+  rename:(k,f,name)=>hreq(k,BOX+`/${bt(f)}/${f.id}`,{method:'PUT',body:{name}}),
+  move:(k,f,to)=>hreq(k,BOX+`/${bt(f)}/${f.id}`,{method:'PUT',body:{parent:{id:to}}}),
+  async copy(k,f,to,name){name=name||f.name;try{return await hreq(k,BOX+`/${bt(f)}/${f.id}/copy`,{body:{parent:{id:to},name}})}catch(e){if(e.status!==409)throw e;const x=ext(name);return hreq(k,BOX+`/${bt(f)}/${f.id}/copy`,{body:{parent:{id:to},name:(x?name.slice(0,-x.length-1):name)+' (複本 '+Date.now().toString(36)+')'+(x?'.'+x:'')}})}},
+  trash:(k,f)=>hreq(k,BOX+`/${bt(f)}/${f.id}`+(isDir(f)?'?recursive=true':''),{method:'DELETE'}),
+  restore:(k,f)=>hreq(k,BOX+`/${bt(f)}/${f.id}`,{body:{}}),
+  purge:(k,f)=>hreq(k,BOX+`/${bt(f)}/${f.id}/trash`,{method:'DELETE'}),
+  async emptyTrash(k){for(const f of await B.listSec(k,'trash'))await B.purge(k,f)},
+  async blob(k,f){const r=await hreq(k,BOX+`/files/${f.id}/content`,{raw:true});return{blob:await r.blob(),name:f.name}},
+  async upload(k,file,parent,{name,existingId,onProgress}={}){if(!tokOk(k))throw{auth:true};const fd=new FormData();fd.append('attributes',JSON.stringify(existingId?{name:name||file.name}:{name:name||file.name,parent:{id:parent}}));fd.append('file',file,name||file.name);
+    return xhrSend(BUP+(existingId?`/files/${existingId}/content`:'/files/content'),{headers:{Authorization:'Bearer '+S.tok[k].t},body:fd,onProgress})},
+  async share(k,f){return(await hreq(k,BOX+`/${bt(f)}/${f.id}?fields=shared_link`,{method:'PUT',body:{shared_link:{access:'open'}}})).shared_link.url},
+  hash:f=>f._hash?[f._hl,f._hash]:null,
+};
+function natProv(o){return{noAuth:true,listSec:()=>Promise.resolve([]),hash:()=>null,...o,
+  list:(k,id)=>nat('list',{conn:connOf(k),path:id}),
+  search:(k,q)=>nat('search',{conn:connOf(k),path:S.cur&&S.cur.email===k&&curFolder()||rootOf(k),q}),
+  scan:k=>nat('scan',{conn:connOf(k),path:rootOf(k)}),
+  mkdir:(k,p,name)=>nat('mkdir',{conn:connOf(k),path:p,name}),
+  rename:(k,f,name)=>nat('rename',{conn:connOf(k),path:f.id,name}),
+  move:(k,f,to)=>nat('move',{conn:connOf(k),path:f.id,to}),
+  copy:(k,f,to,name)=>nat('copy',{conn:connOf(k),path:f.id,to,name,isDir:isDir(f)}),
+  trash:(k,f)=>nat('trash',{conn:connOf(k),path:f.id,isDir:isDir(f)}),
+  async blob(k,f){const d=await nat('read',{conn:connOf(k),path:f.id});return{blob:new Blob([d],{type:f.mimeType}),name:f.name}},
+  async upload(k,file,parent,{name,existingId,onProgress}={}){if(file.size>1.5*1073741824)throw{message:'單一檔案超過 1.5 GB，請直接用檔案總管複製'};const data=new Uint8Array(await file.arrayBuffer());const r=await nat('write',{conn:connOf(k),dir:parent,name:name||file.name,data,overwrite:existingId||null});onProgress&&onProgress(file.size);return r},
+  async about(k){const q=await nat('quota',{conn:connOf(k)});return{quota:q?{limit:q.limit,usage:q.usage,drive:q.usage,trash:0}:null}},
+}}
+const LOC=natProv({id:'local',name:'這台電腦',short:'檔案總管',color:'#2b3a7a',letter:'電',root:'::pc',rootName:'這台電腦',local:true,
+  secs:[['drive','這台電腦','i-drive'],['desktop','桌面','i-home'],['documents','文件','i-rename'],['downloads','下載','i-down'],['pictures','圖片','i-grid'],['music','音樂','i-chart'],['videos','影片','i-panel']],
+  secRoot:sec=>S.npaths&&S.npaths[sec]});
+const NET=natProv({id:'net',name:'網路位置',short:'網路位置',color:'#5d667a',letter:'網',root:'/',rootName:'網路位置',permDel:true,secs:[['drive','根目錄','i-drive']],rootOf:k=>(acc(k)||{}).root||'/'});
+const PROV={google:G,dropbox:D,onedrive:O,box:B,local:LOC,net:NET};
+const NTYPES=[['ftp','FTP'],['ftps','FTPS（加密）'],['sftp','SFTP（SSH）'],['smb','SMB（Windows 共用資料夾、NAS）'],['webdav','WebDAV'],['nextcloud','Nextcloud／ownCloud']];
+const PORDER=['google','dropbox','onedrive','box'];const NAVORDER=['local','net',...PORDER];
+const pbadge=(p,big)=>`<span class="pb${big?' big':''}" style="background:${p.color}" title="${esc(p.name)}">${esc(p.letter)}</span>`;
+
+/* ================= 登入（全部用轉頁方式，不需要彈出視窗） ================= */
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function startLogin(prov,hint){
+  const P=PROV[prov];if(!S.cfg[prov]||(prov==='box'&&!S.cfg.boxSecret)){settingsDialog(prov);toast(`請先填入 ${P.name} 的應用程式 ID`,5000);return}
+  const st=b64u(crypto.getRandomValues(new Uint8Array(12)).buffer),v=b64u(crypto.getRandomValues(new Uint8Array(32)).buffer);
+  const c=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  SS.set('pend',{st,prov,v,hint:hint||'',back:S.cur&&!S.cur.home?S.cur:null});location.href=P.authUrl({st,c,hint});
 }
-async function loadDrives(email){try{const r=await api(email,'/drives?pageSize=100&fields=drives(id,name)');S.drives[email]=r.drives||[];renderNav()}catch{S.drives[email]=[]}}
+function addAccount(){
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<div class="dlg"><h2>新增雲端帳號</h2><p>選擇要登入的雲端服務。每家都可以登入多個帳號。</p><div class="plist">${NATIVE?`<button class="hrow" data-np="net">${pbadge(NET,1)}<span class="hn"><b>網路位置</b><small>FTP、SFTP、SMB（NAS）、WebDAV、Nextcloud</small></span></button>`:''}${PORDER.map(id=>{const p=PROV[id],ok=S.cfg[id]&&(id!=='box'||S.cfg.boxSecret);return`<button class="hrow" data-np="${id}">${pbadge(p,1)}<span class="hn"><b>${esc(p.name)}</b><small>${ok?'按一下登入':'需要先設定應用程式 ID'}</small></span></button>`}).join('')}</div><div class="row2" style="margin-top:14px"><button class="tb bd" data-r>取消</button></div></div>`;
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(b){o.remove();if(b.dataset.np==='net')netDialog();else startLogin(b.dataset.np);return}if(e.target===o||e.target.closest('[data-r]'))o.remove()});
+  document.body.appendChild(o);
+}
+function reconnect(key){const a=acc(key);if(a&&PROV[a.prov].noAuth){toast(NATIVE?'無法連線，請稍後再試':'這個位置只有電腦版可以使用');return}startLogin(a?a.prov:'google',a?a.mail:key)}
+const cleanUrl=()=>history.replaceState(null,'',location.pathname);
+async function fromRedirect(){
+  const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),pend=SS.get('pend',null);
+  let prov,t,exp;
+  if(h.get('access_token')){prov='google';t=h.get('access_token');exp=+h.get('expires_in')||3600}
+  else if(q.get('code')&&pend&&q.get('state')===pend.st){prov=pend.prov;cleanUrl();const tt=toast('正在完成登入…',0);try{const r=await PROV[prov].token(q.get('code'),pend.v);t=r.access_token;exp=+r.expires_in||3600}catch(e){tt.remove();toast(`${PROV[prov].name} 登入失敗：${e.message||''}`,9000);return false}tt.remove()}
+  else if(h.get('error')||q.get('error')){cleanUrl();SS.set('pend',null);const m=q.get('error_description')||q.get('error')||h.get('error');toast('登入失敗：'+(m==='access_denied'?'你沒有允許存取，或這個帳號不在允許名單中':m),9000);return false}
+  else return false;
+  cleanUrl();SS.set('pend',null);
+  try{const ab=await PROV[prov].about(t);const key=prov==='google'?ab.mail:prov+':'+ab.mail;S.tok[key]={t,exp:Date.now()+exp*1000};saveTok();
+    let a=acc(key);if(!a){a={email:key,prov,mail:ab.mail,name:ab.name||ab.mail,photo:ab.photo||''};S.accs.push(a);toast(`已登入 ${PROV[prov].name}：${ab.mail}`)}else{a.name=ab.name||a.name;a.photo=ab.photo||a.photo;toast(`已重新連線 ${ab.mail}`)}
+    setQuota(a,ab.quota);S.open.add(key);saveAccs();checkFull(a);
+    if(pend&&pend.hint&&pend.back&&pend.back.email===key){S.cur=pend.back;pushHist();load()}else openSec(key,'drive');return true}
+  catch(e){toast('登入失敗：'+(e.message||''),9000);return false}
+}
+function signOut(key){
+  const t=S.tok[key],P=PV(key);if(t&&P.revoke)P.revoke(t.t);if(P===PROV.net)nat('removeConn',{id:connOf(key)}).catch(()=>{});
+  delete S.tok[key];saveTok();S.accs=S.accs.filter(a=>a.email!==key);S.open.delete(key);S.pins=S.pins.filter(p=>p.key!==key);LS.set('pins',S.pins);delete S.scan[key];saveAccs();
+  if(S.cur&&S.cur.email===key){S.cur={home:true};S.items=[]}
+  toast(`已登出並移除 ${mailOf(key)}`);render();
+}
+function setQuota(a,q){if(!a||!q)return;a.quota={limit:q.limit!=null?+q.limit:null,usage:+q.usage||0,drive:+q.drive||0,trash:+q.trash||0,other:+q.other||0};a.qAt=Date.now()}
+function checkFull(a){const q=a&&a.quota,w=+S.vset.warn;if(!q||!q.limit||!w||S.warned.has(a.email))return;const p=q.usage/q.limit*100;if(p>=w){S.warned.add(a.email);toast(`⚠ ${a.mail} 的空間已使用 ${p.toFixed(0)}%，只剩 ${fmtSize(Math.max(0,q.limit-q.usage))}`,8000)}}
+async function refreshQuota(key){
+  if(S.quotaBusy.has(key)||!tokOk(key))return;S.quotaBusy.add(key);
+  try{const ab=await PV(key).about(PV(key).noAuth?key:S.tok[key].t);const a=acc(key);setQuota(a,ab.quota);a.name=ab.name||a.name;a.photo=ab.photo||a.photo;saveAccs();checkFull(a)}catch(e){if(e.status===401){delete S.tok[key];saveTok()}}
+  S.quotaBusy.delete(key);renderNav();if(!S.cur||S.cur.home)renderMain();
+}
+async function loadDrives(key){if(PV(key)!==G)return;try{const r=await hreq(key,GAPI+'/drives?pageSize=100&fields=drives(id,name)');S.drives[key]=r.drives||[];renderNav()}catch{S.drives[key]=[]}}
+
+/* ================= 類別（學自 APK 的資料庫） ================= */
+const NEWDAYS=7;
+const CATV={image:{l:'圖片',c:'#1d9a8a',e:'JPG'},video:{l:'影片',c:'#e8452c',e:'MP4'},audio:{l:'音樂',c:'#d6457a',e:'MP3'},doc:{l:'文件',c:'#3b4fd8',e:'DOC'},zip:{l:'壓縮檔',c:'#8a6d3b',e:'ZIP'},apk:{l:'安裝檔',c:'#2fa866',e:'APK'},new:{l:'最近新增',c:'#e8710a',e:''}};
+function catPass(k,f){if(isDir(f))return false;const m=f.mimeType||'';
+  if(k==='image')return/^image\//.test(m);if(k==='video')return/^video\//.test(m);if(k==='audio')return/^audio\//.test(m);
+  if(k==='doc')return/pdf|^text\/|word|excel|powerpoint|officedocument|opendocument|rtf|csv|vnd\.google-apps\.(document|spreadsheet|presentation)/.test(m);
+  if(k==='zip')return/zip|rar|7z|x-tar|gzip/.test(m);if(k==='apk')return ext(f.name)==='apk'||/android\.package/.test(m);
+  if(k==='new')return(Date.parse(f.createdTime||f.modifiedTime)||0)>Date.now()-NEWDAYS*864e5;return false}
+async function scanAll(key,force){
+  const s=S.scan[key];if(s&&!force&&Date.now()-s.at<5*60e3)return s.items;
+  if(S.scanBusy.has(key))return s?s.items:[];S.scanBusy.add(key);
+  try{const items=await PV(key).scan(key);S.scan[key]={at:Date.now(),items};return items}finally{S.scanBusy.delete(key)}
+}
+async function catItems(key,k){const P=PV(key);if(P.cat)return P.cat(key,k);const all=await scanAll(key);const out=all.filter(f=>catPass(k,f));if(k==='new')out.sort((a,b)=>(Date.parse(b.createdTime||b.modifiedTime)||0)-(Date.parse(a.createdTime||a.modifiedTime)||0));return out}
+function catIcon(k){const v=CATV[k];if(k==='new')return`<svg viewBox="0 0 24 24" class="i" style="color:${v.c}"><use href="#i-clock"/></svg>`;return`<span class="ic" style="color:${v.c};width:28px;height:32px"><svg><use href="#f-file"/></svg><span class="ex" style="display:grid;font-size:7px">${v.e}</span></span>`}
+const SECNAME={large:'大型檔案'};
+function secName(sec,key){
+  if(sec.startsWith('cat:'))return(CATV[sec.slice(4)]||{}).l||'';
+  if(sec.startsWith('sd:'))return(S.drives[key]||[]).find(d=>'sd:'+d.id===sec)?.name||'共用雲端硬碟';
+  if(SECNAME[sec])return SECNAME[sec];const P=PV(key);return(P.secs.find(x=>x[0]===sec)||[])[1]||P.rootName;
+}
 
 /* ================= 導覽 ================= */
-function openHome(push=true){S.cur={home:true};S.sel.clear();S.q='';$('#q').value='';if(push)pushHist();$('#nav').classList.remove('open');render();for(const a of S.accs)if(tokOk(a.email)&&(!a.qAt||Date.now()-a.qAt>5*60e3))refreshQuota(a.email)}
-function openSec(email,sec,push=true){
-  const root=sec==='drive'?'root':sec.startsWith('sd:')?sec.slice(3):null;
-  S.cur={email,sec,path:root?[{id:root,n:secName(sec)}]:[{id:null,n:secName(sec)}]};
-  S.open.add(email);saveAccs();if(push)pushHist();load();
-  if(!S.drives[email]&&tokOk(email))loadDrives(email);
+function openHome(push=true,panel){S.cur={home:true,panel:panel||'',email:panel?S.cur&&S.cur.email||homeKey():''};S.sel.clear();S.anaSel.clear();S.q='';$('#q').value='';if(push)pushHist();$('#nav').classList.remove('open');render();
+  for(const a of S.accs)if(tokOk(a.email)&&(!a.qAt||Date.now()-a.qAt>5*60e3))refreshQuota(a.email);
+  const k=panel==='ana'?S.cur.email:homeKey();if(k&&tokOk(k)&&!S.scan[k])scanAll(k).then(()=>{if(S.cur&&S.cur.home)renderMain()}).catch(()=>{})}
+const homeKey=()=>{if(S.homeAcc&&acc(S.homeAcc))return S.homeAcc;const a=S.accs.find(a=>tokOk(a.email))||S.accs[0];return a?a.email:''};
+function openSec(key,sec,push=true){
+  const P=PV(key);const root=sec==='drive'?rootOf(key):sec.startsWith('sd:')?sec.slice(3):P.secRoot?P.secRoot(sec):null;
+  S.cur={email:key,sec,path:[{id:root,n:secName(sec,key)}]};
+  S.open.add(key);saveAccs();if(push)pushHist();const p=load();
+  if(!S.drives[key]&&tokOk(key))loadDrives(key);return p;
 }
 function openFolder(f,push=true){
   const id=f.shortcutDetails&&f.shortcutDetails.targetMimeType===FOLDER?f.shortcutDetails.targetId:f.id;
@@ -414,26 +700,23 @@ function openFolder(f,push=true){
 function crumbTo(i){const c=S.cur;S.cur={...c,path:c.path.slice(0,i+1)};pushHist();load()}
 const snap=()=>JSON.parse(JSON.stringify(S.cur));
 function pushHist(){S.hist=S.hist.slice(0,S.hi+1);S.hist.push(snap());S.hi=S.hist.length-1}
-function histGo(d){const i=S.hi+d;if(i<0||i>=S.hist.length)return;S.hi=i;S.cur=JSON.parse(JSON.stringify(S.hist[i]));if(S.cur.home){openHome(false);return}load()}
+function histGo(d){const i=S.hi+d;if(i<0||i>=S.hist.length)return;S.hi=i;S.cur=JSON.parse(JSON.stringify(S.hist[i]));if(S.cur.home){openHome(false,S.cur.panel);return}load()}
 const curFolder=()=>{const c=S.cur;if(!c||!c.path)return null;return c.path[c.path.length-1].id};
-const canWriteHere=()=>{const c=S.cur;if(!c||c.home||!c.email)return false;if(c.sec==='trash'||c.sec==='large')return false;return!!curFolder()};
+const canWriteHere=()=>{const c=S.cur;if(!c||c.home||!c.email)return false;if(curFolder()==='::pc')return false;if(c.sec==='trash'||c.sec==='large'||c.sec.startsWith('cat:'))return c.path.length>1&&!!curFolder();return!!curFolder()};
 let loadSeq=0;
 async function load(){
   const c=S.cur;if(!c||c.home){render();return}
   const my=++loadSeq;S.loading=true;S.err='';S.items=[];S.sel.clear();S.ren=null;render();
   if(!tokOk(c.email)){S.loading=false;S.err='auth';render();return}
+  const P=PV(c.email);
   try{
     const fid=curFolder(),q=S.q.trim();let items;
-    const base={orderBy:'folder,name_natural'};
-    const corp=c.sec.startsWith('sd:')?{corpora:'allDrives'}:{};
-    if(q)items=await listAll(c.email,{q:`name contains '${gq(q)}' and trashed=false`,...corp},500);
-    else if(fid)items=await listAll(c.email,{...base,q:`'${gq(fid)}' in parents and trashed=false`,...corp});
-    else if(c.sec==='shared')items=await listAll(c.email,{q:'sharedWithMe and trashed=false',orderBy:'sharedWithMeTime desc'},1000);
-    else if(c.sec==='starred')items=await listAll(c.email,{q:'starred and trashed=false',...base},1000);
-    else if(c.sec==='recent')items=await listAll(c.email,{q:`trashed=false and mimeType != '${FOLDER}'`,orderBy:'recency desc'},200);
-    else if(c.sec==='trash')items=await listAll(c.email,{q:'trashed=true',orderBy:'folder,name_natural'},2000);
-    else if(c.sec==='large')items=await listAll(c.email,{q:`'me' in owners and trashed=false and mimeType != '${FOLDER}'`,orderBy:'quotaBytesUsed desc'},100);
-    else items=[];
+    if(q&&S.qScope==='folder'&&fid){const ql=q.toLowerCase();items=(await P.list(c.email,fid)).filter(f=>f.name.toLowerCase().includes(ql))}
+    else if(q)items=await P.search(c.email,q);
+    else if(fid)items=await P.list(c.email,fid);
+    else if(c.sec.startsWith('cat:'))items=await catItems(c.email,c.sec.slice(4));
+    else if(c.sec==='large')items=P.listSec===G.listSec?await P.listSec(c.email,'large'):(await scanAll(c.email)).filter(f=>!isDir(f)).sort((a,b)=>(+b.size||0)-(+a.size||0)).slice(0,100);
+    else items=await P.listSec(c.email,c.sec);
     if(my!==loadSeq)return;
     S.items=items;S.loading=false;
   }catch(e){if(my!==loadSeq)return;S.loading=false;S.err=e.auth?'auth':(e.message||'讀取失敗')}
@@ -442,83 +725,74 @@ async function load(){
 
 /* ================= 檔案操作 ================= */
 const selItems=()=>S.items.filter(f=>S.sel.has(f.id));
-const errMsg=e=>e&&e.auth?'這個帳號的連線已過期，請按側欄的「重新連線」':(e&&e.message)||'操作失敗';
+const errMsg=e=>e&&e.auth?'這個帳號的連線已過期，請按側欄的帳號重新連線':(e&&e.message)||'操作失敗';
+const invalidate=key=>{delete S.scan[key]};
 async function newFolder(){
   if(!canWriteHere())return;const c=S.cur;const v=await askText({title:'新增資料夾',value:'新增資料夾',ok:'建立'});if(!v||!v.trim())return;
-  try{await api(c.email,'/files?supportsAllDrives=true&fields=id',{method:'POST',body:{name:v.trim(),mimeType:FOLDER,parents:[curFolder()]}});toast('已建立資料夾');load()}catch(e){toast(errMsg(e))}
+  try{await PV(c.email).mkdir(c.email,curFolder(),v.trim());toast('已建立資料夾');load()}catch(e){toast(errMsg(e))}
 }
 async function newGoogle(t,label){
-  if(!canWriteHere())return;const c=S.cur;const v=await askText({title:`新增${label}`,value:`未命名的${label}`,ok:'建立'});if(!v||!v.trim())return;
-  try{const f=await api(c.email,'/files?supportsAllDrives=true&fields=id,webViewLink',{method:'POST',body:{name:v.trim(),mimeType:GDOC+t,parents:[curFolder()]}});toast(`已建立${label}`);load();if(f.webViewLink)linkDialog(f.webViewLink,`在 Google 開啟「${v.trim()}」`)}catch(e){toast(errMsg(e))}
+  if(!canWriteHere()||PV(S.cur.email)!==G)return;const c=S.cur;const v=await askText({title:`新增${label}`,value:`未命名的${label}`,ok:'建立'});if(!v||!v.trim())return;
+  try{const f=await hreq(c.email,GAPI+'/files?supportsAllDrives=true&fields=id,webViewLink',{body:{name:v.trim(),mimeType:GDOC+t,parents:[curFolder()]}});toast(`已建立${label}`);load();if(f.webViewLink)linkDialog(f.webViewLink,`在 Google 開啟「${v.trim()}」`)}catch(e){toast(errMsg(e))}
 }
 async function renameItem(f,name){
   name=(name||'').trim();S.ren=null;if(!name||name===f.name){render();return}
-  try{await api(S.cur.email,`/files/${f.id}?supportsAllDrives=true&fields=id`,{method:'PATCH',body:{name}});f.name=name;toast('已重新命名')}catch(e){toast(errMsg(e))}
+  try{await PV(S.cur.email).rename(S.cur.email,f,name);toast('已重新命名');invalidate(S.cur.email);load();return}catch(e){toast(errMsg(e))}
   render();
 }
+async function confirmTrash(list,where,perm){if(perm)return ask({title:'永久刪除？',body:`${list.length===1?`「${list[0].name}」`:`這 ${list.length} 個項目`}會從${where}永久刪除，這種位置沒有垃圾桶，無法復原。`,ok:'永久刪除',danger:true});if(!S.vset.confirm)return true;return ask({title:'刪除？',body:`${list.length===1?`「${list[0].name}」`:`這 ${list.length} 個項目`}會移到${where}的垃圾桶（或已刪除的檔案），在雲端網站上 30 天內通常可以還原。`,ok:'刪除',danger:true})}
+async function trashList(key,list){const P=PV(key);let n=0,skip=0;for(const f of list){if(f.capabilities&&f.capabilities.canTrash===false){skip++;continue}try{await P.trash(key,f);n++}catch(e){toast(errMsg(e));break}}invalidate(key);return{n,skip}}
 async function trashSel(){
-  const list=selItems();if(!list.length)return;const c=S.cur;
-  if(c.sec==='trash')return deleteForever(list);
-  const ok=await ask({title:'移到垃圾桶？',body:`${list.length===1?`「${list[0].name}」`:`這 ${list.length} 個項目`}會移到 Google 雲端硬碟的垃圾桶，30 天內可以還原。`,ok:'移到垃圾桶',danger:true});if(!ok)return;
-  let n=0,skip=0;for(const f of list){if(f.capabilities&&f.capabilities.canTrash===false){skip++;continue}try{await api(c.email,`/files/${f.id}?supportsAllDrives=true&fields=id`,{method:'PATCH',body:{trashed:true}});n++}catch(e){toast(errMsg(e));break}}
-  toast(`已移到垃圾桶 ${n} 個${skip?`，${skip} 個沒有刪除權限已略過`:''}`);load();refreshQuota(c.email);
+  const list=selItems();if(!list.length)return;const c=S.cur,P=PV(c.email);
+  if(c.sec==='trash'){if(!P.purge){toast(`${P.name} 的已刪除檔案只能在 ${P.short} 網站永久刪除`);return}return deleteForever(list)}
+  if(!(await confirmTrash(list,P===PROV.net?mailOf(c.email):P.name,P.permDel)))return;
+  const {n,skip}=await trashList(c.email,list);
+  toast(`已刪除 ${n} 個${skip?`，${skip} 個沒有刪除權限已略過`:''}`);load();refreshQuota(c.email);
 }
-async function restoreSel(){const list=selItems(),c=S.cur;let n=0;for(const f of list){try{await api(c.email,`/files/${f.id}?supportsAllDrives=true&fields=id`,{method:'PATCH',body:{trashed:false}});n++}catch(e){toast(errMsg(e));break}}toast(`已還原 ${n} 個項目`);load()}
+async function restoreSel(){const list=selItems(),c=S.cur,P=PV(c.email);if(!P.restore)return;let n=0;for(const f of list){try{await P.restore(c.email,f);n++}catch(e){toast(errMsg(e));break}}toast(`已還原 ${n} 個項目`);invalidate(c.email);load()}
 async function deleteForever(list){
-  const ok=await ask({title:'永久刪除？',body:`這 ${list.length} 個項目會從 Google 雲端硬碟永久刪除，無法復原。`,ok:'永久刪除',danger:true});if(!ok)return;
-  const c=S.cur;let n=0;for(const f of list){try{await api(c.email,`/files/${f.id}?supportsAllDrives=true`,{method:'DELETE'});n++}catch(e){toast(errMsg(e));break}}toast(`已永久刪除 ${n} 個項目`);load();refreshQuota(c.email);
+  const c=S.cur,P=PV(c.email);if(!P.purge)return;
+  const ok=await ask({title:'永久刪除？',body:`這 ${list.length} 個項目會從 ${P.name} 永久刪除，無法復原。`,ok:'永久刪除',danger:true});if(!ok)return;
+  let n=0;for(const f of list){try{await P.purge(c.email,f);n++}catch(e){toast(errMsg(e));break}}toast(`已永久刪除 ${n} 個項目`);load();refreshQuota(c.email);
 }
-async function emptyTrash(){const c=S.cur;const ok=await ask({title:'清空垃圾桶？',body:`${c.email} 垃圾桶中的所有項目都會永久刪除，無法復原。`,ok:'清空',danger:true});if(!ok)return;try{await api(c.email,'/files/trash',{method:'DELETE'});toast('已清空垃圾桶');load();refreshQuota(c.email)}catch(e){toast(errMsg(e))}}
-async function toggleStar(f){try{await api(S.cur.email,`/files/${f.id}?supportsAllDrives=true&fields=id`,{method:'PATCH',body:{starred:!f.starred}});f.starred=!f.starred;render();toast(f.starred?'已加星號':'已移除星號')}catch(e){toast(errMsg(e))}}
+async function emptyTrash(){const c=S.cur,P=PV(c.email);if(!P.emptyTrash)return;const ok=await ask({title:'清空垃圾桶？',body:`${mailOf(c.email)} 垃圾桶中的所有項目都會永久刪除，無法復原。`,ok:'清空',danger:true});if(!ok)return;const t=toast('正在清空垃圾桶…',0);try{await P.emptyTrash(c.email);toast('已清空垃圾桶');load();refreshQuota(c.email)}catch(e){toast(errMsg(e))}t.remove()}
+async function toggleStar(f){const P=PV(S.cur.email);if(!P.star)return;try{await P.star(S.cur.email,f,!f.starred);f.starred=!f.starred;render();toast(f.starred?'已加星號':'已移除星號')}catch(e){toast(errMsg(e))}}
 async function shareLink(f){
-  f=f||selItems()[0];if(!f)return;
-  const ok=await ask({title:'建立分享連結？',body:`任何取得連結的人都可以「檢視」「${f.name}」。之後可以在 Google 雲端硬碟的共用設定中關閉。`,ok:'建立連結'});if(!ok)return;
-  try{await api(S.cur.email,`/files/${f.id}/permissions?supportsAllDrives=true`,{method:'POST',body:{role:'reader',type:'anyone'}});const g=await api(S.cur.email,`/files/${f.id}?supportsAllDrives=true&fields=webViewLink`);
-    try{await navigator.clipboard.writeText(g.webViewLink);toast('已建立連結並複製到剪貼簿')}catch{linkDialog(g.webViewLink,'分享連結')}}catch(e){toast(errMsg(e))}
+  f=f||selItems()[0];if(!f)return;const P=PV(S.cur.email);
+  const ok=await ask({title:'建立分享連結？',body:`任何取得連結的人都可以「檢視」「${f.name}」。之後可以在 ${P.name} 的共用設定中關閉。`,ok:'建立連結'});if(!ok)return;
+  try{const url=await P.share(S.cur.email,f);try{await navigator.clipboard.writeText(url);toast('已建立連結並複製到剪貼簿')}catch{linkDialog(url,'分享連結')}}catch(e){toast(errMsg(e))}
 }
 
 /* 下載與內容 */
-const EXPORTS={document:[['PDF','application/pdf','pdf'],['Word','application/vnd.openxmlformats-officedocument.wordprocessingml.document','docx'],['純文字','text/plain','txt']],spreadsheet:[['Excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','xlsx'],['PDF','application/pdf','pdf'],['CSV（第一個工作表）','text/csv','csv']],presentation:[['PowerPoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','pptx'],['PDF','application/pdf','pdf']],drawing:[['PNG','image/png','png'],['PDF','application/pdf','pdf']]};
-async function fileBlob(email,f,exp){
-  if(isG(f)){const t=f.mimeType.slice(GDOC.length),o=exp||(EXPORTS[t]||[])[0];if(!o)throw{message:'這種 Google 檔案無法下載，請在 Google 開啟'};const r=await api(email,`/files/${f.id}/export?mimeType=${encodeURIComponent(o[1])}`,{raw:true});return{blob:await r.blob(),name:f.name.replace(/\.[^.]+$/,'')+'.'+o[2]}}
-  const r=await api(email,`/files/${f.id}?alt=media&supportsAllDrives=true`,{raw:true});return{blob:await r.blob(),name:f.name};
-}
+const fileBlob=(key,f,exp)=>PV(key).blob(key,f,exp);
 function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 let zipP=null;
-function loadZip(){return zipP||(zipP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>{zipP=null;rej({message:'無法載入 ZIP 元件'})};document.head.appendChild(s)}))}
+function loadZip(){return zipP||(zipP=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>{zipP=null;rej({message:'無法載入 ZIP 元件'})};document.head.appendChild(s)}))}
+async function zipOf(key,list,x){
+  const Z=await loadZip(),zip=new Z(),P=PV(key);let n=0;
+  const add=async(f,base)=>{if(n>800)throw{message:'超過 800 個檔案，請分批處理'};if(isDir(f)){const kids=await P.list(key,f.id);zip.folder(base+f.name);for(const k of kids)await add(k,base+f.name+'/')}else{const r=await fileBlob(key,f);zip.file(base+r.name,r.blob);n++;x.size=n;x.done=n;xferRender()}};
+  for(const f of list)await add(f,'');return zip.generateAsync({type:'blob',compression:'DEFLATE'});
+}
 async function download(list,exp){
   list=list||selItems();if(!list.length)return;const c=S.cur;
   if(list.length===1&&!isDir(list[0])){const t=toast('正在下載…',0);try{const r=await fileBlob(c.email,list[0],exp);saveBlob(r.blob,r.name)}catch(e){toast(errMsg(e))}t.remove();return}
   const x=xferAdd('打包下載 ZIP',0);
-  try{const Z=await loadZip(),zip=new Z();let n=0;
-    const add=async(f,base)=>{if(n>800)throw{message:'超過 800 個檔案，請分批下載'};if(isDir(f)){const kids=await listAll(c.email,{q:`'${gq(f.id)}' in parents and trashed=false`});for(const k of kids)await add(k,base+f.name+'/')}else{const r=await fileBlob(c.email,f);zip.file(base+r.name,r.blob);n++;x.size=n;x.done=n;xferRender()}};
-    for(const f of list)await add(f,'');
-    const blob=await zip.generateAsync({type:'blob'});saveBlob(blob,(list.length===1?list[0].name:'Google 雲端硬碟')+'.zip');xferDone(x)}catch(e){xferFail(x,errMsg(e))}
+  try{const blob=await zipOf(c.email,list,x);saveBlob(blob,(list.length===1?list[0].name:PV(c.email).name)+'.zip');xferDone(x)}catch(e){xferFail(x,errMsg(e))}
 }
 
-/* 上傳（可續傳上傳，顯示進度） */
-async function uploadFile(email,file,parent,{name,existingId,convertTo,onProgress}={}){
-  if(!tokOk(email))throw{auth:true};
-  const meta=existingId?{}:{name:name||file.name,parents:[parent],...(convertTo?{mimeType:convertTo}:{})};
-  const path=existingId?`/files/${existingId}?uploadType=resumable&supportsAllDrives=true`:`/files?uploadType=resumable&supportsAllDrives=true`;
-  const r=await fetch(UPL+path,{method:existingId?'PATCH':'POST',headers:{Authorization:'Bearer '+S.tok[email].t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'application/octet-stream'},body:JSON.stringify(meta)});
-  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}if(r.status===401){delete S.tok[email];saveTok();throw{auth:true}}throw{status:r.status,message:m||'無法開始上傳'}}
-  const loc=r.headers.get('Location');if(!loc)throw{message:'Google 沒有回傳上傳位址'};
-  return new Promise((res,rej)=>{const xhr=new XMLHttpRequest();xhr.open('PUT',loc);
-    xhr.upload.onprogress=e=>{if(e.lengthComputable&&onProgress)onProgress(e.loaded)};
-    xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300){try{res(JSON.parse(xhr.responseText||'{}'))}catch{res({})}}else rej({status:xhr.status,message:'上傳失敗（'+xhr.status+'）'})};
-    xhr.onerror=()=>rej({message:'網路中斷，上傳失敗'});xhr.send(file)});
-}
-async function ensureFolder(email,parent,name,cache){
+/* 上傳 */
+const uploadFile=(key,file,parent,o)=>PV(key).upload(key,file,parent,o);
+async function ensureFolder(key,parent,name,cache){
   const k=parent+'/'+name;if(cache.has(k))return cache.get(k);
-  const ex=await listAll(email,{q:`'${gq(parent)}' in parents and name='${gq(name)}' and mimeType='${FOLDER}' and trashed=false`},1);
-  const id=ex[0]?ex[0].id:(await api(email,'/files?supportsAllDrives=true&fields=id',{method:'POST',body:{name,mimeType:FOLDER,parents:[parent]}})).id;
+  let kids=cache.get('#'+parent);if(!kids){kids=await PV(key).list(key,parent);cache.set('#'+parent,kids)}
+  const ex=kids.find(f=>isDir(f)&&f.name===name);
+  const id=ex?ex.id:(await PV(key).mkdir(key,parent,name)).id;
   cache.set(k,id);return id;
 }
 async function uploadList(items,parentOverride){
   const c=S.cur;if(!canWriteHere()){toast('請先開啟一個資料夾再上傳');return}
-  const email=c.email,parent=parentOverride||curFolder(),cache=new Map();
-  let existing=S.items;if(parentOverride&&parentOverride!==curFolder()){try{existing=await listAll(email,{q:`'${gq(parentOverride)}' in parents and trashed=false`})}catch{existing=[]}}
+  const key=c.email,parent=parentOverride||curFolder(),cache=new Map();
+  let existing=S.items;if(parentOverride&&parentOverride!==curFolder()){try{existing=await PV(key).list(key,parentOverride)}catch{existing=[]}}
   const names=new Map(existing.filter(f=>!isDir(f)).map(f=>[f.name.toLowerCase(),f]));
   let all=null;const jobs=[];
   for(const it of items){
@@ -528,11 +802,11 @@ async function uploadList(items,parentOverride){
   }
   if(!jobs.length)return;
   let i=0;const run=async()=>{while(i<jobs.length){const j=jobs[i++];j.x.st='上傳中';xferRender();
-    try{let p=parent;for(const d of j.path)p=await ensureFolder(email,p,d,cache);
-      await uploadFile(email,j.file,p,{existingId:j.existingId,onProgress:n=>{j.x.done=n;xferRender()}});xferDone(j.x)}
+    try{let p=parent;for(const d of j.path)p=await ensureFolder(key,p,d,cache);
+      await uploadFile(key,j.file,p,{existingId:j.existingId,onProgress:n=>{j.x.done=n;xferRender()}});xferDone(j.x)}
     catch(e){xferFail(j.x,errMsg(e))}}};
   await Promise.all([run(),run(),run()]);
-  if(S.cur&&S.cur.email===email)load();refreshQuota(email);
+  invalidate(key);if(S.cur&&S.cur.email===key)load();refreshQuota(key);
 }
 function filesToItems(list){return[...list].map(f=>({file:f,path:(f.webkitRelativePath||'').split('/').slice(0,-1)}))}
 async function dropToItems(dt){
@@ -542,39 +816,202 @@ async function dropToItems(dt){
   for(const e of ents)await walk(e,[]);return out;
 }
 
-/* 剪下／複製／貼上（同帳號移動或複製；跨帳號以下載再上傳複製） */
-function setClip(mode){const list=selItems();if(!list.length||!S.cur||S.cur.home)return;S.clip={mode,email:S.cur.email,items:list.map(f=>({...f})),from:curFolder()};toast(`${mode==='cut'?'已剪下':'已複製'} ${list.length} 個項目${S.accs.length>1?'，可以貼到其他帳號':''}`);render()}
+/* 剪下／複製／貼上（同帳號直接移動或複製；跨帳號、跨雲端以下載再上傳複製） */
+function setClip(mode){const list=selItems();if(!list.length||!S.cur||S.cur.home)return;S.clip={mode,email:S.cur.email,items:list.map(f=>({...f})),from:curFolder()};toast(`${mode==='cut'?'已剪下':'已複製'} ${list.length} 個項目${S.accs.length>1?'，可以貼到其他帳號或其他雲端':''}`);render()}
 async function paste(target){
   const clip=S.clip,c=S.cur;if(!clip||!c||c.home)return;target=target||curFolder();if(!target||!canWriteHere()){toast('請先開啟一個資料夾');return}
-  const same=clip.email===c.email;
+  const same=clip.email===c.email,PS=PV(clip.email),PD=PV(c.email);
+  let kids=[];try{kids=target===curFolder()?S.items:await PD.list(c.email,target)}catch{}
+  let all=null;const plan=[];
+  for(const f of clip.items){if(f.id===target)continue;const ex=kids.find(x=>x.name===f.name&&isDir(x)===isDir(f)&&x.id!==f.id);let act='keep';
+    if(ex){if(isDir(f))act='merge';else{act=all;if(!act){const r=await askConflict(f.name,ex,clip.items.length>1,true);if(r.act==='cancel')return;act=r.act;if(r.all)all=act}if(act==='newer')act=(Date.parse(f.modifiedTime)||0)>(Date.parse(ex.modifiedTime)||0)?'replace':'skip'}}
+    if(act!=='skip')plan.push({f,ex,act})}
+  if(!plan.length){toast('沒有需要貼上的項目');return}
   if(same&&clip.mode==='cut'){
-    let n=0;for(const f of clip.items){if(f.id===target)continue;const from=(f.parents||[clip.from]).join(',');try{await api(c.email,`/files/${f.id}?supportsAllDrives=true&addParents=${encodeURIComponent(target)}&removeParents=${encodeURIComponent(from)}&fields=id`,{method:'PATCH',body:{}});n++}catch(e){toast(errMsg(e));break}}
-    S.clip=null;toast(`已移動 ${n} 個項目`);load();return;
+    let n=0;for(const {f,ex,act} of plan){try{
+      if(act==='merge'){for(const k of await PS.list(c.email,f.id))await PD.move(c.email,k,ex.id,f.id);await PD.trash(c.email,f)}
+      else{if(act==='replace')await PD.trash(c.email,ex);await PD.move(c.email,f,target,clip.from)}n++}catch(e){toast(errMsg(e));break}}
+    S.clip=null;invalidate(c.email);toast(`已移動 ${n} 個項目`);load();return;
   }
-  const x=xferAdd(`${same?'複製':'跨帳號複製'} ${clip.items.length} 個項目`,0);let n=0;
-  const copyOne=async(f,dest)=>{
-    if(isDir(f)){const nf=await api(c.email,'/files?supportsAllDrives=true&fields=id',{method:'POST',body:{name:f.name,mimeType:FOLDER,parents:[dest]}});const kids=await listAll(clip.email,{q:`'${gq(f.id)}' in parents and trashed=false`});for(const k of kids)await copyOne(k,nf.id);return}
-    if(same){await api(c.email,`/files/${f.id}/copy?supportsAllDrives=true&fields=id`,{method:'POST',body:{parents:[dest],name:f.name}})}
-    else{const t=f.mimeType.slice(GDOC.length);if(isG(f)&&!['document','spreadsheet','presentation'].includes(t))throw{message:`「${f.name}」這種 Google 檔案無法跨帳號複製`};
+  const x=xferAdd(`${same?'複製':'跨帳號複製'} ${plan.length} 個項目`,0);let n=0;
+  const cpName=(f,dest)=>{if(!same||dest!==clip.from||!plan.some(p=>p.f===f))return f.name;const x=isDir(f)?'':ext(f.name);return(x?f.name.slice(0,-x.length-1):f.name)+' - 複本'+(x?'.'+x:'')};
+  const copyOne=async(f,dest,exId)=>{
+    if(isDir(f)){const nid=exId||(await PD.mkdir(c.email,dest,cpName(f,dest))).id;const ks=await PS.list(clip.email,f.id);for(const k of ks)await copyOne(k,nid,null);return}
+    if(same&&PS.copy){await PS.copy(c.email,f,dest,cpName(f,dest))}
+    else{const t=isG(f)?f.mimeType.slice(GDOC.length):'';if(isG(f)&&!['document','spreadsheet','presentation'].includes(t))throw{message:`「${f.name}」這種 Google 檔案無法跨帳號複製`};
       const off=isG(f)?EXPORTS[t][0]:null;const r=await fileBlob(clip.email,f,off);
-      await uploadFile(c.email,new File([r.blob],off?f.name:r.name,{type:r.blob.type||f.mimeType}),dest,{convertTo:off?f.mimeType:null})}
+      const toG=PD===G&&off;await uploadFile(c.email,new File([r.blob],toG?f.name:r.name,{type:r.blob.type||f.mimeType}),dest,{convertTo:toG&&!exId?f.mimeType:null,existingId:exId||null,name:toG?f.name:r.name})}
     n++;x.size=n;x.done=n;xferRender();
   };
-  try{for(const f of clip.items)await copyOne(f,target);xferDone(x);toast(`已${same?'複製':'複製到 '+c.email} ${n} 個檔案`)}catch(e){xferFail(x,errMsg(e))}
-  if(clip.mode==='cut'&&!same&&n){const ok=await ask({title:'刪除原本的檔案？',body:`檔案已複製到 ${c.email}。要把 ${clip.email} 中原本的項目移到垃圾桶嗎？`,ok:'移到垃圾桶'});if(ok)for(const f of clip.items)try{await api(clip.email,`/files/${f.id}?supportsAllDrives=true&fields=id`,{method:'PATCH',body:{trashed:true}})}catch{}S.clip=null}
-  load();refreshQuota(c.email);
+  try{for(const {f,ex,act} of plan){if(act==='replace'&&same)await PD.trash(c.email,ex);await copyOne(f,target,act==='merge'?ex.id:act==='replace'&&!same?ex.id:null)}xferDone(x);toast(`已${same?'複製':'複製到 '+mailOf(c.email)} ${n} 個檔案`)}catch(e){xferFail(x,errMsg(e))}
+  if(clip.mode==='cut'&&!same&&n){const ok=await ask({title:'刪除原本的檔案？',body:`檔案已複製到 ${mailOf(c.email)}（${PD.name}）。要把 ${mailOf(clip.email)} 中原本的項目刪除嗎？`,ok:'刪除原檔'});if(ok){await trashList(clip.email,clip.items);refreshQuota(clip.email)}S.clip=null}
+  invalidate(c.email);load();refreshQuota(c.email);
 }
+
+/* ================= 學自 APK 的工具 ================= */
+function pinFolder(f){const c=S.cur;if(!f||!isDir(f))return;if(S.pins.some(p=>p.key===c.email&&p.id===f.id)){toast('已經在書籤中');return}if(S.pins.length>=30){toast('書籤最多 30 個');return}
+  S.pins.push({key:c.email,id:f.id,n:f.name.slice(0,60)});LS.set('pins',S.pins);renderNav();toast(`已將「${f.name}」加入書籤`)}
+function unpin(i){const p=S.pins[i];S.pins.splice(i,1);LS.set('pins',S.pins);render();if(p)toast(`已移除書籤「${p.n}」`)}
+function openPin(i){const p=S.pins[i];if(!p)return;if(!acc(p.key)){unpin(i);return}if(!tokOk(p.key)){reconnect(p.key);return}const P=PV(p.key);S.cur={email:p.key,sec:'drive',path:[{id:rootOf(p.key),n:P.rootName},{id:p.id,n:p.n}]};pushHist();$('#nav').classList.remove('open');load()}
+async function batchRename(){
+  const list=selItems();if(list.length<2){toast('請先選取兩個以上的項目');return}const c=S.cur,P=PV(c.email);
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<form class="dlg" style="width:min(560px,100%)"><h2>批次重新命名（${list.length} 個）</h2>
+  <div class="seg"><label><input type="radio" name="m" value="num" checked> 名稱＋編號</label><label><input type="radio" name="m" value="rep"> 尋找與取代</label><label><input type="radio" name="m" value="case"> 前後加字</label></div>
+  <div data-m="num"><input class="txt" name="base" placeholder="新名稱，例如：旅行照片" value="檔案"><input class="txt" name="start" type="number" value="1" min="0" style="width:140px"></div>
+  <div data-m="rep" hidden><input class="txt" name="find" placeholder="要尋找的文字"><input class="txt" name="to" placeholder="取代成（可空白）"></div>
+  <div data-m="case" hidden><input class="txt" name="pre" placeholder="加在前面"><input class="txt" name="suf" placeholder="加在後面（副檔名之前）"></div>
+  <div class="prev"></div><div class="row2"><button type="button" class="tb bd" data-r>取消</button><button class="tb pri" type="submit">重新命名</button></div></form>`;
+  const F=o.querySelector('form');const split=n=>{const x=ext(n);return x?[n.slice(0,-(x.length+1)),'.'+x]:[n,'']};
+  const names=()=>{const m=F.m.value,pz=String(list.length+(+F.start.value||0)).length;return list.map((f,i)=>{const [b,x]=isDir(f)?[f.name,'']:split(f.name);
+    if(m==='num')return(F.base.value.trim()||'檔案')+' '+String((+F.start.value||0)+i).padStart(Math.max(2,pz),'0')+x;
+    if(m==='rep')return F.find.value?f.name.split(F.find.value).join(F.to.value):f.name;return F.pre.value+b+F.suf.value+x})};
+  const upd=()=>{o.querySelectorAll('[data-m]').forEach(d=>d.hidden=d.dataset.m!==F.m.value);const nn=names();o.querySelector('.prev').innerHTML=list.slice(0,8).map((f,i)=>`<div><span>${esc(f.name)}</span><b>→ ${esc(nn[i])}</b></div>`).join('')+(list.length>8?`<div><span>…還有 ${list.length-8} 個</span></div>`:'')};
+  F.addEventListener('input',upd);F.addEventListener('change',upd);upd();
+  F.addEventListener('submit',async e=>{e.preventDefault();const nn=names();o.remove();const x=xferAdd('批次重新命名',list.length);let n=0;for(let i=0;i<list.length;i++){if(nn[i]&&nn[i]!==list[i].name){try{await P.rename(c.email,list[i],nn[i]);n++}catch(er){xferFail(x,errMsg(er));break}}x.done=i+1;xferRender()}if(x.st!=='失敗')xferDone(x);toast(`已重新命名 ${n} 個項目`);invalidate(c.email);load()});
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-r]'))o.remove()});o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')o.remove()});
+  document.body.appendChild(o);F.base.focus();
+}
+async function compressSel(){
+  const list=selItems();if(!list.length||!canWriteHere())return;const c=S.cur;
+  const def=(list.length===1?list[0].name.replace(/\.[^.]+$/,''):'壓縮檔')+'.zip';const name=await askText({title:'壓縮成 ZIP',value:def,ok:'壓縮'});if(!name||!name.trim())return;
+  const x=xferAdd('壓縮 '+name,0);try{const blob=await zipOf(c.email,list,x);x.st='上傳中';x.size=blob.size;x.done=0;xferRender();
+    await uploadFile(c.email,new File([blob],name.trim().endsWith('.zip')?name.trim():name.trim()+'.zip',{type:'application/zip'}),curFolder(),{onProgress:n=>{x.done=n;xferRender()}});xferDone(x);toast('已建立 '+name);invalidate(c.email);load();refreshQuota(c.email)}catch(e){xferFail(x,errMsg(e))}
+}
+async function extractZip(f){
+  f=f||selItems()[0];if(!f||ext(f.name)!=='zip'||!canWriteHere())return;const c=S.cur,P=PV(c.email);
+  const x=xferAdd('解壓縮 '+f.name,0);
+  try{const Z=await loadZip();const r=await fileBlob(c.email,f);const z=await Z.loadAsync(r.blob);const ents=Object.values(z.files).filter(e=>!e.dir);if(ents.length>500)throw{message:'壓縮檔內超過 500 個檔案，請在電腦上解壓縮'};
+    x.size=ents.length;const root=(await P.mkdir(c.email,curFolder(),f.name.replace(/\.zip$/i,''))).id;const cache=new Map();
+    for(const e of ents){const parts=e.name.split('/').filter(Boolean);let p=root;for(const d of parts.slice(0,-1))p=await ensureFolder(c.email,p,d,cache);const b=await e.async('blob');await uploadFile(c.email,new File([b],parts[parts.length-1],{type:guessMime(e.name)}),p,{});x.done++;xferRender()}
+    xferDone(x);toast(`已解壓縮 ${ents.length} 個檔案`);invalidate(c.email);load();refreshQuota(c.email)}catch(e){xferFail(x,errMsg(e))}
+}
+async function checksum(f){
+  f=f||selItems()[0];if(!f||isDir(f))return;const c=S.cur,h=PV(c.email).hash(f);
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<div class="dlg" style="width:min(560px,100%)"><h2>檢查碼</h2><p>${esc(f.name)}・${esc(fmtSize(f.size))}</p><dl class="hdl">${h?`<dt>${esc(h[0])}（雲端提供）</dt><dd><code>${esc(h[1])}</code></dd>`:'<dt>雲端提供的檢查碼</dt><dd>這個檔案沒有</dd>'}<dt>SHA-256</dt><dd class="s256"><button class="tb bd" data-c>下載並計算</button></dd></dl><div class="row2"><button class="tb pri" data-r>關閉</button></div></div>`;
+  o.addEventListener('click',async e=>{if(e.target===o||e.target.closest('[data-r]')){o.remove();return}if(e.target.closest('[data-c]')){const d=o.querySelector('.s256');if(+f.size>300*1048576){d.textContent='檔案超過 300 MB，請在電腦上計算';return}d.textContent='計算中…';try{const r=await fileBlob(c.email,f);const b=await crypto.subtle.digest('SHA-256',await r.blob.arrayBuffer());d.innerHTML=`<code>${[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}</code>`}catch(er){d.textContent=errMsg(er)}}});
+  document.body.appendChild(o);
+}
+/* 篩選列 */
+const FDATE={today:['今天',1],d7:['7 天內',7],d30:['30 天內',30],y1:['一年內',365],old:['一年以上',-365]};
+const FSIZE={s:['小於 1 MB',0,1048576],m:['1–100 MB',1048576,104857600],l:['100 MB–1 GB',104857600,1073741824],xl:['1 GB 以上',1073741824,Infinity]};
+function fltPass(f){const F=S.flt;if(!F.on)return true;
+  if(F.type){if(F.type==='dir'){if(!isDir(f))return false}else if(!catPass(F.type,f))return false}
+  if(F.date){const t=Date.parse(f.modifiedTime)||0,[,d]=FDATE[F.date];if(F.date==='today'){const s=new Date();s.setHours(0,0,0,0);if(t<s)return false}else if(d>0?t<Date.now()-d*864e5:t>Date.now()+d*864e5)return false}
+  if(F.size){if(isDir(f))return false;const s=+f.size||0,[,a,b]=FSIZE[F.size];if(s<a||s>=b)return false}return true}
+function renderFbar(){const el=$('#fbar'),F=S.flt;el.hidden=!F.on||!S.cur||S.cur.home;if(el.hidden)return;
+  const sel=(k,o,l)=>`<select data-flt="${k}" aria-label="${l}"><option value="">${l}：全部</option>${o}</select>`;
+  el.innerHTML=`<svg class="i"><use href="#i-filter"/></svg>${sel('type','<option value="dir">資料夾</option>'+Object.entries(CATV).filter(([k])=>k!=='new').map(([k,v])=>`<option value="${k}">${v.l}</option>`).join(''),'類型')}${sel('date',Object.entries(FDATE).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join(''),'修改日期')}${sel('size',Object.entries(FSIZE).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join(''),'大小')}<select data-qscope aria-label="搜尋範圍"><option value="all">搜尋：整個帳號</option><option value="folder" ${S.qScope==='folder'?'selected':''}>搜尋：目前資料夾</option></select><button class="tb" data-a="fltClear">清除篩選</button><span class="fcount"></span>`;
+  for(const k of['type','date','size'])el.querySelector(`[data-flt="${k}"]`).value=F[k];
+  el.querySelector('.fcount').textContent=`顯示 ${shown.length} / ${S.items.length} 個`;}
+/* 空間分析 */
+function anaData(key){const s=S.scan[key];if(!s)return null;const files=s.items.filter(f=>!isDir(f));let total=0;const by={};
+  for(const f of files){const sz=+f.size||0;total+=sz;const k=Object.keys(CATV).find(k=>k!=='new'&&catPass(k,f))||'other';(by[k]=by[k]||{n:0,b:0}).n++;by[k].b+=sz}
+  const large=[...files].sort((a,b)=>(+b.size||0)-(+a.size||0)).slice(0,30).filter(f=>+f.size>0);
+  const gm=new Map();for(const f of files){if(!(+f.size>0))continue;const h=PV(key).hash(f);const k=h?h[1]:f.name.toLowerCase()+'|'+f.size;if(!gm.has(k))gm.set(k,[]);gm.get(k).push(f)}
+  const groups=[...gm.values()].filter(g=>g.length>1).sort((a,b)=>(+b[0].size)*(b.length-1)-(+a[0].size)*(a.length-1));
+  const waste=groups.reduce((s,g)=>s+(+g[0].size)*(g.length-1),0);
+  const fold=new Map(s.items.filter(isDir).map(f=>[f.id,{f,b:0,n:0,kids:0}]));for(const f of files){let p=(f.parents||[])[0],g=0;while(p&&fold.has(p)&&g++<60){const o=fold.get(p);o.b+=+f.size||0;o.n++;p=(o.f.parents||[])[0]}}for(const x of s.items){const p=(x.parents||[])[0];if(fold.has(p))fold.get(p).kids++}
+  const bigDirs=[...fold.values()].filter(o=>o.b>0).sort((a,b)=>b.b-a.b).slice(0,15),empty=[...fold.values()].filter(o=>!o.kids).map(o=>o.f).slice(0,200);
+  return{files,total,by,large,groups,waste,bigDirs,empty,at:s.at}}
+function anaHTML(){
+  const key=S.cur.email||homeKey(),a=acc(key);if(!a)return homeHTML();
+  const chips=accChips(key,'anaAcc');const d=anaData(key);
+  if(!tokOk(key))return`<div class="home"><h2>儲存空間分析</h2>${chips}<p class="sfine">這個帳號需要重新連線。<button class="tb pri" data-reauth="${esc(key)}">重新連線</button></p></div>`;
+  if(!d)return`<div class="home"><h2>儲存空間分析</h2>${chips}<div class="empty"><div><span class="spin"></span><b style="margin-top:10px">正在統計 ${esc(a.mail)} 的檔案…</b>檔案很多時需要一點時間。</div></div></div>`;
+  const cats=[...Object.keys(CATV).filter(k=>k!=='new'),'other'],max=Math.max(1,...cats.map(k=>(d.by[k]||{}).b||0));
+  const row=(f,dup)=>`<label class="arow"><input type="checkbox" data-asel="${esc(f.id)}" ${S.anaSel.has(f.id)?'checked':''}>${ico(f)}<span class="an"><b>${esc(f.name)}</b><small>${esc(fmtDate(f.modifiedTime))}${dup?'':'・'+esc(kind(f)[0])}</small></span><span class="as">${esc(fmtSize(f.size))}</span></label>`;
+  return`<div class="home"><h2>儲存空間分析</h2>${chips}<p>${esc(PV(key).name)}・${d.files.length.toLocaleString()} 個檔案・${esc(fmtSize(d.total))}・統計於 ${esc(fmtDate(d.at))} <button class="tb" data-a="anaRescan"><svg class="i"><use href="#i-refresh"/></svg>重新統計</button></p>
+  <h3 class="ssec">依類型</h3><div class="bars">${cats.map(k=>{const v=d.by[k]||{n:0,b:0},cv=CATV[k]||{l:'其他',c:'#8892a0'};return`<div class="brow"${k!=='other'?` data-cat="${k}" data-email="${esc(key)}"`:''}><span class="bl">${cv.l}</span><span class="bt"><i style="width:${(v.b/max*100).toFixed(1)}%;background:${cv.c}"></i></span><span class="bv">${esc(fmtSize(v.b))||'0'}・${v.n} 個</span></div>`}).join('')}</div>
+  <div class="anah"><h3 class="ssec">大型檔案</h3><span>${S.anaSel.size?`已選 ${S.anaSel.size} 個`:''}</span><button class="tb dang" data-a="anaTrash" ${S.anaSel.size?'':'disabled'}><svg class="i"><use href="#i-trash"/></svg>刪除選取</button></div>
+  <div class="alist">${d.large.map(f=>row(f)).join('')||'<p class="sfine">沒有檔案</p>'}</div>
+  <h3 class="ssec">大型資料夾</h3><div class="alist">${d.bigDirs.map(o=>`<div class="arow" data-odir="${esc(o.f.id)}" data-email="${esc(key)}"><span class="ic"><svg viewBox="0 0 48 40"><use href="#f-folder"/></svg></span><span class="an"><b>${esc(o.f.name)}</b><small>${esc(dirPath(key,o.f.id))}・${o.n.toLocaleString()} 個檔案</small></span><span class="bt" style="flex:0 0 120px"><i style="width:${(o.b/Math.max(1,d.bigDirs[0].b)*100).toFixed(1)}%;background:var(--acc)"></i></span><span class="as">${esc(fmtSize(o.b))}</span></div>`).join('')||'<p class="sfine">沒有資料夾</p>'}</div>
+  <div class="anah"><h3 class="ssec">空資料夾</h3><span>${d.empty.length} 個</span>${d.empty.length?'<button class="tb bd" data-a="anaEmpty">全部選取</button>':''}</div><div class="alist">${d.empty.slice(0,60).map(f=>`<label class="arow"><input type="checkbox" data-asel="${esc(f.id)}" ${S.anaSel.has(f.id)?'checked':''}><span class="ic"><svg viewBox="0 0 48 40"><use href="#f-folder"/></svg></span><span class="an"><b>${esc(f.name)}</b><small>${esc(dirPath(key,f.id))}</small></span></label>`).join('')||'<p class="sfine">沒有空資料夾。</p>'}</div>
+  <div class="anah"><h3 class="ssec">重複檔案</h3><span>${d.groups.length} 組・可釋放 ${esc(fmtSize(d.waste))}</span><button class="tb bd" data-a="anaAuto" ${d.groups.length?'':'disabled'}>自動選取重複的（保留最新）</button></div>
+  <div class="alist">${d.groups.slice(0,40).map(g=>`<div class="agrp">${g.map(f=>row(f,1)).join('')}</div>`).join('')||'<p class="sfine">沒有找到重複的檔案。</p>'}</div>
+  <p class="sfine">重複檔案以雲端提供的檢查碼比對（沒有檢查碼時以檔名＋大小比對）。刪除的檔案會進入雲端的垃圾桶。</p></div>`;
+}
+function accChips(cur,attr){return`<div class="achips">${S.accs.map(a=>`<button class="hchip${a.email===cur?' on':''}" data-${attr}="${esc(a.email)}">${pbadge(PROV[a.prov])}${esc(a.mail)}</button>`).join('')}</div>`}
+
+/* ================= 電腦版：這台電腦、網路位置、分享、清理 ================= */
+async function nativeInit(){if(!NATIVE)return;try{const inf=await nat('info');S.npaths=inf.paths;S.nplat=inf.platform;
+  if(!acc('local:pc'))S.accs.unshift({email:'local:pc',prov:'local',mail:inf.platform==='win32'?'Windows 檔案總管':inf.platform==='darwin'?'Mac Finder':'Linux',name:'這台電腦',photo:''});
+  const ids=new Set(inf.conns.map(c=>'net:'+c.id));S.accs=S.accs.filter(a=>a.prov!=='net'||ids.has(a.email));
+  for(const c of inf.conns){const a=acc('net:'+c.id);if(!a)S.accs.push({email:'net:'+c.id,prov:'net',mail:c.label,name:c.name||c.label,photo:'',root:c.root,ntype:c.type});else a.root=c.root}
+  S.open.add('local:pc');saveAccs();S.srv=await nat('serverStatus');render();refreshQuota('local:pc')}catch(e){toast('電腦功能啟動失敗：'+(e.message||''),8000)}}
+function netDialog(){
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<form class="dlg" style="width:min(560px,100%)"><h2>新增網路位置</h2><p>連線資訊會加密保存在這台電腦，不會上傳到任何地方。</p>
+  <label class="fl">類型<select name="type">${NTYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>
+  <label class="fl" data-for="url">網址<input class="txt" name="url" placeholder="https://雲端.example.com/remote.php/dav/files/帳號/"></label>
+  <div class="frow"><label class="fl" data-for="host" style="flex:1">主機位址<input class="txt" name="host" placeholder="192.168.1.10 或 nas.local"></label><label class="fl" data-for="port" style="width:110px">連接埠<input class="txt" name="port" inputmode="numeric" placeholder="21"></label></div>
+  <label class="fl" data-for="share">共用資料夾名稱<input class="txt" name="share" placeholder="例如 public 或 home"></label>
+  <div class="frow"><label class="fl" style="flex:1">帳號<input class="txt" name="user" autocomplete="off"></label><label class="fl" style="flex:1">密碼<input class="txt" name="pass" type="password" autocomplete="new-password"></label></div>
+  <label class="fl" data-for="path">起始資料夾<input class="txt" name="path" placeholder="/"></label>
+  <label class="vrow" data-for="insecure"><input type="checkbox" name="insecure"> 接受自我簽署的憑證（只在自己的 NAS 使用）</label>
+  <label class="fl">顯示名稱（可空白）<input class="txt" name="name" placeholder="例如 家裡的 NAS"></label>
+  <p class="nerr" style="color:var(--warn)"></p><div class="row2"><button type="button" class="tb bd" data-r>取消</button><button class="tb pri" type="submit">連線</button></div></form>`;
+  const F=o.querySelector('form'),show=()=>{const t=F.type.value;const vis={url:/webdav|nextcloud/.test(t),host:!/webdav|nextcloud/.test(t),port:/ftp|sftp/.test(t),share:t==='smb',path:/ftp|sftp/.test(t),insecure:t==='ftps'};o.querySelectorAll('[data-for]').forEach(el=>el.hidden=!vis[el.dataset.for]);F.port.placeholder={ftp:'21',ftps:'21',sftp:'22'}[t]||'';F.url.placeholder=t==='nextcloud'?'https://雲端.example.com':'https://伺服器/webdav/'};
+  F.type.addEventListener('change',show);show();
+  F.addEventListener('submit',async e=>{e.preventDefault();const b=F.querySelector('[type=submit]');b.disabled=true;b.textContent='連線中…';o.querySelector('.nerr').textContent='';
+    const cfg={type:F.type.value,url:F.url.value.trim(),host:F.host.value.trim(),port:F.port.value.trim(),share:F.share.value.trim(),user:F.user.value.trim(),pass:F.pass.value,path:F.path.value.trim()||'/',insecure:F.insecure.checked,name:F.name.value.trim()};
+    try{const c=await nat('addConn',cfg);const key='net:'+c.id;S.accs.push({email:key,prov:'net',mail:c.label,name:c.name||c.label,photo:'',root:c.root,ntype:c.type});S.open.add(key);saveAccs();o.remove();toast('已連線 '+c.label);openSec(key,'drive')}
+    catch(er){o.querySelector('.nerr').textContent=er.message||'無法連線';b.disabled=false;b.textContent='連線'}});
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-r]'))o.remove()});o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')o.remove()});
+  document.body.appendChild(o);F.type.focus();
+}
+const randPass=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+S.share=LS.get('share',{root:'',user:'user',httpPort:8080,ftpPort:2121,readonly:true});S.share.pass=S.share.pass||randPass();
+function shareHTML(){const sv=S.srv||{},sh=S.share;const run=t=>sv[t];
+  const box=(t,label,desc)=>`<div class="card"><header><span class="pb big" style="background:${run(t)?'var(--ok)':'#8892a0'}">${t==='http'?'W':'F'}</span><span class="hn"><b>${label}</b><small>${run(t)?'● 執行中':'已停止'}</small></span></header><p class="sfine" style="margin-top:0">${desc}</p>${run(t)?`<p style="margin:10px 0 4px">在其他裝置開啟：</p>${run(t).urls.map(u=>`<div class="urlrow"><code>${esc(u)}</code><button class="tb bd" data-copy="${esc(u)}">複製</button></div>`).join('')}<p class="sfine">帳號 <b>${esc(run(t).user)}</b>・分享 ${esc(run(t).root)}${run(t).readonly?'・唯讀':'・可上傳'}</p><div class="acts"><button class="tb dang" data-srvstop="${t}">停止</button></div>`:`<div class="acts"><button class="tb pri" data-srvstart="${t}">啟動</button></div>`}</div>`;
+  return`<div class="home"><h2>從其他裝置存取</h2><p>讓同一個 Wi-Fi 的手機、平板或其他電腦，用瀏覽器或 FTP 程式存取這台電腦的資料夾。</p>
+  <form class="card sform" style="margin-top:16px"><label class="fl">分享的資料夾<div class="frow"><input class="txt" name="root" value="${esc(sh.root)}" placeholder="按右邊的按鈕選擇資料夾" readonly style="flex:1"><button type="button" class="tb bd" data-a="pickShare">選擇…</button></div></label>
+  <div class="frow"><label class="fl" style="flex:1">帳號<input class="txt" name="user" value="${esc(sh.user)}"></label><label class="fl" style="flex:1">密碼<div class="frow"><input class="txt" name="pass" value="${esc(sh.pass)}" style="flex:1"><button type="button" class="tb bd" data-a="newPass">隨機</button></div></label></div>
+  <div class="frow"><label class="fl" style="width:150px">網頁連接埠<input class="txt" name="httpPort" value="${esc(sh.httpPort)}" inputmode="numeric"></label><label class="fl" style="width:150px">FTP 連接埠<input class="txt" name="ftpPort" value="${esc(sh.ftpPort)}" inputmode="numeric"></label></div>
+  <label class="vrow"><input type="checkbox" name="readonly" ${sh.readonly?'checked':''}> 唯讀（其他裝置只能看和下載，不能上傳或刪除）</label></form>
+  <div class="cards" style="margin-top:14px">${box('http','網頁分享（HTTP）','手機或電腦用瀏覽器開啟網址，就能瀏覽、下載、播放影片，沒有勾唯讀時也能上傳。')}${box('ftp','FTP 伺服器','用 FTP 程式（例如手機的 File Manager +、FileZilla）連線，可以上傳下載與管理檔案。')}</div>
+  <p class="sfine" style="margin-top:16px">第一次啟動時 Windows 可能詢問防火牆，請選「允許」（私人網路）。分享只在這個程式開著時有效，關閉程式就會停止。請只在信任的網路使用，並設定不容易猜到的密碼。</p></div>`}
+function readShareForm(){const F=document.querySelector('.sform');if(!F)return;S.share={root:F.root.value,user:F.user.value.trim(),pass:F.pass.value,httpPort:+F.httpPort.value||8080,ftpPort:+F.ftpPort.value||2121,readonly:F.readonly.checked};LS.set('share',{...S.share,pass:''})}
+async function srvStart(t){readShareForm();const sh=S.share;try{S.srv=await nat('serverStart',{type:t,root:sh.root,port:t==='ftp'?sh.ftpPort:sh.httpPort,user:sh.user,pass:sh.pass,readonly:sh.readonly});toast((t==='ftp'?'FTP 伺服器':'網頁分享')+'已啟動')}catch(e){toast(e.message||'無法啟動',7000)}render()}
+async function srvStop(t){try{S.srv=await nat('serverStop',{type:t});toast('已停止')}catch(e){toast(e.message)}render()}
+function cleanHTML(){const ci=S.cleanInfo;return`<div class="home"><h2>清理暫存檔</h2><p>刪除系統暫存資料夾中超過一天的暫存檔，釋放這台電腦的空間。正在使用中的檔案會自動略過。</p>
+  <div class="tiles"><div><b>${ci?ci.count.toLocaleString():'…'}</b><span>可清理的暫存檔</span></div><div><b>${ci?esc(fmtSize(ci.bytes))||'0':'…'}</b><span>可釋放空間</span></div></div>
+  ${ci?`<p class="sfine">位置：<code>${esc(ci.root)}</code></p><div class="acts" style="margin-top:12px"><button class="tb dang" data-a="cleanRun" ${ci.count?'':'disabled'}><svg class="i"><use href="#i-trash"/></svg>立即清理</button><button class="tb bd" data-a="openClean"><svg class="i"><use href="#i-refresh"/></svg>重新掃描</button></div>`:'<p><span class="spin"></span> 掃描中…</p>'}
+  <h3 class="ssec">其他清理方式</h3><div class="htools"><button class="htool" data-a="openAna"><svg class="i"><use href="#i-chart"/></svg><b>重複檔案、大型檔案</b><small>在「儲存空間分析」找出可刪除的檔案</small></button><button class="htool" data-sec="downloads" data-email="local:pc"><svg class="i"><use href="#i-down"/></svg><b>下載資料夾</b><small>通常堆積很多不再需要的檔案</small></button></div></div>`}
+
+/* 我的最愛、歷史紀錄 */
+const fref=(key,f)=>({key,id:f.id,name:f.name,mimeType:f.mimeType,size:f.size,parents:f.parents,modifiedTime:f.modifiedTime,createdTime:f.createdTime,webViewLink:f.webViewLink,_bt:f._bt,md5Checksum:f.md5Checksum,_hash:f._hash,_hl:f._hl,at:Date.now()});
+function addRecent(key,f){S.recent=[fref(key,f),...S.recent.filter(r=>!(r.key===key&&r.id===f.id))].slice(0,60);LS.set('recentOpen',S.recent)}
+const isFav=(key,f)=>S.favs.some(r=>r.key===key&&r.id===f.id);
+function toggleFav(key,f){const i=S.favs.findIndex(r=>r.key===key&&r.id===f.id);if(i>=0){S.favs.splice(i,1);toast('已從我的最愛移除')}else{if(S.favs.length>=200){toast('我的最愛最多 200 個');return}S.favs.unshift(fref(key,f));toast(`已將「${f.name}」加入我的最愛`)}LS.set('favs',S.favs);render()}
+function openRef(r){if(!acc(r.key)){toast('這個帳號已經移除');return}if(!tokOk(r.key)){reconnect(r.key);return}const P=PV(r.key);if(isDir(r)){S.cur={email:r.key,sec:'drive',path:[{id:rootOf(r.key),n:P.rootName},{id:r.id,n:r.name}]};pushHist();load();return}preview(r,r.key,null)}
+function refHTML(kind){const arr=kind==='fav'?S.favs:S.recent;const title=kind==='fav'?'我的最愛':'歷史紀錄';
+  return`<div class="home"><div class="anah" style="margin-top:0"><h2 style="flex:1">${title}</h2>${arr.length?`<button class="tb bd" data-a="${kind==='fav'?'favClear':'histClear'}"><svg class="i"><use href="#i-trash"/></svg>全部清除</button>`:''}</div><p>${kind==='fav'?'檔案或資料夾按右鍵 →「加入我的最愛」，就會出現在這裡。':'最近開啟或預覽過的 60 個檔案（只記錄在這個瀏覽器）。'}</p>
+  <div class="alist" style="margin-top:14px">${arr.map((r,i)=>`<div class="arow" data-ropen="${kind}:${i}">${ico(r)}<span class="an"><b>${esc(r.name)}</b><small>${acc(r.key)?pbadge(PV(r.key))+' '+esc(mailOf(r.key)):'（帳號已移除）'}・${esc(kind==='fav'?fmtDate(r.modifiedTime):'開啟於 '+fmtDate(r.at))}</small></span><span class="as">${isDir(r)?'資料夾':esc(fmtSize(r.size))}</span><button class="nb" data-rdel="${kind}:${i}" title="移除" aria-label="移除"><svg class="i"><use href="#i-x"/></svg></button></div>`).join('')||'<p class="sfine">還沒有任何項目。</p>'}</div></div>`}
+/* 內容（屬性） */
+async function props(f){f=f||selItems()[0];if(!f)return;const c=S.cur,P=PV(c.email),h=P.hash(f);
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<div class="dlg" style="width:min(560px,100%)"><h2>內容</h2><div style="display:flex;gap:14px;align-items:center;margin-bottom:12px"><span style="width:48px;height:48px;display:inline-block">${ico(f).replace('class="ic"','class="ic" style="width:48px;height:48px"')}</span><b style="overflow-wrap:anywhere">${esc(f.name)}</b></div><dl class="pdl"><dt>類型</dt><dd>${esc(kind(f)[0])}</dd><dt>位置</dt><dd>${esc(P.name)}・${esc(mailOf(c.email))}<br>${esc(c.path.map(p=>p.n).join(' / '))}</dd>${isDir(f)?`<dt>大小</dt><dd class="psz"><button class="tb bd" data-calc>計算資料夾大小</button></dd>`:`<dt>大小</dt><dd>${isG(f)?'不佔儲存空間':esc(fmtSize(f.size))+(f.size?`（${(+f.size).toLocaleString()} 位元組）`:'')}</dd>`}<dt>修改日期</dt><dd>${esc(fmtDate(f.modifiedTime))}</dd>${f.createdTime?`<dt>建立日期</dt><dd>${esc(fmtDate(f.createdTime))}</dd>`:''}${h?`<dt>${esc(h[0])}</dt><dd><code>${esc(h[1])}</code></dd>`:''}${f.webViewLink?`<dt>連結</dt><dd><a href="${esc(f.webViewLink)}" target="_blank" rel="noopener">在 ${esc(P.short)} 開啟</a></dd>`:''}<dt>我的最愛</dt><dd>${isFav(c.email,f)?'是':'否'}</dd></dl><div class="row2"><button class="tb pri" data-r>關閉</button></div></div>`;
+  o.addEventListener('click',async e=>{if(e.target===o||e.target.closest('[data-r]')){o.remove();return}if(e.target.closest('[data-calc]')){const d=o.querySelector('.psz');o.querySelector('[data-r]').focus();d.textContent='計算中…';let b=0,nf=0,nd=0;const q=[f.id];try{while(q.length&&nf+nd<5000){for(const x of await P.list(c.email,q.shift())){if(isDir(x)){nd++;q.push(x.id)}else{nf++;b+=+x.size||0}}d.textContent=`計算中… ${nf} 個檔案`}d.textContent=`${fmtSize(b)||'0 位元組'}・${nf.toLocaleString()} 個檔案、${nd.toLocaleString()} 個資料夾${q.length?'（超過 5000 個項目，只計算一部分）':''}`}catch(er){d.textContent=errMsg(er)}}});
+  o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')o.remove()});document.body.appendChild(o);o.querySelector('[data-r]').focus()}
+async function toggleHide(f){f=f||selItems()[0];if(!f)return;const hid=f.name.startsWith('.');const nn=hid?f.name.replace(/^\.+/,''):'.'+f.name;if(!nn)return;try{await PV(S.cur.email).rename(S.cur.email,f,nn);toast(hid?`已取消隱藏「${nn}」`:`已隱藏「${f.name}」${S.vset.hidden?'':'（設定中可以顯示隱藏的項目）'}`);invalidate(S.cur.email);load()}catch(e){toast(errMsg(e))}}
+async function newTextFile(){if(!canWriteHere())return;const c=S.cur;let v=await askText({title:'新增文字檔',value:'新文字檔.txt',ok:'建立'});if(!v||!v.trim())return;v=v.trim();if(!ext(v))v+='.txt';
+  try{await uploadFile(c.email,new File([''],v,{type:'text/plain'}),curFolder(),{});toast('已建立 '+v);invalidate(c.email);await load();const f=S.items.find(x=>x.name===v);if(f)preview(f,c.email,null,true)}catch(e){toast(errMsg(e))}}
+/* 資料夾路徑（分析頁開啟資料夾用） */
+function openDirFromScan(key,id){const s=S.scan[key];if(!s)return;const P=PV(key),m=new Map(s.items.filter(isDir).map(f=>[f.id,f]));const chain=[];let cur=m.get(id),g=0;while(cur&&g++<60){chain.unshift({id:cur.id,n:cur.name});cur=m.get((cur.parents||[])[0])}S.cur={email:key,sec:'drive',path:[{id:rootOf(key),n:P.rootName},...chain]};pushHist();load()}
+const dirPath=(key,id)=>{const s=S.scan[key];if(!s)return'';const m=new Map(s.items.filter(isDir).map(f=>[f.id,f]));const out=[];let cur=m.get((m.get(id)||{}).parents?.[0]),g=0;while(cur&&g++<60){out.unshift(cur.name);cur=m.get((cur.parents||[])[0])}return'/'+out.join('/')};
 
 /* ================= 介面元件 ================= */
 function toast(msg,ms=3200){const d=document.createElement('div');d.className='toast';d.textContent=msg;$('#toasts').appendChild(d);if(ms)setTimeout(()=>d.remove(),ms);return d}
 function ask({title,body,ok='確定',danger}){return new Promise(res=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><h2></h2><p></p><div class="row2"><button class="tb bd" data-r="0">取消</button><button class="tb ${danger?'dang':'pri'}" data-r="1"></button></div></div>`;o.querySelector('h2').textContent=title;o.querySelector('p').textContent=body;o.querySelector('[data-r="1"]').textContent=ok;const end=v=>{o.remove();res(v)};o.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)end(b.dataset.r==='1');else if(e.target===o)end(false)});o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')end(false)});document.body.appendChild(o);o.querySelector('[data-r="1"]').focus()})}
 function askText({title,value='',ok='確定'}){return new Promise(res=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<form class="dlg"><h2></h2><input class="txt" maxlength="200"><div class="row2"><button type="button" class="tb bd" data-r>取消</button><button class="tb pri" type="submit"></button></div></form>`;o.querySelector('h2').textContent=title;const i=o.querySelector('input');i.value=value;o.querySelector('[type=submit]').textContent=ok;const end=v=>{o.remove();res(v)};o.querySelector('form').addEventListener('submit',e=>{e.preventDefault();end(i.value)});o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-r]'))end(null)});i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')end(null)});document.body.appendChild(o);i.focus();i.select()})}
-function askConflict(name,ex,multi){return new Promise(res=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="dlg"><h2>「${esc(name)}」已存在</h2><p>這個資料夾已有同名檔案（${esc(fmtSize(ex.size))}・${esc(fmtDate(ex.modifiedTime))}）。取代會保留原檔案的連結與版本記錄。</p><div class="row2" style="justify-content:flex-start"><button class="tb pri" data-c="replace">取代</button><button class="tb bd" data-c="keep">保留兩者</button><button class="tb bd" data-c="skip">略過</button></div>${multi?'<label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox"> 套用至全部</label>':''}<div class="row2" style="margin-top:14px"><button class="tb bd" data-c="cancel">取消</button></div></div>`;const end=v=>{o.remove();res(v)};o.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)end({act:b.dataset.c,all:!!o.querySelector('input')?.checked})});o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')end({act:'cancel'})});document.body.appendChild(o);o.querySelector('[data-c]').focus()})}
+function askConflict(name,ex,multi,newer){return new Promise(res=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="dlg"><h2>「${esc(name)}」已存在</h2><p>這個資料夾已有同名檔案（${esc(fmtSize(ex.size))}・${esc(fmtDate(ex.modifiedTime))}）。取代會保留原檔案的連結與版本記錄。</p><div class="row2" style="justify-content:flex-start"><button class="tb pri" data-c="replace">取代</button><button class="tb bd" data-c="keep">保留兩者</button><button class="tb bd" data-c="skip">略過</button>${newer?'<button class="tb bd" data-c="newer">只取代較新的</button>':''}</div>${multi?'<label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox"> 套用至全部</label>':''}<div class="row2" style="margin-top:14px"><button class="tb bd" data-c="cancel">取消</button></div></div>`;const end=v=>{o.remove();res(v)};o.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)end({act:b.dataset.c,all:!!o.querySelector('input')?.checked})});o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')end({act:'cancel'})});document.body.appendChild(o);o.querySelector('[data-c]').focus()})}
 function openUrl(u){const w=window.open(u,'_blank','noopener');if(!w)linkDialog(u,'開啟連結')}
 function linkDialog(url,title){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="dlg"><h2></h2><p class="lk"></p><div class="row2"><button class="tb bd" data-r>關閉</button><a class="tb pri" target="_blank" rel="noopener">在新分頁開啟</a></div></div>`;o.querySelector('h2').textContent=title;o.querySelector('.lk').textContent=url;o.querySelector('a').href=url;o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-r]')||e.target.closest('a'))setTimeout(()=>o.remove(),0)});document.body.appendChild(o)}
 let menuEl=null;
 function closeMenu(){if(menuEl){menuEl.remove();menuEl=null}}
-function showMenu(x,y,items){closeMenu();const m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');
+function showMenu(x,y,items){closeMenu();items=items.filter(Boolean);const m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');
   m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':it.gh?`<div class="gh">${esc(it.gh)}</div>`:`<button role="menuitem" data-i="${i}" ${it.dis?'disabled':''} class="${it.dang?'dang':''}">${it.chk!=null?`<span class="chk">${it.chk?'✓':''}</span>`:`<svg class="i"><use href="#i-${it.ic||'chev'}"/></svg>`}<span>${esc(it.l)}</span>${it.k?`<kbd>${esc(it.k)}</kbd>`:''}</button>`).join('');
   m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const it=items[+b.dataset.i];closeMenu();it.f()});
   document.body.appendChild(m);menuEl=m;const r=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(x,innerWidth-r.width-6))+'px';m.style.top=Math.max(6,Math.min(y,innerHeight-r.height-6))+'px';m.querySelector('button:not(:disabled)')?.focus({preventScroll:true})}
@@ -589,53 +1026,56 @@ function xferRender(){let el=$('#xfer');if(!S.xfers.length){el&&el.remove();retu
   el.innerHTML=`<header><span>${act?`正在處理 ${act} 個項目`:'全部完成'}</span><button class="nb" data-xc style="width:28px;height:28px;color:#fff" aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button></header><div class="ls">${S.xfers.slice(-60).map(x=>`<div class="x ${x.st==='完成'?'ok':x.st==='失敗'?'err':''}"><div class="n"><span>${esc(x.name)}</span><span>${x.st==='失敗'?'失敗：'+esc(x.err||''):x.st==='完成'?(x.size>100?esc(fmtSize(x.size)):'完成'):x.st==='等待中'?'等待中':x.size>100?Math.round(x.done/x.size*100)+'%':x.done?x.done+' 個':'處理中'}</span></div><div class="pb"><i style="width:${x.st==='完成'||x.st==='失敗'?100:x.size>100?x.done/x.size*100:30}%"></i></div></div>`).join('')}</div>`}
 
 /* ================= 繪製 ================= */
-function render(){renderToolbar();renderNav();renderCrumbs();renderMain();renderDet();renderStatus()}
+function render(){renderToolbar();renderNav();renderCrumbs();renderFbarPre();renderMain();renderFbar();renderDet();renderStatus()}
+function renderFbarPre(){$('#fbar').hidden=!S.flt.on||!S.cur||S.cur.home}
 function quotaLine(a){
   const q=a.quota;if(!q)return'';if(q.limit==null)return`<span class="ub">已用 ${esc(fmtSize(q.usage))}・無容量上限</span>`;
-  const p=q.usage/q.limit,hi=p>.9;return`<span class="ub${hi?' hi':''}"><i><b style="width:${Math.min(100,Math.max(1,p*100)).toFixed(1)}%"></b></i>剩 ${esc(fmtSize(Math.max(0,q.limit-q.usage)))} / ${esc(fmtSize(q.limit))}</span>`;
+  const p=q.usage/q.limit,hi=p*100>=(+S.vset.warn||101);return`<span class="ub${hi?' hi':''}"><i><b style="width:${Math.min(100,Math.max(1,p*100)).toFixed(1)}%"></b></i>剩 ${esc(fmtSize(Math.max(0,q.limit-q.usage)))} / ${esc(fmtSize(q.limit))}</span>`;
 }
-const avatar=a=>a.photo?`<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((a.name||a.email)[0].toUpperCase())}</span>`;
+const avatar=a=>`<span class="avw">${a.photo?`<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">`:`<span class="av" style="background:${PROV[a.prov].color}">${esc((a.name||a.mail||'?')[0].toUpperCase())}</span>`}${pbadge(PROV[a.prov])}</span>`;
 function renderNav(){
-  const c=S.cur;
-  let h=`<div class="nv${c&&c.home?' cur':''}" data-a="home"><svg class="i"><use href="#i-home"/></svg><span class="l">首頁・容量總覽</span></div><div class="navh">Google 帳號</div>`;
-  for(const a of S.accs){
-    const ok=tokOk(a.email),op=S.open.has(a.email);
-    h+=`<div class="acc${op?' open':''}" data-acc="${esc(a.email)}" title="${esc(a.email)}">${avatar(a)}<span class="an"><b>${esc(a.name||a.email)}</b><small>${esc(a.email)}</small>${quotaLine(a)}${ok?'':'<span class="re">按一下重新連線</span>'}</span><svg class="i chev"><use href="#i-chev"/></svg></div>`;
-    if(op){for(const [k,l,ic] of SECTIONS)h+=`<div class="nv sub${c&&c.email===a.email&&c.sec===k?' cur':''}" data-sec="${k}" data-email="${esc(a.email)}" ${k==='drive'?`data-drop="${esc(a.email)}"`:''}><svg class="i"><use href="#${ic}"/></svg><span class="l">${l}</span></div>`;
-      for(const d of S.drives[a.email]||[])h+=`<div class="nv sub${c&&c.email===a.email&&c.sec==='sd:'+d.id?' cur':''}" data-sec="sd:${esc(d.id)}" data-email="${esc(a.email)}"><svg class="i"><use href="#i-users"/></svg><span class="l">${esc(d.name)}</span></div>`;
-      h+=`<div class="nv sub${c&&c.email===a.email&&c.sec==='large'?' cur':''}" data-sec="large" data-email="${esc(a.email)}"><svg class="i"><use href="#i-chart"/></svg><span class="l">大型檔案</span></div>`}
+  const c=S.cur,on=(k,s)=>c&&!c.home&&c.email===k&&c.sec===s;
+  let h=`<div class="nv${c&&c.home&&!c.panel?' cur':''}" data-a="home"><svg class="i"><use href="#i-home"/></svg><span class="l">主頁面</span></div><div class="nv${c&&c.home&&c.panel==='fav'?' cur':''}" data-a="openFav"><svg class="i"><use href="#i-star"/></svg><span class="l">我的最愛</span>${S.favs.length?`<small class="cnt">${S.favs.length}</small>`:''}</div><div class="nv${c&&c.home&&c.panel==='hist'?' cur':''}" data-a="openHist"><svg class="i"><use href="#i-clock"/></svg><span class="l">歷史紀錄</span></div><div class="nv${c&&c.home&&c.panel==='ana'?' cur':''}" data-a="openAna"><svg class="i"><use href="#i-chart"/></svg><span class="l">儲存空間分析</span></div>${NATIVE?`<div class="nv${c&&c.home&&c.panel==='share'?' cur':''}" data-a="openShare"><svg class="i"><use href="#i-users"/></svg><span class="l">從其他裝置存取</span>${Object.keys(S.srv||{}).length?'<small class="cnt" style="color:var(--ok)">● 執行中</small>':''}</div><div class="nv${c&&c.home&&c.panel==='clean'?' cur':''}" data-a="openClean"><svg class="i"><use href="#i-trash"/></svg><span class="l">清理暫存檔</span></div>`:''}`;
+  if(S.pins.length)h+=`<div class="navh">書籤</div>`+S.pins.map((p,i)=>`<div class="nv${c&&!c.home&&c.email===p.key&&curFolder()===p.id?' cur':''}" data-pin="${i}" title="${esc(mailOf(p.key))}"><svg class="i" viewBox="0 0 48 40" style="stroke:none"><use href="#f-folder"/></svg><span class="l">${esc(p.n)}</span>${acc(p.key)?pbadge(PV(p.key)):''}</div>`).join('');
+  h+=`<div class="navh">${NATIVE?'位置與帳號':'雲端帳號'}</div>`;
+  for(const id of NAVORDER)for(const a of S.accs.filter(a=>a.prov===id)){
+    const ok=tokOk(a.email),op=S.open.has(a.email),P=PROV[a.prov];
+    h+=`<div class="acc${op?' open':''}" data-acc="${esc(a.email)}" title="${esc(P.name+'：'+a.mail)}">${avatar(a)}<span class="an"><b>${esc(a.name||a.mail)}</b><small>${esc(a.mail)}</small>${quotaLine(a)}${ok?'':'<span class="re">按一下重新連線</span>'}</span><svg class="i chev"><use href="#i-chev"/></svg></div>`;
+    if(op){for(const [k,l,ic] of P.secs)h+=`<div class="nv sub${on(a.email,k)?' cur':''}" data-sec="${k}" data-email="${esc(a.email)}" ${k==='drive'?`data-drop="${esc(a.email)}"`:''}><svg class="i"><use href="#${ic}"/></svg><span class="l">${l}</span></div>`;
+      for(const d of S.drives[a.email]||[])h+=`<div class="nv sub${on(a.email,'sd:'+d.id)?' cur':''}" data-sec="sd:${esc(d.id)}" data-email="${esc(a.email)}"><svg class="i"><use href="#i-users"/></svg><span class="l">${esc(d.name)}</span></div>`;
+      h+=`<div class="nv sub${on(a.email,'large')?' cur':''}" data-sec="large" data-email="${esc(a.email)}"><svg class="i"><use href="#i-chart"/></svg><span class="l">大型檔案</span></div>`}
   }
-  h+=`<div class="nv" data-a="addAcc" style="margin-top:8px;color:var(--mute)"><svg class="i"><use href="#i-new"/></svg><span class="l">新增 Google 帳號</span></div><div class="nv" data-a="settings" style="color:var(--mute)"><svg class="i"><use href="#i-gear"/></svg><span class="l">設定</span></div>`;
+  h+=`<div class="nv" data-a="addAcc" style="margin-top:8px;color:var(--mute)"><svg class="i"><use href="#i-new"/></svg><span class="l">新增雲端帳號</span></div>${NATIVE?`<div class="nv" data-a="addNet" style="color:var(--mute)"><svg class="i"><use href="#i-link"/></svg><span class="l">新增網路位置</span></div>`:''}<div class="nv" data-a="settings" style="color:var(--mute)"><svg class="i"><use href="#i-gear"/></svg><span class="l">設定</span></div>`;
   $('#nav').innerHTML=h;
 }
 function renderCrumbs(){
-  const c=S.cur,el=$('#crumbs');if(!c||c.home){el.innerHTML='<span class="c">首頁</span>';return}
+  const c=S.cur,el=$('#crumbs');if(!c||c.home){el.innerHTML=`<span class="c">${({ana:'儲存空間分析',fav:'我的最愛',hist:'歷史紀錄',share:'從其他裝置存取',clean:'清理暫存檔'})[c&&c.panel]||'主頁面'}</span>`;return}
   const a=acc(c.email);
-  el.innerHTML=`<span class="c" data-a="home">${esc(a?a.name||a.email:c.email)}</span>`+c.path.map((p,i)=>`<svg class="i gt"><use href="#i-chev"/></svg><span class="c" data-crumb="${i}">${esc(p.n)}</span>`).join('')+(S.q?`<svg class="i gt"><use href="#i-chev"/></svg><span class="c">搜尋「${esc(S.q)}」</span>`:'');
+  el.innerHTML=`${a?pbadge(PROV[a.prov]):''}<span class="c" data-a="home">${esc(a?a.name||a.mail:c.email)}</span>`+c.path.map((p,i)=>`<svg class="i gt"><use href="#i-chev"/></svg><span class="c" data-crumb="${i}">${esc(p.n)}</span>`).join('')+(S.q?`<svg class="i gt"><use href="#i-chev"/></svg><span class="c">搜尋「${esc(S.q)}」</span>`:'');
 }
 function sorted(){
-  const {k,d}=S.sort,col=new Intl.Collator('zh-Hant',{numeric:true,sensitivity:'base'});
-  if(S.cur&&(S.cur.sec==='recent'||S.cur.sec==='large')&&!S.q&&k==='n'&&d===1)return S.items;
+  const {k,d}=S.sort,col=new Intl.Collator('zh-Hant',{numeric:true,sensitivity:'base'});const items=S.items.filter(f=>fltPass(f)&&(S.vset.hidden||!f.name.startsWith('.')));
+  if(S.cur&&(['recent','large'].includes(S.cur.sec)||S.cur.sec.startsWith('cat:new'))&&S.cur.path.length===1&&!S.q&&k==='n'&&d===1)return items;
   const v=f=>k==='u'?Date.parse(f.modifiedTime)||0:k==='s'?(isDir(f)?-1:+(f.size||f.quotaBytesUsed||0)):k==='ty'?kind(f)[0]:f.name;
-  return[...S.items].sort((a,b)=>{if(isDir(a)!==isDir(b))return isDir(a)?-1:1;const va=v(a),vb=v(b);return((typeof va==='number'?va-vb:col.compare(va,vb))||col.compare(a.name,b.name))*d});
+  return items.sort((a,b)=>{if(isDir(a)!==isDir(b))return isDir(a)?-1:1;const va=v(a),vb=v(b);return((typeof va==='number'?va-vb:col.compare(va,vb))||col.compare(a.name,b.name))*d});
 }
 let shown=[];
 function renderMain(){
   const m=$('#main'),c=S.cur;
   if(S.ren&&m.querySelector('.ren'))return;
-  if(!S.accs.length){shown=[];m.innerHTML=`<div class="empty"><div><svg class="big" viewBox="0 0 48 40"><use href="#f-folder"/></svg><b>登入你的 Google 帳號</b>可以登入多個帳號，每個帳號會出現在左側，隨時切換。<br><button class="tb pri" data-a="addAcc" style="margin-top:16px"><svg class="i"><use href="#i-new"/></svg>用 Google 帳號登入</button></div></div>`;return}
-  if(!c||c.home){shown=[];m.innerHTML=homeHTML();return}
+  if(!S.accs.length){shown=[];m.innerHTML=`<div class="empty"><div><svg class="big" viewBox="0 0 48 40"><use href="#f-folder"/></svg><b>登入你的雲端帳號</b>支援 Google 雲端硬碟、Dropbox、OneDrive、Box，每家都可以登入多個帳號。<div class="plist" style="margin-top:16px;text-align:left">${PORDER.map(id=>`<button class="hrow" data-np="${id}">${pbadge(PROV[id],1)}<span class="hn"><b>${esc(PROV[id].name)}</b><small>${S.cfg[id]?'按一下登入':'需要先設定應用程式 ID'}</small></span></button>`).join('')}</div></div></div>`;return}
+  if(!c||c.home){shown=[];m.innerHTML=c&&c.panel==='ana'?anaHTML():c&&(c.panel==='fav'||c.panel==='hist')?refHTML(c.panel):c&&c.panel==='share'?shareHTML():c&&c.panel==='clean'?cleanHTML():homeHTML();return}
   if(S.loading){m.innerHTML='<div class="sk" style="width:60%"></div><div class="sk" style="width:45%"></div><div class="sk" style="width:52%"></div>';return}
-  if(S.err==='auth'){m.innerHTML=`<div class="empty"><div><b>需要重新連線</b>${esc(c.email)} 的連線已過期（Google 的連線每小時會到期一次）。<br><button class="tb pri" data-reauth="${esc(c.email)}" style="margin-top:16px">重新連線</button></div></div>`;return}
+  if(S.err==='auth'){m.innerHTML=`<div class="empty"><div><b>需要重新連線</b>${esc(mailOf(c.email))} 的連線已過期（${esc(PV(c.email).name)} 的連線每隔一段時間會到期）。<br><button class="tb pri" data-reauth="${esc(c.email)}" style="margin-top:16px">重新連線</button></div></div>`;return}
   if(S.err){m.innerHTML=`<div class="empty"><div><b>無法讀取</b>${esc(S.err)}<br><button class="tb bd" data-a="refresh" style="margin-top:16px">重試</button></div></div>`;return}
   shown=sorted();
-  if(!shown.length){m.innerHTML=`<div class="empty"><div><svg class="big" viewBox="0 0 48 40"><use href="#f-folder"/></svg><b>${S.q?'找不到符合的項目':c.sec==='trash'?'垃圾桶是空的':'這裡沒有任何項目'}</b>${canWriteHere()?'把檔案或資料夾拖曳到這裡上傳。':''}</div></div>`;return}
+  if(!shown.length){m.innerHTML=`<div class="empty"><div><svg class="big" viewBox="0 0 48 40"><use href="#f-folder"/></svg><b>${S.flt.on&&S.items.length?'沒有符合篩選條件的項目':S.q?'找不到符合的項目':c.sec==='trash'?'垃圾桶是空的':'這裡沒有任何項目'}</b>${canWriteHere()?'把檔案或資料夾拖曳到這裡上傳。':''}</div></div>`;return}
   const cut=S.clip&&S.clip.mode==='cut'&&S.clip.email===c.email?new Set(S.clip.items.map(f=>f.id)):null;
   const cls=f=>`it${S.sel.has(f.id)?' sel':''}${cut&&cut.has(f.id)?' cutp':''}`;
   const nm=f=>S.ren===f.id?`<input class="ren" value="${esc(f.name)}" aria-label="新名稱">`:`<span class="t">${esc(f.name)}</span>`;
   const star=f=>f.starred?'<svg class="i st" viewBox="0 0 24 24"><use href="#i-star"/></svg>':'';
-  const size=f=>isDir(f)?'':isG(f)?'—':esc(fmtSize(f.size||f.quotaBytesUsed));
-  const drag=canWriteHere()||c.sec==='shared'||c.sec==='starred'?'draggable="true"':'';
+  const size=f=>f._drive&&f._total?'可用 '+esc(fmtSize(f._free)):isDir(f)?'':isG(f)?'—':esc(fmtSize(f.size||f.quotaBytesUsed));
+  const drag=c.sec!=='trash'?'draggable="true"':'';
   if(S.view==='list'){
     const ar=k=>S.sort.k===k?(S.sort.d===1?' ▲':' ▼'):'';
     m.innerHTML=`<div class="thead"><button data-sort="n">名稱${ar('n')}</button><button data-sort="u">修改日期${ar('u')}</button><button class="cow" data-sort="ty">類型${ar('ty')}</button><button class="num" data-sort="s">大小${ar('s')}</button><span></span></div>`+
@@ -649,135 +1089,229 @@ function renderMain(){
     inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true));inp.addEventListener('click',e=>e.stopPropagation())}
 }
 function homeHTML(){
-  let lim=0,use=0,free=0,n=0,unl=0;for(const a of S.accs){const q=a.quota;if(!q)continue;use+=q.usage;if(q.limit==null)unl++;else{lim+=q.limit;free+=Math.max(0,q.limit-q.usage);n++}}
-  const card=a=>{const q=a.quota,ok=tokOk(a.email);
+  const hk=homeKey(),ha=acc(hk),sc=S.scan[hk];
+  const tiles=Object.entries(CATV).map(([k,v])=>{let small='—';if(sc){let n=0,b=0;for(const f of sc.items)if(catPass(k,f)){n++;b+=+f.size||0}small=`${n.toLocaleString()} 個${b?'・'+fmtSize(b):''}`}else if(S.scanBusy.has(hk))small='統計中…';else if(k==='new')small=`${NEWDAYS} 天內`;
+    return`<button class="htile" data-cat="${k}" data-email="${esc(hk)}" style="--c:${v.c}"><span class="hic">${catIcon(k)}</span><b>${v.l}</b><small>${esc(small)}</small></button>`}).join('');
+  const pins=S.pins.map((p,i)=>`<button class="hchip" data-pin="${i}"><svg viewBox="0 0 48 40" style="width:20px;height:17px"><use href="#f-folder"/></svg>${esc(p.n)}<small>${esc(mailOf(p.key))}</small></button>`).join('');
+  let lim=0,use=0,free=0,n=0;for(const a of S.accs){const q=a.quota;if(!q)continue;use+=q.usage;if(q.limit!=null){lim+=q.limit;free+=Math.max(0,q.limit-q.usage);n++}}
+  const card=a=>{const q=a.quota,ok=tokOk(a.email),P=PROV[a.prov];
     let bar='<p class="sfine">還沒有容量資訊，連線後會自動讀取。</p>';
-    if(q){const other=Math.max(0,q.usage-q.drive-q.trash),L=q.limit||q.usage||1;const seg=[['雲端硬碟','#3b4fd8',q.drive],['雲端硬碟垃圾桶','#e8710a',q.trash],['Gmail 與 Google 相簿等','#d6457a',other]];
-      bar=`<div class="qrow"><span>${q.limit!=null?`<b>${esc(fmtSize(Math.max(0,q.limit-q.usage)))}</b> 可用，共 ${esc(fmtSize(q.limit))}`:'無容量上限'}</span><span>已用 ${esc(fmtSize(q.usage))}${q.limit?`・${(q.usage/q.limit*100).toFixed(1)}%`:''}</span></div><div class="stack" role="img" aria-label="容量使用分布">${seg.filter(s=>s[2]>0).map(s=>`<i style="width:${Math.max(.5,s[2]/L*100).toFixed(2)}%;background:${s[1]}" title="${s[0]}"></i>`).join('')}</div><ul class="legend">${seg.map(s=>`<li><span class="sw" style="background:${s[1]}"></span><span class="ll">${s[0]}</span><span class="lv">${esc(fmtSize(s[2]))}</span></li>`).join('')}${q.limit!=null?`<li><span class="sw" style="background:var(--line)"></span><span class="ll">可用空間</span><span class="lv">${esc(fmtSize(Math.max(0,q.limit-q.usage)))}</span></li>`:''}</ul><p class="sfine">數字來自 Google，與 Google 帳號儲存空間頁面一致・更新於 ${esc(fmtDate(a.qAt))}</p>`}
-    return`<article class="card"><header>${avatar(a)}<span class="hn"><b>${esc(a.name||a.email)}</b><small>${esc(a.email)}${ok?'':'・需要重新連線'}</small></span></header>${bar}<div class="acts">${ok?`<button class="tb bd" data-sec="drive" data-email="${esc(a.email)}"><svg class="i"><use href="#i-drive"/></svg>開啟</button><button class="tb bd" data-sec="large" data-email="${esc(a.email)}"><svg class="i"><use href="#i-chart"/></svg>大型檔案</button><button class="tb bd" data-sec="trash" data-email="${esc(a.email)}"><svg class="i"><use href="#i-trash"/></svg>垃圾桶</button><button class="tb bd" data-qref="${esc(a.email)}"><svg class="i"><use href="#i-refresh"/></svg>更新容量</button>`:`<button class="tb pri" data-reauth="${esc(a.email)}">重新連線</button>`}</div></article>`};
-  return`<div class="home"><h2>首頁・容量總覽</h2><p>所有已登入的 Google 帳號，容量數字直接來自 Google。</p>
-  <div class="tiles"><div><b>${S.accs.length}</b><span>Google 帳號</span></div><div><b>${esc(fmtSize(use))}</b><span>已用容量（合計）</span></div>${n?`<div><b>${esc(fmtSize(free))}</b><span>可用空間（${n} 個帳號合計）</span></div><div><b>${esc(fmtSize(lim))}</b><span>總容量</span></div>`:''}</div>
-  <h3 class="ssec">各帳號</h3><div class="cards">${S.accs.map(card).join('')}</div>
-  <p class="sfine" style="margin-top:20px">Google 的容量由雲端硬碟、Gmail 和 Google 相簿共用。要釋放空間，可以用「大型檔案」找出最佔空間的檔案，或清空垃圾桶。</p></div>`;
+    if(q){const L=q.limit||q.usage||1;const seg=a.prov==='google'?[['雲端硬碟','#3b4fd8',q.drive],['垃圾桶','#e8710a',q.trash],['Gmail 與 Google 相簿等','#d6457a',q.other||Math.max(0,q.usage-q.drive-q.trash)]]:a.prov==='onedrive'?[['檔案','#3b4fd8',q.drive],['資源回收筒','#e8710a',q.trash]]:[['已用','#3b4fd8',q.usage]];
+      const hi=q.limit&&q.usage/q.limit*100>=(+S.vset.warn||101);
+      bar=`<div class="qrow"><span>${q.limit!=null?`<b>${esc(fmtSize(Math.max(0,q.limit-q.usage)))}</b> 可用，共 ${esc(fmtSize(q.limit))}`:'無容量上限'}</span><span${hi?' style="color:var(--warn);font-weight:600"':''}>已用 ${esc(fmtSize(q.usage))}${q.limit?`・${(q.usage/q.limit*100).toFixed(1)}%`:''}</span></div><div class="stack" role="img" aria-label="容量使用分布">${seg.filter(s=>s[2]>0).map(s=>`<i style="width:${Math.max(.5,s[2]/L*100).toFixed(2)}%;background:${s[1]}" title="${s[0]}"></i>`).join('')}</div><ul class="legend">${seg.map(s=>`<li><span class="sw" style="background:${s[1]}"></span><span class="ll">${s[0]}</span><span class="lv">${esc(fmtSize(s[2]))}</span></li>`).join('')}${q.limit!=null?`<li><span class="sw" style="background:var(--line)"></span><span class="ll">可用空間</span><span class="lv">${esc(fmtSize(Math.max(0,q.limit-q.usage)))}</span></li>`:''}</ul><p class="sfine">數字來自 ${esc(P.name)}・更新於 ${esc(fmtDate(a.qAt))}</p>`}
+    return`<article class="card"><header>${avatar(a)}<span class="hn"><b>${esc(a.name||a.mail)}</b><small>${esc(P.name)}・${esc(a.mail)}${ok?'':'・需要重新連線'}</small></span></header>${bar}<div class="acts">${ok?`<button class="tb bd" data-sec="drive" data-email="${esc(a.email)}"><svg class="i"><use href="#i-drive"/></svg>開啟</button><button class="tb bd" data-ana="${esc(a.email)}"><svg class="i"><use href="#i-chart"/></svg>分析</button>${P.trashSec?`<button class="tb bd" data-sec="trash" data-email="${esc(a.email)}"><svg class="i"><use href="#i-trash"/></svg>垃圾桶</button>`:''}<button class="tb bd" data-qref="${esc(a.email)}"><svg class="i"><use href="#i-refresh"/></svg>更新容量</button>`:`<button class="tb pri" data-reauth="${esc(a.email)}">重新連線</button>`}</div></article>`};
+  return`<div class="home"><h2>主頁面</h2><p>所有雲端帳號一目了然，容量數字直接來自各家雲端。</p>
+  <div class="tiles"><div><b>${S.accs.length}</b><span>雲端帳號</span></div><div><b>${esc(fmtSize(use))}</b><span>已用容量（合計）</span></div>${n?`<div><b>${esc(fmtSize(free))}</b><span>可用空間（${n} 個帳號合計）</span></div><div><b>${esc(fmtSize(lim))}</b><span>總容量</span></div>`:''}</div>
+  <div class="anah"><h3 class="ssec">資料庫</h3>${ha?`<span>${pbadge(PROV[ha.prov])} ${esc(ha.mail)}</span>`:''}</div>${S.accs.length>1?accChips(hk,'homeacc'):''}<div class="htiles">${tiles}</div>
+  ${pins?`<h3 class="ssec">書籤</h3><div class="hchips">${pins}</div>`:''}
+  <h3 class="ssec">各帳號</h3><div class="cards">${S.accs.map(card).join('')}<button class="hrow add" data-a="addAcc" style="min-height:120px"><svg class="i"><use href="#i-new"/></svg><span class="hn"><b>新增雲端帳號</b><small>Google 雲端硬碟、Dropbox、OneDrive、Box</small></span></button></div>
+  <h3 class="ssec">工具</h3><div class="htools"><button class="htool" data-a="openAna"><svg class="i"><use href="#i-chart"/></svg><b>儲存空間分析</b><small>依類型統計、大型檔案、重複檔案</small></button><button class="htool" data-sec="large" data-email="${esc(hk)}"><svg class="i"><use href="#i-sort"/></svg><b>大型檔案</b><small>最佔空間的 100 個檔案</small></button><button class="htool" data-a="addAcc"><svg class="i"><use href="#i-cloud"/></svg><b>新增雲端</b><small>再登入一個帳號</small></button><button class="htool" data-a="settings"><svg class="i"><use href="#i-gear"/></svg><b>設定</b><small>檢視方式、容量警告、雲端應用程式</small></button>${NATIVE?`<button class="htool" data-a="addNet"><svg class="i"><use href="#i-link"/></svg><b>網路位置</b><small>FTP、SFTP、NAS、WebDAV、Nextcloud</small></button><button class="htool" data-a="openShare"><svg class="i"><use href="#i-users"/></svg><b>從其他裝置存取</b><small>手機用瀏覽器或 FTP 開這台電腦的檔案</small></button><button class="htool" data-a="openClean"><svg class="i"><use href="#i-trash"/></svg><b>清理暫存檔</b><small>釋放這台電腦的空間</small></button>`:`<button class="htool" data-a="downloadDesktop"><svg class="i"><use href="#i-down"/></svg><b>下載電腦版</b><small>加上本機磁碟、USB、FTP、NAS、分享功能</small></button>`}</div></div>`;
 }
 function renderDet(){
   $('#body').classList.toggle('nodet',!S.details);if(!S.details||innerWidth<=900)return;
   const d=$('#det'),c=S.cur,list=selItems();
-  if(!c||c.home){d.innerHTML='<h3>首頁</h3><p style="color:var(--mute);font-size:13px">選擇左側的帳號與資料夾開始瀏覽。可以同時登入多個 Google 帳號，在帳號之間複製或移動檔案。</p>';return}
-  if(list.length>1){let s=0;for(const f of list)s+=+(f.size||0);d.innerHTML=`<h3>已選取 ${list.length} 個項目</h3><dl><dt>大小</dt><dd>${esc(fmtSize(s))}</dd></dl>`;return}
-  const f=list[0];
+  if(!c||c.home){const hk=homeKey(),a=acc(hk),q=a&&a.quota;d.innerHTML=`<h3>${({ana:'儲存空間分析',fav:'我的最愛',hist:'歷史紀錄',share:'從其他裝置存取',clean:'清理暫存檔'})[c&&c.panel]||'主頁面'}</h3><p style="color:var(--mute);font-size:13px">${c&&c.panel==='ana'?'勾選檔案後按「刪除選取」，檔案會進入雲端的垃圾桶。':'點「資料庫」的類別，可以直接看這個帳號所有的圖片、影片、文件等。左側可以切換帳號與資料夾，資料夾按右鍵可以加入書籤。'}</p>${a&&q?`<dl style="margin-top:12px"><dt>帳號</dt><dd>${esc(a.mail)}</dd><dt>雲端</dt><dd>${esc(PROV[a.prov].name)}</dd><dt>已用</dt><dd>${esc(fmtSize(q.usage))}</dd>${q.limit!=null?`<dt>剩餘</dt><dd>${esc(fmtSize(Math.max(0,q.limit-q.usage)))}</dd>`:''}</dl>`:''}`;return}
+  if(list.length>1){let s=0;for(const f of list)s+=+(f.size||0);d.innerHTML=`<h3>已選取 ${list.length} 個項目</h3><dl><dt>大小</dt><dd>${esc(fmtSize(s))}</dd></dl><div class="acts"><button class="tb bd" data-a="download"><svg class="i"><use href="#i-down"/></svg>下載 ZIP</button>${canWriteHere()?'<button class="tb bd" data-a="compress"><svg class="i"><use href="#i-copy"/></svg>壓縮</button><button class="tb bd" data-a="batchRename"><svg class="i"><use href="#i-rename"/></svg>批次重新命名</button>':''}</div>`;return}
+  const f=list[0],P=PV(c.email);
   if(!f){const a=acc(c.email),q=a&&a.quota;let nd=0,nf=0,sz=0;for(const x of shown){if(isDir(x))nd++;else{nf++;sz+=+(x.size||0)}}
-    d.innerHTML=`<div class="pv"><span class="ic"><svg viewBox="0 0 48 40"><use href="#f-folder"/></svg></span></div><h3>${esc(c.path[c.path.length-1].n)}</h3><dl><dt>帳號</dt><dd>${esc(c.email)}</dd><dt>資料夾</dt><dd>${nd} 個</dd><dt>檔案</dt><dd>${nf} 個</dd><dt>檔案大小</dt><dd>${esc(fmtSize(sz))||'0 位元組'}</dd>${q?`<dt>已用空間</dt><dd>${esc(fmtSize(q.usage))}</dd>`+(q.limit!=null?`<dt>剩餘空間</dt><dd>${esc(fmtSize(Math.max(0,q.limit-q.usage)))} / ${esc(fmtSize(q.limit))}</dd>`:''):''}</dl>${q&&q.limit?`<div class="stack" style="margin-top:12px"><i style="width:${Math.max(.5,q.usage/q.limit*100).toFixed(1)}%;background:var(--acc)"></i></div>`:''}<p style="color:var(--mute);font-size:13px;margin-top:14px">點選檔案可以在這裡看到詳細資料與預覽。</p>`;return}
-  const own=f.owners&&f.owners[0];
-  d.innerHTML=`<div class="pv">${f.thumbnailLink?`<img src="${esc(f.thumbnailLink)}" alt="" referrerpolicy="no-referrer">`:ico(f)}</div><h3>${esc(f.name)}</h3><dl><dt>類型</dt><dd>${esc(kind(f)[0])}</dd>${isDir(f)?'':`<dt>大小</dt><dd>${isG(f)?'不佔儲存空間':esc(fmtSize(f.size))}</dd>`}${own?`<dt>擁有者</dt><dd>${esc(f.ownedByMe?'我':own.displayName||own.emailAddress)}</dd>`:''}<dt>修改日期</dt><dd>${esc(fmtDate(f.modifiedTime))}</dd><dt>建立日期</dt><dd>${esc(fmtDate(f.createdTime))}</dd><dt>帳號</dt><dd>${esc(c.email)}</dd></dl>
-  <div class="acts">${f.webViewLink&&/^https:\/\//.test(f.webViewLink)?`<a class="tb bd" href="${esc(f.webViewLink)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-open"/></svg>在 Google 開啟</a>`:''}${isDir(f)?'':'<button class="tb bd" data-a="download"><svg class="i"><use href="#i-down"/></svg>下載</button>'}</div>`;
+    d.innerHTML=`<div class="pv"><span class="ic"><svg viewBox="0 0 48 40"><use href="#f-folder"/></svg></span></div><h3>${esc(c.path[c.path.length-1].n)}</h3><dl><dt>雲端</dt><dd>${esc(P.name)}</dd><dt>帳號</dt><dd>${esc(mailOf(c.email))}</dd><dt>資料夾</dt><dd>${nd} 個</dd><dt>檔案</dt><dd>${nf} 個</dd><dt>檔案大小</dt><dd>${esc(fmtSize(sz))||'0 位元組'}</dd>${q?`<dt>已用空間</dt><dd>${esc(fmtSize(q.usage))}</dd>`+(q.limit!=null?`<dt>剩餘空間</dt><dd>${esc(fmtSize(Math.max(0,q.limit-q.usage)))} / ${esc(fmtSize(q.limit))}</dd>`:''):''}</dl>${q&&q.limit?`<div class="stack" style="margin-top:12px"><i style="width:${Math.max(.5,q.usage/q.limit*100).toFixed(1)}%;background:var(--acc)"></i></div>`:''}<p style="color:var(--mute);font-size:13px;margin-top:14px">點選檔案可以在這裡看到詳細資料與預覽。</p>`;return}
+  if(f._drive){d.innerHTML=`<div class="pv"><svg class="i" style="width:64px;height:64px;color:var(--acc)"><use href="#i-drive"/></svg></div><h3>${esc(f.name)}</h3><dl><dt>類型</dt><dd>${({usb:'卸除式磁碟（USB／SD 卡）',net:'網路磁碟機',cd:'光碟',disk:'本機磁碟'})[f._drive]}</dd>${f._total?`<dt>總容量</dt><dd>${esc(fmtSize(f._total))}</dd><dt>可用空間</dt><dd>${esc(fmtSize(f._free))}</dd>`:''}</dl>${f._total?`<div class="stack" style="margin-top:12px"><i style="width:${((f._total-f._free)/f._total*100).toFixed(1)}%;background:${(f._total-f._free)/f._total>.9?'var(--warn)':'var(--acc)'}"></i></div>`:''}`;return}
+  const own=f.owners&&f.owners[0],h=P.hash(f);
+  d.innerHTML=`<div class="pv">${S.vset.thumbs&&f.thumbnailLink?`<img src="${esc(f.thumbnailLink)}" alt="" referrerpolicy="no-referrer">`:ico(f)}</div><h3>${esc(f.name)}</h3><dl><dt>類型</dt><dd>${esc(kind(f)[0])}</dd>${isDir(f)?'':`<dt>大小</dt><dd>${isG(f)?'不佔儲存空間':esc(fmtSize(f.size))}</dd>`}${own?`<dt>擁有者</dt><dd>${esc(f.ownedByMe?'我':own.displayName||own.emailAddress)}</dd>`:''}<dt>修改日期</dt><dd>${esc(fmtDate(f.modifiedTime))}</dd>${f.createdTime?`<dt>建立日期</dt><dd>${esc(fmtDate(f.createdTime))}</dd>`:''}<dt>雲端</dt><dd>${esc(P.name)}</dd>${h?`<dt>${esc(h[0])}</dt><dd><code style="font-size:11px">${esc(h[1])}</code></dd>`:''}</dl>
+  <div class="acts">${f.webViewLink&&/^https:\/\//.test(f.webViewLink)?`<a class="tb bd" href="${esc(f.webViewLink)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-open"/></svg>在 ${esc(P.short)} 開啟</a>`:''}${isDir(f)?`<button class="tb bd" data-a="pin"><svg class="i"><use href="#i-star"/></svg>加入書籤</button>`:'<button class="tb bd" data-a="download"><svg class="i"><use href="#i-down"/></svg>下載</button>'}${!isDir(f)&&ext(f.name)==='zip'&&canWriteHere()?'<button class="tb bd" data-a="extract"><svg class="i"><use href="#i-up"/></svg>解壓縮</button>':''}</div>`;
 }
 function renderToolbar(){
-  const c=S.cur,n=S.sel.size,w=canWriteHere(),tr=c&&c.sec==='trash',home=!c||c.home;
-  const dis={menuNew:!w,menuUpload:!w,cut:!n||home||tr,copy:!n||home||tr,paste:!S.clip||!w,rename:n!==1||tr||home,del:!n||home,restore:!n||!tr,emptyTrash:!tr,download:!n||tr,share:n!==1||tr,back:S.hi<=0,fwd:S.hi>=S.hist.length-1,upDir:home||!c.path||c.path.length<2};
+  const c=S.cur,n=S.sel.size,w=canWriteHere(),tr=c&&c.sec==='trash',home=!c||c.home,P=c&&c.email&&acc(c.email)?PV(c.email):null;
+  const dis={menuNew:!w,menuUpload:!w,cut:!n||home||tr,copy:!n||home||tr,paste:!S.clip||!w,rename:n!==1||tr||home,del:!n||home,restore:!n||!tr,emptyTrash:!tr,download:!n||tr,share:n!==1||tr||!P||!P.share,menuTools:home||tr,toggleFlt:home,back:S.hi<=0,fwd:S.hi>=S.hist.length-1,upDir:home||!c.path||c.path.length<2};
   document.querySelectorAll('.cmd [data-a],.addr [data-a]').forEach(b=>{const a=b.dataset.a;if(a in dis)b.disabled=dis[a]});
-  $('.cmd [data-a="restore"]').hidden=!tr;$('.cmd [data-a="emptyTrash"]').hidden=!tr;
-  $('.cmd [data-a="viewList"]').classList.toggle('on',S.view==='list');$('.cmd [data-a="viewGrid"]').classList.toggle('on',S.view==='grid');$('.cmd [data-a="toggleDet"]').classList.toggle('on',S.details);
+  $('.cmd [data-a="restore"]').hidden=!tr||!P||!P.restore;$('.cmd [data-a="emptyTrash"]').hidden=!tr||!P||!P.emptyTrash;
+  $('.cmd [data-a="viewList"]').classList.toggle('on',S.view==='list');$('.cmd [data-a="viewGrid"]').classList.toggle('on',S.view==='grid');$('.cmd [data-a="toggleDet"]').classList.toggle('on',S.details);$('.cmd [data-a="toggleFlt"]').classList.toggle('on',S.flt.on);
+  $('#q').placeholder=P?`搜尋 ${P.short}・${mailOf(c.email)}`:'搜尋這個帳號';
 }
-function renderStatus(){const c=S.cur;const n=S.sel.size;$('#status').innerHTML=`<span>${c&&!c.home?shown.length+' 個項目':''}</span>${n?`<span>已選取 ${n} 個</span>`:''}${S.clip?`<span>剪貼簿：${S.clip.items.length} 個（${S.clip.mode==='cut'?'剪下':'複製'}・${esc(S.clip.email)}）</span>`:''}<span style="flex:1"></span><span>${S.accs.filter(a=>tokOk(a.email)).length}/${S.accs.length} 個帳號已連線</span>`}
+function renderStatus(){const c=S.cur;const n=S.sel.size;$('#status').innerHTML=`<span>${c&&!c.home?shown.length+' 個項目':''}</span>${n?`<span>已選取 ${n} 個</span>`:''}${S.clip?`<span>剪貼簿：${S.clip.items.length} 個（${S.clip.mode==='cut'?'剪下':'複製'}・${esc(mailOf(S.clip.email))}）</span>`:''}<span style="flex:1"></span><span>${S.accs.filter(a=>tokOk(a.email)).length}/${S.accs.length} 個帳號已連線</span>`}
 
 /* ================= 預覽 ================= */
 let pv=null;
-async function preview(f){
-  closePv();const c=S.cur,o=document.createElement('div');o.className='ov';
-  o.innerHTML=`<div class="pvw" role="dialog" aria-modal="true"><div class="pvh"><b></b>${f.webViewLink&&/^https:\/\//.test(f.webViewLink)?`<a class="tb" href="${esc(f.webViewLink)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-open"/></svg>在 Google 開啟</a>`:''}<button class="tb" data-pv="dl"><svg class="i"><use href="#i-down"/></svg>下載</button><button class="nb" data-pv="x" title="關閉"><svg class="i"><use href="#i-x"/></svg></button></div><div class="pvb"><div class="msg">正在載入…</div></div></div>`;
-  o.querySelector('.pvh b').textContent=f.name;document.body.appendChild(o);pv={o,url:null};o.querySelector('[data-pv="x"]').focus();
-  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-pv="x"]'))closePv();if(e.target.closest('[data-pv="dl"]'))download([f])});
-  o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closePv()}});
+const mediaType=f=>{const m=f.mimeType||'';return/^image\//.test(m)?'img':/^video\//.test(m)?'video':/^audio\//.test(m)?'audio':''};
+const isText=f=>/^text\/|json|xml|javascript|csv|markdown/.test(f.mimeType||'')||['txt','md','csv','json','log','ini','yml','yaml','xml','html','css','js','srt'].includes(ext(f.name));
+function pvGo(d,auto){if(!pv||!pv.list||pv.list.length<2&&!(auto&&S.player.rep==='one'))return;const L=pv.list,n=L.length;let i=pv.idx;
+  if(pv.type==='audio'&&S.player.shuf&&n>1){let j;do{j=Math.floor(Math.random()*n)}while(j===i);i=j}else i+=d;
+  if(i<0||i>=n){if(auto&&S.player.rep!=='all'&&!S.slide)return;i=(i+n)%n}
+  preview(L[i],pv.key,L)}
+async function preview(f,key,list,edit){
+  key=key||S.cur.email;const keep=pv&&pv.list===list?pv:null;closePv(true);const P=PV(key),o=document.createElement('div');o.className='ov';
+  const t=mediaType(f);if(!list&&S.cur&&!S.cur.home&&S.cur.email===key&&t)list=shown.filter(x=>mediaType(x)===t);
+  const idx=list?list.findIndex(x=>x.id===f.id):-1;addRecent(key,f);
+  const R=S.player,multi=list&&list.length>1;
+  o.innerHTML=`<div class="pvw" role="dialog" aria-modal="true"><div class="pvh"><b></b>${multi?`<span class="pvn">${idx+1} / ${list.length}</span><button class="nb" data-pv="prev" title="上一個 (←)"><svg class="i"><use href="#i-back"/></svg></button><button class="nb" data-pv="next" title="下一個 (→)"><svg class="i"><use href="#i-fwd"/></svg></button>`:''}
+  ${t==='img'?`<button class="nb" data-pv="rot" title="旋轉"><svg class="i"><use href="#i-refresh"/></svg></button>${multi?`<button class="tb${S.slide?' on':''}" data-pv="slide">${S.slide?'停止幻燈片':'幻燈片'}</button>`:''}`:''}
+  ${t==='audio'||t==='video'?`<select class="pvsel" data-pvrate title="播放速度">${[0.5,0.75,1,1.25,1.5,2].map(v=>`<option value="${v}" ${R.rate===v?'selected':''}>${v}x</option>`).join('')}</select>`:''}
+  ${t==='audio'?`<button class="tb${R.shuf?' on':''}" data-pv="shuf" title="隨機播放">隨機</button><button class="tb${R.rep!=='off'?' on':''}" data-pv="rep" title="重複">${{off:'不重複',all:'全部重複',one:'單曲重複'}[R.rep]}</button>`:''}
+  <span class="pvt" hidden><button class="tb" data-pv="edit"><svg class="i"><use href="#i-rename"/></svg>編輯</button></span><span class="pvs" hidden><button class="tb pri" data-pv="save">儲存</button></span>
+  <button class="nb" data-pv="fav" title="我的最愛"><svg class="i" style="${isFav(key,f)?'fill:#f2b53a;color:#f2b53a':''}"><use href="#i-star"/></svg></button>${f.webViewLink&&/^https:\/\//.test(f.webViewLink)?`<a class="nb" href="${esc(f.webViewLink)}" target="_blank" rel="noopener" title="在 ${esc(P.short)} 開啟"><svg class="i"><use href="#i-open"/></svg></a>`:''}<button class="nb" data-pv="dl" title="下載"><svg class="i"><use href="#i-down"/></svg></button><button class="nb" data-pv="x" title="關閉 (Esc)"><svg class="i"><use href="#i-x"/></svg></button></div><div class="pvb"><div class="msg">正在載入…</div></div></div>`;
+  o.querySelector('.pvh b').textContent=f.name;document.body.appendChild(o);pv={o,url:null,key,f,list,idx,type:t,rot:0,dirty:false,timer:0};o.querySelector('[data-pv="x"]').focus();
+  const me=pv;
+  o.addEventListener('click',async e=>{const b=e.target.closest('[data-pv]');const a=b&&b.dataset.pv;
+    if(e.target===o||a==='x'){tryClosePv();return}
+    if(a==='dl'){const tt=toast('正在下載…',0);try{const r=await fileBlob(key,f);saveBlob(r.blob,r.name)}catch(er){toast(errMsg(er))}tt.remove()}
+    if(a==='prev')pvGo(-1);if(a==='next')pvGo(1);
+    if(a==='fav'){toggleFav(key,f);b.querySelector('svg').style.cssText=isFav(key,f)?'fill:#f2b53a;color:#f2b53a':''}
+    if(a==='rot'){me.rot=(me.rot+90)%360;const im=o.querySelector('.pvb img');if(im)im.style.transform=`rotate(${me.rot}deg)`}
+    if(a==='slide'){S.slide=!S.slide;if(S.slide)pvGo(1,true);else{clearTimeout(me.timer);b.classList.remove('on');b.textContent='幻燈片'}}
+    if(a==='shuf'){R.shuf=!R.shuf;b.classList.toggle('on',R.shuf)}
+    if(a==='rep'){R.rep={off:'all',all:'one',one:'off'}[R.rep];b.textContent={off:'不重複',all:'全部重複',one:'單曲重複'}[R.rep];b.classList.toggle('on',R.rep!=='off');const m=o.querySelector('audio');if(m)m.loop=R.rep==='one'}
+    if(a==='edit')startEdit();if(a==='save')saveEdit();
+    const im=e.target.closest('.pvb img');if(im){im.classList.toggle('zoom')}
+  });
+  o.addEventListener('change',e=>{if(e.target.matches('[data-pvrate]')){R.rate=+e.target.value;const m=o.querySelector('audio,video');if(m)m.playbackRate=R.rate}});
+  o.addEventListener('keydown',e=>{if(e.target.closest('textarea')){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveEdit()}if(e.key==='Escape'){e.stopPropagation();tryClosePv()}return}if(e.key==='Escape'){e.stopPropagation();tryClosePv()}if(e.key==='ArrowRight'){e.preventDefault();pvGo(1)}if(e.key==='ArrowLeft'){e.preventDefault();pvGo(-1)}});
   const b=o.querySelector('.pvb'),m=f.mimeType||'',size=+(f.size||0);
-  const msg=t=>{b.innerHTML='<div class="msg"></div>';b.firstChild.textContent=t};
+  const msg=tx=>{b.innerHTML='<div class="msg"></div>';b.firstChild.textContent=tx};
+  let text=null;
+  function startEdit(){if(text==null)return;b.innerHTML='<textarea class="ted" spellcheck="false"></textarea>';const ta=b.firstChild;ta.value=text;ta.focus();ta.addEventListener('input',()=>{me.dirty=true});o.querySelector('.pvt').hidden=true;o.querySelector('.pvs').hidden=false}
+  async function saveEdit(){const ta=b.querySelector('textarea');if(!ta)return;const sb=o.querySelector('[data-pv=save]');sb.disabled=true;sb.textContent='儲存中…';
+    try{await uploadFile(key,new File([ta.value],f.name,{type:isText(f)&&f.mimeType&&!f.mimeType.startsWith('application/octet')?f.mimeType:'text/plain'}),(f.parents||[])[0],{existingId:f.id,name:f.name});text=ta.value;me.dirty=false;toast('已儲存');invalidate(key);if(S.cur&&S.cur.email===key&&!S.cur.home)load()}catch(er){toast('儲存失敗：'+errMsg(er),6000)}sb.disabled=false;sb.textContent='儲存'}
   try{
     let blob=null,type='';
-    if(isG(f)&&['document','spreadsheet','presentation','drawing'].includes(m.slice(GDOC.length))){blob=(await fileBlob(c.email,f,['PDF','application/pdf','pdf'])).blob;type='pdf'}
-    else if(/^image\//.test(m)&&size<30e6){blob=(await fileBlob(c.email,f)).blob;type='img'}
-    else if(m==='application/pdf'&&size<60e6){blob=(await fileBlob(c.email,f)).blob;type='pdf'}
-    else if(/^(video|audio)\//.test(m)&&size<150e6){blob=(await fileBlob(c.email,f)).blob;type=m.slice(0,5)}
-    else if((/^text\/|json|xml|javascript/.test(m))&&size<2e6){blob=(await fileBlob(c.email,f)).blob;type='text'}
-    else{msg(`${kind(f)[0]}・${fmtSize(f.size)}\n這種檔案無法在這裡預覽，請下載或在 Google 開啟。`);return}
-    if(!pv||pv.o!==o)return;
-    if(type==='text'){b.innerHTML='<pre></pre>';b.firstChild.textContent=await blob.text();return}
-    pv.url=URL.createObjectURL(type==='pdf'?new Blob([blob],{type:'application/pdf'}):blob);
-    b.innerHTML=type==='img'?`<img alt="" src="${pv.url}">`:type==='pdf'?`<iframe title="PDF 預覽" src="${pv.url}"></iframe>`:type==='video'?`<video controls playsinline src="${pv.url}"></video>`:`<audio controls src="${pv.url}"></audio>`;
+    if(isG(f)&&['document','spreadsheet','presentation','drawing'].includes(m.slice(GDOC.length))){blob=(await fileBlob(key,f,['PDF','application/pdf','pdf'])).blob;type='pdf'}
+    else if(t==='img'&&size<30e6){blob=(await fileBlob(key,f)).blob;type='img'}
+    else if(m==='application/pdf'&&size<60e6){blob=(await fileBlob(key,f)).blob;type='pdf'}
+    else if((t==='video'||t==='audio')&&size<300e6){blob=(await fileBlob(key,f)).blob;type=t}
+    else if(isText(f)&&size<2e6){blob=(await fileBlob(key,f)).blob;type='text'}
+    else if(ext(f.name)==='zip'&&size<50e6){const Z=await loadZip();const z=await Z.loadAsync((await fileBlob(key,f)).blob);const es=Object.values(z.files).filter(e=>!e.dir);b.innerHTML=`<div class="zl"><b>壓縮檔內容（${es.length} 個檔案）</b>${S.cur&&S.cur.email===key&&canWriteHere()?'<button class="tb pri" data-zx>解壓縮到這個資料夾</button>':''}<ul>${es.slice(0,300).map(e=>`<li><span>${esc(e.name)}</span><small>${esc(fmtSize(e._data&&e._data.uncompressedSize))}</small></li>`).join('')}</ul></div>`;b.querySelector('[data-zx]')?.addEventListener('click',()=>{closePv(true);extractZip(f)});return}
+    else{msg(`${kind(f)[0]}・${fmtSize(f.size)}\n這種檔案無法在這裡預覽，請下載或在 ${P.short} 開啟。`);return}
+    if(pv!==me)return;
+    if(type==='text'){text=await blob.text();b.innerHTML='<pre></pre>';b.firstChild.textContent=text;if(f.capabilities?.canEdit!==false){o.querySelector('.pvt').hidden=false;if(edit)startEdit()}return}
+    me.url=URL.createObjectURL(type==='pdf'?new Blob([blob],{type:'application/pdf'}):blob);
+    b.innerHTML=type==='img'?`<img alt="" src="${me.url}" title="按一下放大／縮小">`:type==='pdf'?`<iframe title="PDF 預覽" src="${me.url}"></iframe>`:type==='video'?`<video controls autoplay playsinline src="${me.url}"></video>`:`<div class="aud"><div class="aart"><svg class="i"><use href="#i-chart"/></svg></div><b></b><audio controls autoplay src="${me.url}"></audio></div>`;
+    if(type==='audio')b.querySelector('.aud b').textContent=f.name;
+    const md=b.querySelector('audio,video');if(md){md.playbackRate=R.rate;if(type==='audio')md.loop=R.rep==='one';md.addEventListener('ended',()=>{if(pv===me&&!md.loop&&type==='audio')pvGo(1,true)})}
+    if(type==='img'&&S.slide&&multi){me.timer=setTimeout(()=>{if(pv===me&&S.slide)pvGo(1,true)},3500)}
   }catch(e){msg(errMsg(e))}
 }
-function closePv(){if(!pv)return;if(pv.url)URL.revokeObjectURL(pv.url);pv.o.remove();pv=null}
+async function tryClosePv(){if(!pv)return;if(pv.dirty&&!(await ask({title:'放棄未儲存的變更？',body:'文字檔有修改還沒有儲存。',ok:'放棄變更',danger:true})))return;S.slide=false;closePv(true)}
+function closePv(force){if(!pv)return;if(!force){tryClosePv();return}clearTimeout(pv.timer);if(pv.url)URL.revokeObjectURL(pv.url);pv.o.remove();pv=null}
 
 /* ================= 選單 ================= */
-function openItem(f){if(!f)return;if(isDir(f)){if(S.cur.sec==='trash')return;openFolder(f)}else preview(f)}
+function openItem(f){if(!f)return;if(isDir(f)){if(S.cur.sec==='trash')return;openFolder(f)}else preview(f,S.cur.email)}
 function exportItems(f){const t=f.mimeType.slice(GDOC.length);return(EXPORTS[t]||[]).map(o=>({l:`下載為 ${o[0]}`,ic:'down',f:()=>download([f],o)}))}
+function toolItems(){const list=selItems(),one=list.length===1?list[0]:null,w=canWriteHere();return[
+  {l:'批次重新命名',ic:'rename',f:batchRename,dis:list.length<2},
+  {l:'壓縮成 ZIP',ic:'copy',f:compressSel,dis:!list.length||!w},
+  {l:'解壓縮',ic:'up',f:()=>extractZip(one),dis:!one||ext(one.name)!=='zip'||!w},
+  {l:'檢查碼（MD5／SHA）',ic:'search',f:()=>checksum(one),dis:!one||isDir(one)},
+  {l:'加入書籤',ic:'star',f:()=>pinFolder(one),dis:!one||!isDir(one)},
+  {l:'加入我的最愛',ic:'star',f:()=>toggleFav(S.cur.email,one),dis:!one},
+  {l:'內容',ic:'panel',f:()=>props(one),dis:!one},
+  '-',{l:'全選',ic:'list',k:'Ctrl+A',f:()=>{S.sel=new Set(shown.map(f=>f.id));renderSel()}},{l:'反向選取',ic:'list',f:()=>{S.sel=new Set(shown.filter(f=>!S.sel.has(f.id)).map(f=>f.id));renderSel()}}]}
 function ctxItems(){
-  const c=S.cur,list=selItems(),one=list.length===1?list[0]:null,tr=c.sec==='trash',w=canWriteHere();
-  if(!list.length){if(tr)return[{l:'清空垃圾桶',ic:'trash',f:emptyTrash,dang:true}];return[...newItems(),'-',{l:'上傳檔案',ic:'upload',f:()=>$('#fFile').click(),dis:!w},{l:'上傳資料夾',ic:'upload',f:()=>$('#fDir').click(),dis:!w},'-',{l:'貼上',ic:'paste',k:'Ctrl+V',f:()=>paste(),dis:!S.clip||!w},{l:'重新整理',ic:'refresh',k:'F5',f:load}]}
-  if(tr)return[{l:'還原',ic:'restore',f:restoreSel},{l:'永久刪除',ic:'trash',f:()=>deleteForever(list),dang:true}];
+  const c=S.cur,list=selItems(),one=list.length===1?list[0]:null,tr=c.sec==='trash',w=canWriteHere(),P=PV(c.email);
+  if(!list.length){if(tr)return[P.emptyTrash&&{l:'清空垃圾桶',ic:'trash',f:emptyTrash,dang:true}];return[...newItems(),'-',{l:'上傳檔案',ic:'upload',f:()=>$('#fFile').click(),dis:!w},{l:'上傳資料夾',ic:'upload',f:()=>$('#fDir').click(),dis:!w},'-',{l:'貼上',ic:'paste',k:'Ctrl+V',f:()=>paste(),dis:!S.clip||!w},{l:'重新整理',ic:'refresh',k:'F5',f:load}]}
+  if(tr)return[P.restore&&{l:'還原',ic:'restore',f:restoreSel},P.purge&&{l:'永久刪除',ic:'trash',f:()=>deleteForever(list),dang:true}];
   const it=[];
   if(one)it.push({l:isDir(one)?'開啟':'預覽',ic:isDir(one)?'fwd':'search',k:'Enter',f:()=>openItem(one)});
-  if(one&&one.webViewLink&&/^https:\/\//.test(one.webViewLink))it.push({l:'在 Google 開啟',ic:'open',f:()=>openUrl(one.webViewLink)});
+  if(one&&one.webViewLink&&/^https:\/\//.test(one.webViewLink))it.push({l:`在 ${P.short} 開啟`,ic:'open',f:()=>openUrl(one.webViewLink)});
+  if(one&&P===LOC)it.push({l:'用預設程式開啟',ic:'open',f:()=>nat('open',{path:one.id}).catch(e=>toast(e.message))},{l:S.nplat==='darwin'?'在 Finder 中顯示':'在檔案總管中顯示',ic:'search',f:()=>nat('reveal',{path:one.id})});
   if(one&&isG(one))it.push('-',...exportItems(one));else it.push({l:list.length>1||isDir(one)?'下載為 ZIP':'下載',ic:'down',f:()=>download()});
   it.push('-',{l:'剪下',ic:'cut',k:'Ctrl+X',f:()=>setClip('cut')},{l:'複製',ic:'copy',k:'Ctrl+C',f:()=>setClip('copy')});
   const others=S.accs.filter(a=>a.email!==c.email&&tokOk(a.email));
-  if(others.length)it.push({gh:'複製到其他帳號（根目錄）'},...others.map(a=>({l:a.email,ic:'copy',f:()=>{setClip('copy');S.cur={email:a.email,sec:'drive',path:[{id:'root',n:'我的雲端硬碟'}]};pushHist();load().then(()=>paste('root'))}})));
-  it.push('-',{l:'重新命名',ic:'rename',k:'F2',f:()=>{S.ren=one.id;render()},dis:!one||one.capabilities&&one.capabilities.canRename===false},{l:one&&one.starred?'移除星號':'加上星號',ic:'star',f:()=>toggleStar(one),dis:!one},{l:'取得分享連結',ic:'link',f:()=>shareLink(one),dis:!one||one.capabilities&&one.capabilities.canShare===false},'-',{l:'移到垃圾桶',ic:'trash',k:'Del',f:trashSel,dang:true});
+  if(others.length)it.push({gh:'複製到其他帳號（根目錄）'},...others.map(a=>({l:`${PROV[a.prov].short}・${a.prov==='net'?a.name:a.mail}`,ic:'copy',f:()=>{setClip('copy');openSec(a.email,'drive').then(()=>paste(rootOf(a.email)))}})));
+  it.push('-',{l:'重新命名',ic:'rename',k:'F2',f:()=>{S.ren=one.id;render()},dis:!one||one.capabilities&&one.capabilities.canRename===false},{l:'批次重新命名',ic:'rename',f:batchRename,dis:list.length<2});
+  if(P.star)it.push({l:one&&one.starred?'移除星號':'加上星號',ic:'star',f:()=>toggleStar(one),dis:!one});
+  if(one&&isDir(one))it.push({l:'加入書籤',ic:'star',f:()=>pinFolder(one)});
+  if(one)it.push({l:isFav(c.email,one)?'從我的最愛移除':'加入我的最愛',ic:'star',f:()=>toggleFav(c.email,one)});
+  if(one)it.push({l:one.name.startsWith('.')?'取消隱藏':'隱藏',ic:'x',f:()=>toggleHide(one)});
+  it.push(P.share&&{l:'取得分享連結',ic:'link',f:()=>shareLink(one),dis:!one||one.capabilities&&one.capabilities.canShare===false},'-',{l:'壓縮成 ZIP',ic:'copy',f:compressSel,dis:!w});
+  if(one&&ext(one.name)==='zip')it.push({l:'解壓縮到這裡',ic:'up',f:()=>extractZip(one),dis:!w});
+  if(one&&!isDir(one))it.push({l:'檢查碼',ic:'search',f:()=>checksum(one)});
+  it.push('-',{l:'刪除',ic:'trash',k:'Del',f:trashSel,dang:true},'-',{l:'內容',ic:'panel',k:'Alt+Enter',f:()=>props(one),dis:!one});
   return it;
 }
-function newItems(){const w=canWriteHere();return[{l:'資料夾',ic:'new',k:'Ctrl+Shift+N',f:newFolder,dis:!w},{l:'Google 文件',ic:'rename',f:()=>newGoogle('document','Google 文件'),dis:!w},{l:'Google 試算表',ic:'grid',f:()=>newGoogle('spreadsheet','Google 試算表'),dis:!w},{l:'Google 簡報',ic:'panel',f:()=>newGoogle('presentation','Google 簡報'),dis:!w}]}
+function newItems(){const w=canWriteHere(),g=S.cur&&S.cur.email&&acc(S.cur.email)&&PV(S.cur.email)===G;return[{l:'資料夾',ic:'new',k:'Ctrl+Shift+N',f:newFolder,dis:!w},{l:'文字檔',ic:'rename',f:newTextFile,dis:!w},g&&{l:'Google 文件',ic:'rename',f:()=>newGoogle('document','Google 文件'),dis:!w},g&&{l:'Google 試算表',ic:'grid',f:()=>newGoogle('spreadsheet','Google 試算表'),dis:!w},g&&{l:'Google 簡報',ic:'panel',f:()=>newGoogle('presentation','Google 簡報'),dis:!w}]}
 function sortItems(){const k=S.sort.k,s=(key,l)=>({l,chk:k===key,f:()=>{S.sort={k:key,d:k===key?-S.sort.d:1};LS.set('sort',S.sort);render()}});return[s('n','名稱'),s('u','修改日期'),s('ty','類型'),s('s','大小')]}
-function accMenu(email){const a=acc(email),ok=tokOk(email);return[{l:'我的雲端硬碟',ic:'drive',f:()=>openSec(email,'drive'),dis:!ok},{l:ok?'更新容量':'重新連線',ic:'refresh',f:()=>ok?refreshQuota(email):reconnect(email,()=>openSec(email,'drive'))},{l:'在 Google 管理儲存空間',ic:'open',f:()=>openUrl('https://one.google.com/storage')},'-',{l:'登出並移除這個帳號',ic:'x',f:async()=>{if(await ask({title:`登出 ${email}？`,body:'會撤銷這個網頁對該帳號的存取權，並從清單移除。雲端硬碟中的檔案不受影響。',ok:'登出',danger:true}))signOut(email)},dang:true}]}
+function accMenu(key){const a=acc(key),ok=tokOk(key),P=PV(key);if(P.noAuth)return[{gh:`${P.name}・${a.mail}`},{l:'開啟',ic:'drive',f:()=>openSec(key,'drive'),dis:!ok},{l:'儲存空間分析',ic:'chart',f:()=>{S.cur={home:true,panel:'ana',email:key};openHome(true,'ana')},dis:!ok},P===NET&&'-',P===NET&&{l:'移除這個網路位置',ic:'x',dang:true,f:async()=>{if(await ask({title:`移除 ${a.mail}？`,body:'只會移除連線設定，伺服器上的檔案不受影響。',ok:'移除',danger:true}))signOut(key)}}];return[{gh:`${P.name}・${a.mail}`},{l:'開啟',ic:'drive',f:()=>openSec(key,'drive'),dis:!ok},{l:'儲存空間分析',ic:'chart',f:()=>{S.cur={home:true,panel:'ana',email:key};openHome(true,'ana')},dis:!ok},{l:ok?'更新容量':'重新連線',ic:'refresh',f:()=>ok?refreshQuota(key):reconnect(key)},{l:`在 ${P.short} 管理儲存空間`,ic:'open',f:()=>openUrl(P.storageUrl)},'-',{l:'登出並移除這個帳號',ic:'x',f:async()=>{if(await ask({title:`登出 ${a.mail}？`,body:`會撤銷這個網頁對該 ${P.name} 帳號的存取權，並從清單移除。雲端中的檔案不受影響。`,ok:'登出',danger:true}))signOut(key)},dang:true}]}
 
 /* ================= 設定 ================= */
-function settingsDialog(){
-  const o=document.createElement('div');o.className='ov';
-  o.innerHTML=`<div class="dlg" style="width:min(560px,100%)"><h2>設定</h2><p>OAuth 用戶端 ID：<br><code style="overflow-wrap:anywhere">${esc(S.cid)}</code></p><p>這個網頁只在你的瀏覽器中執行，直接和 Google 連線，不會把你的檔案或登入資訊傳到其他地方。登入憑證只保存在這個分頁中，關閉分頁後就會清除（帳號清單會保留，下次按一下即可重新連線）。</p><div class="row2"><button class="tb bd" data-s="cid">更換用戶端 ID</button><button class="tb bd" data-s="clear">清除所有資料</button><button class="tb pri" data-s="x">關閉</button></div></div>`;
+const PHELP={
+  google:{f:'google',l:'OAuth 用戶端 ID',ph:'xxxx.apps.googleusercontent.com',url:'https://console.cloud.google.com/auth/clients',how:'Google Cloud Console → Google Auth Platform → 用戶端 → 網頁應用程式。「已授權的 JavaScript 來源」填網站來源，「已授權的重新導向 URI」填下方網址。'},
+  dropbox:{f:'dropbox',l:'App key',ph:'例如 a1b2c3d4e5f6g7h',url:'https://www.dropbox.com/developers/apps/create',how:'Dropbox App Console → Create app → Scoped access → Full Dropbox。Permissions 勾 files.metadata.read/write、files.content.read/write、sharing.write、account_info.read；Settings → OAuth 2 → Redirect URIs 加入下方網址。'},
+  onedrive:{f:'onedrive',l:'應用程式（用戶端）識別碼',ph:'例如 12345678-1234-…',url:'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade',how:'Microsoft Entra 系統管理中心 → 應用程式註冊 → 新增註冊：帳戶類型選「任何組織目錄中的帳戶及個人 Microsoft 帳戶」，重新導向 URI 平台選「單頁應用程式（SPA）」並填下方網址。'},
+  box:{f:'box',l:'Client ID',ph:'Box Client ID',url:'https://app.box.com/developers/console',how:'Box Developer Console → Create New App → Custom App → User Authentication (OAuth 2.0)。Redirect URI 填下方網址，CORS Domains 填網站來源，Application Scopes 勾讀寫檔案。'},
+};
+function settingsDialog(focus){
+  const o=document.createElement('div');o.className='ov';const V=S.vset;
+  o.innerHTML=`<form class="dlg" style="width:min(640px,100%)"><h2>設定</h2>
+  <h3 class="ssec" style="margin-top:6px">檢視</h3>
+  <label class="vrow"><input type="checkbox" name="thumbs" ${V.thumbs?'checked':''}> 大圖示時顯示縮圖</label>
+  <label class="vrow"><input type="checkbox" name="confirm" ${V.confirm?'checked':''}> 刪除前先確認</label>
+  <label class="vrow"><input type="checkbox" name="hidden" ${V.hidden?'checked':''}> 顯示隱藏的項目（名稱以「.」開頭）</label>
+  <label class="vrow">外觀：<select name="theme">${[['auto','跟隨系統'],['light','淺色'],['dark','深色']].map(([v,l])=>`<option value="${v}" ${V.theme===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="vrow">日期格式：<select name="df">${[['full','2026/12/10 18:30'],['short','2026/12/10'],['rel','相對（今天、昨天、3 天前）']].map(([v,l])=>`<option value="${v}" ${V.df===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="vrow">容量單位：<select name="unit">${[['gb','GB（1 GB = 1024 MB）'],['gib','GiB（二進位單位）'],['dec','GB（十進位，1 GB = 1000 MB）']].map(([v,l])=>`<option value="${v}" ${V.unit===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="vrow">容量警告：使用超過 <select name="warn">${[0,80,90,95].map(v=>`<option value="${v}" ${+V.warn===v?'selected':''}>${v?v+'%':'不警告'}</option>`).join('')}</select> 時提醒</label>
+  <h3 class="ssec">雲端應用程式</h3>
+  <p class="sfine" style="margin-top:0">每家雲端都需要一組你自己建立的應用程式 ID。重新導向網址（Redirect URI）：<code>${esc(REDIR())}</code>・網站來源：<code>${esc(location.origin)}</code></p>
+  ${PORDER.map(id=>{const h=PHELP[id],P=PROV[id];return`<div class="pset${focus===id?' hl':''}" id="ps-${id}"><div class="psh">${pbadge(P,1)}<b>${esc(P.name)}</b><span class="${S.cfg[id]?'ok':'no'}">${S.cfg[id]?'已設定':'未設定'}</span><a href="${esc(h.url)}" target="_blank" rel="noopener">開啟開發者後台</a></div><label>${esc(h.l)}<input class="txt" name="c_${id}" value="${esc(S.cfg[id])}" placeholder="${esc(h.ph)}" autocomplete="off" spellcheck="false"></label>${id==='box'?`<label>Client Secret（只存在這個瀏覽器）<input class="txt" type="password" name="c_boxSecret" value="${esc(S.cfg.boxSecret)}" autocomplete="off"></label>`:''}<p class="sfine">${esc(h.how)}</p></div>`}).join('')}
+  <p class="sfine">這個網頁只在你的瀏覽器中執行，直接和各家雲端連線，不會把檔案或登入資訊傳到其他地方。登入憑證只保存在這個分頁，關閉分頁就會清除。</p>
+  <div class="row2"><button type="button" class="tb bd" data-s="clear">清除所有資料</button><button type="button" class="tb bd" data-s="x">取消</button><button class="tb pri" type="submit">儲存</button></div></form>`;
+  const F=o.querySelector('form');
+  F.addEventListener('submit',e=>{e.preventDefault();S.vset={thumbs:F.thumbs.checked,confirm:F.confirm.checked,warn:+F.warn.value,hidden:F.hidden.checked,theme:F.theme.value,df:F.df.value,unit:F.unit.value};LS.set('vset',S.vset);applyTheme();for(const k of[...PORDER,'boxSecret'])S.cfg[k]=F['c_'+k].value.trim();saveCfg();S.warned.clear();o.remove();toast('已儲存設定');render()});
   o.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(e.target===o||(b&&b.dataset.s==='x')){o.remove();return}if(!b)return;
-    if(b.dataset.s==='cid'){o.remove();showSetup(true)}
-    if(b.dataset.s==='clear'&&await ask({title:'清除所有資料？',body:'會登出所有帳號並清除這個網頁儲存的設定（包含用戶端 ID）。Google 雲端硬碟中的檔案不受影響。',ok:'清除',danger:true})){for(const a of[...S.accs])signOut(a.email);try{for(const k of Object.keys(localStorage))if(k.startsWith('gfx.'))localStorage.removeItem(k);sessionStorage.clear()}catch{}location.reload()}});
-  document.body.appendChild(o);
-}
-function showSetup(change){
-  $('#app').hidden=true;const el=$('#setup');el.hidden=false;
-  const origin=location.origin&&location.origin!=='null'?location.origin:'';
-  el.innerHTML=`<div class="setup"><h1>雲端檔案總管</h1><p style="color:var(--mute)">第一次使用前，需要一組你自己的 Google OAuth 用戶端 ID。只要設定一次，大約 10 分鐘。</p>
-  ${!origin||location.protocol==='file:'?'<div class="box" style="border-color:var(--warn)"><b>請先把這個檔案放到網站上</b><br>Google 登入不能在直接開啟的本機檔案中運作。請依照「設定教學.md」把 index.html 放到 GitHub Pages 或 Netlify，再用網址開啟。</div>':''}
-  <div class="box"><b>你的網站來源（Authorized JavaScript origin）</b><br><code>${esc(origin||'（請先放到網站上）')}</code><br><small style="color:var(--mute)">建立用戶端 ID 時，把這個網址完整填入「已授權的 JavaScript 來源」。</small></div>
-  <ol><li>開啟 <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a>，建立一個新專案（名稱隨意）。</li>
-  <li>到「API 和服務 → 程式庫」，搜尋 <b>Google Drive API</b>，按「啟用」。</li>
-  <li>到「Google Auth Platform（OAuth 同意畫面）」，按「開始」：填應用程式名稱與你的 Email，目標對象選「<b>外部</b>」，完成建立。</li>
-  <li>在「目標對象 → 測試使用者」加入<b>每一個你要登入的 Google 帳號</b>（最多 100 個）。</li>
-  <li>到「用戶端 → 建立用戶端」：應用程式類型選「<b>網頁應用程式</b>」，在「已授權的 JavaScript 來源」加入上方的網址，按「建立」。</li>
-  <li>複製產生的「<b>用戶端 ID</b>」（結尾是 .apps.googleusercontent.com），貼到下面。</li></ol>
-  <form id="cidf" class="box"><label for="cidi"><b>OAuth 用戶端 ID</b></label><input id="cidi" class="txt" style="margin-top:8px" placeholder="1234567890-xxxx.apps.googleusercontent.com" value="${esc(change?S.cid:'')}"><div class="row2">${change&&S.cid?'<button type="button" class="tb bd" id="cidx">取消</button>':''}<button class="tb pri" type="submit">儲存並開始使用</button></div></form>
-  <p style="color:var(--mute);font-size:13px">第一次登入時，Google 可能顯示「Google 尚未驗證這個應用程式」。這是因為應用程式是你自己建立、還在測試階段；按「繼續」即可。這個網頁只會和 Google 連線，不會把資料傳給任何其他人。</p></div>`;
-  $('#cidf').addEventListener('submit',e=>{e.preventDefault();const v=$('#cidi').value.trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)){toast('用戶端 ID 格式不正確，結尾應該是 .apps.googleusercontent.com');return}S.cid=v;LS.set('cid',v);tc=null;startApp()});
-  const cx=$('#cidx');cx&&cx.addEventListener('click',startApp);
+    if(b.dataset.s==='clear'&&await ask({title:'清除所有資料？',body:'會登出所有帳號並清除這個網頁儲存的設定（包含應用程式 ID 與書籤）。雲端中的檔案不受影響。',ok:'清除',danger:true})){for(const a of[...S.accs])signOut(a.email);try{for(const k of Object.keys(localStorage))if(k.startsWith('gfx.'))localStorage.removeItem(k);sessionStorage.clear()}catch{}location.reload()}});
+  o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')o.remove()});
+  document.body.appendChild(o);if(focus){const el=o.querySelector('#ps-'+focus);el&&el.scrollIntoView({block:'center'});F['c_'+focus]&&F['c_'+focus].focus()}else F.thumbs.focus()
 }
 
 /* ================= 事件 ================= */
 const main=$('#main');
 function act(a,el){
-  const fn={home:()=>openHome(),addAcc:addAccount,settings:settingsDialog,menuNew:()=>showMenu(...below(el),newItems()),menuUpload:()=>showMenu(...below(el),[{l:'上傳檔案',ic:'upload',f:()=>$('#fFile').click()},{l:'上傳資料夾',ic:'upload',f:()=>$('#fDir').click()}]),menuSort:()=>showMenu(...below(el),sortItems()),
+  const fn={home:()=>openHome(),openAna:()=>{const k=S.cur&&S.cur.email||homeKey();S.cur={home:true,panel:'ana',email:k};openHome(true,'ana')},addAcc:addAccount,settings:()=>settingsDialog(),
+    menuNew:()=>showMenu(...below(el),newItems()),menuUpload:()=>showMenu(...below(el),[{l:'上傳檔案',ic:'upload',f:()=>$('#fFile').click()},{l:'上傳資料夾',ic:'upload',f:()=>$('#fDir').click()}]),menuSort:()=>showMenu(...below(el),sortItems()),menuTools:()=>showMenu(...below(el),toolItems()),
     cut:()=>setClip('cut'),copy:()=>setClip('copy'),paste:()=>paste(),rename:()=>{const f=selItems()[0];if(f){S.ren=f.id;render()}},del:trashSel,restore:restoreSel,emptyTrash,download:()=>download(),share:()=>shareLink(),
+    compress:compressSel,batchRename,extract:()=>extractZip(),pin:()=>pinFolder(selItems()[0]),
+    toggleFlt:()=>{S.flt.on=!S.flt.on;render()},fltClear:()=>{S.flt={on:true,type:'',date:'',size:''};render()},
+    openFav:()=>openHome(true,'fav'),addNet:netDialog,openShare:async()=>{openHome(true,'share');try{S.srv=await nat('serverStatus');renderMain();renderNav()}catch{}},openClean:async()=>{S.cleanInfo=null;openHome(true,'clean');try{S.cleanInfo=await nat('cleanScan')}catch(e){toast(e.message)}renderMain()},cleanRun:async()=>{if(!(await ask({title:'清理暫存檔？',body:`會永久刪除 ${S.cleanInfo.count} 個暫存檔（${fmtSize(S.cleanInfo.bytes)}），這些是程式留下的暫存資料。`,ok:'清理',danger:true})))return;const t=toast('清理中…',0);try{const r=await nat('cleanRun');toast(`已清理 ${r.count} 個檔案，釋放 ${fmtSize(r.bytes)}`,6000)}catch(e){toast(e.message)}t.remove();act('openClean')},pickShare:async()=>{readShareForm();const p=await nat('pickFolder').catch(()=>null);if(p){S.share.root=p;LS.set('share',{...S.share,pass:''});renderMain()}},newPass:()=>{readShareForm();S.share.pass=randPass();renderMain()},downloadDesktop:()=>openUrl('https://github.com/5478game-create/drive/releases/latest'),openHist:()=>openHome(true,'hist'),favClear:async()=>{if(await ask({title:'清除我的最愛？',body:'只會清除這個清單，雲端中的檔案不受影響。',ok:'清除'})){S.favs=[];LS.set('favs',[]);render()}},histClear:()=>{S.recent=[];LS.set('recentOpen',[]);render()},
+    anaRescan:()=>{const k=S.cur.email;delete S.scan[k];renderMain();scanAll(k,true).then(()=>renderMain(),e=>toast(errMsg(e)))},
+    anaAuto:()=>{const d=anaData(S.cur.email);S.anaSel.clear();for(const g of d.groups){const keep=[...g].sort((a,b)=>(Date.parse(b.modifiedTime)||0)-(Date.parse(a.modifiedTime)||0))[0];g.forEach(f=>{if(f!==keep)S.anaSel.add(f.id)})}renderMain();toast(`已選取 ${S.anaSel.size} 個重複檔案`)},
+    anaEmpty:()=>{const d=anaData(S.cur.email);d.empty.forEach(f=>S.anaSel.add(f.id));renderMain()},
+    anaTrash:async()=>{const k=S.cur.email,d=anaData(k);if(!d)return;const list=[...d.files,...d.empty].filter(f=>S.anaSel.has(f.id));if(!list.length||!(await confirmTrash(list,PV(k).name)))return;const {n}=await trashList(k,list);S.anaSel.clear();toast(`已刪除 ${n} 個檔案`);refreshQuota(k);scanAll(k,true).then(()=>renderMain())},
     viewList:()=>{S.view='list';LS.set('view','list');render()},viewGrid:()=>{S.view='grid';LS.set('view','grid');render()},toggleDet:()=>{S.details=!S.details;LS.set('details',S.details);render()},
-    back:()=>histGo(-1),fwd:()=>histGo(1),upDir:()=>{const c=S.cur;if(c&&c.path&&c.path.length>1)crumbTo(c.path.length-2)},refresh:()=>{if(!S.cur||S.cur.home){for(const a of S.accs)refreshQuota(a.email);render()}else load()}}[a];
+    back:()=>histGo(-1),fwd:()=>histGo(1),upDir:()=>{const c=S.cur;if(c&&c.path&&c.path.length>1)crumbTo(c.path.length-2)},refresh:()=>{if(!S.cur||S.cur.home){for(const a of S.accs)refreshQuota(a.email);render()}else{invalidate(S.cur.email);load()}}}[a];
   fn&&fn();
 }
 document.addEventListener('click',e=>{
   if(menuEl&&!e.target.closest('.menu'))closeMenu();
+  if(e.target.closest('.ov'))return;
   const a=e.target.closest('[data-a]');if(a&&!a.disabled){e.stopPropagation();act(a.dataset.a,a);return}
-  const ra=e.target.closest('[data-reauth]');if(ra){const em=ra.dataset.reauth;reconnect(em,()=>S.cur&&!S.cur.home?load():openSec(em,'drive'));return}
+  const np=e.target.closest('[data-np]');if(np){startLogin(np.dataset.np);return}
+  const ra=e.target.closest('[data-reauth]');if(ra){reconnect(ra.dataset.reauth);return}
   const qr=e.target.closest('[data-qref]');if(qr){refreshQuota(qr.dataset.qref);toast('正在更新容量…');return}
-  const ac=e.target.closest('[data-acc]');if(ac){const em=ac.dataset.acc;if(!tokOk(em)){reconnect(em,()=>openSec(em,'drive'));return}if(S.open.has(em)&&S.cur&&S.cur.email===em)S.open.delete(em);else{S.open.add(em);openSec(em,'drive')}saveAccs();renderNav();return}
-  const sc=e.target.closest('[data-sec]');if(sc){const em=sc.dataset.email;if(!tokOk(em)){reconnect(em,()=>openSec(em,sc.dataset.sec));return}$('#nav').classList.remove('open');openSec(em,sc.dataset.sec);return}
+  const pn=e.target.closest('[data-pin]');if(pn){openPin(+pn.dataset.pin);return}
+  const ss=e.target.closest('[data-srvstart]');if(ss){srvStart(ss.dataset.srvstart);return}
+  const sp=e.target.closest('[data-srvstop]');if(sp){srvStop(sp.dataset.srvstop);return}
+  const cy=e.target.closest('[data-copy]');if(cy){navigator.clipboard.writeText(cy.dataset.copy).then(()=>toast('已複製'),()=>toast(cy.dataset.copy));return}
+  const rd=e.target.closest('[data-rdel]');if(rd){const [k,i]=rd.dataset.rdel.split(':');const arr=k==='fav'?S.favs:S.recent;arr.splice(+i,1);LS.set(k==='fav'?'favs':'recentOpen',arr);render();return}
+  const ro=e.target.closest('[data-ropen]');if(ro){const [k,i]=ro.dataset.ropen.split(':');const r=(k==='fav'?S.favs:S.recent)[+i];if(r)openRef(r);return}
+  const od=e.target.closest('[data-odir]');if(od){openDirFromScan(od.dataset.email,od.dataset.odir);return}
+  const ha=e.target.closest('[data-homeacc]');if(ha){S.homeAcc=ha.dataset.homeacc;LS.set('homeAcc',S.homeAcc);openHome(false);return}
+  const aa=e.target.closest('[data-anaacc]');if(aa){S.cur={home:true,panel:'ana',email:aa.dataset.anaacc};S.anaSel.clear();openHome(false,'ana');return}
+  const an=e.target.closest('[data-ana]');if(an){S.cur={home:true,panel:'ana',email:an.dataset.ana};openHome(true,'ana');return}
+  const ct=e.target.closest('[data-cat]');if(ct){const em=ct.dataset.email;if(!em)return;if(!tokOk(em)){reconnect(em);return}openSec(em,'cat:'+ct.dataset.cat);return}
+  const ac=e.target.closest('[data-acc]');if(ac){const em=ac.dataset.acc;if(!tokOk(em)){reconnect(em);return}if(S.open.has(em)&&S.cur&&S.cur.email===em&&!S.cur.home)S.open.delete(em);else{S.open.add(em);openSec(em,'drive')}saveAccs();renderNav();return}
+  const sc=e.target.closest('[data-sec]');if(sc){const em=sc.dataset.email;if(!em)return;if(!tokOk(em)){reconnect(em);return}$('#nav').classList.remove('open');openSec(em,sc.dataset.sec);return}
   const cr=e.target.closest('[data-crumb]');if(cr){crumbTo(+cr.dataset.crumb);return}
+});
+document.addEventListener('change',e=>{
+  if(e.target.closest('.sform')){readShareForm();return}
+  if(e.target.matches('[data-qscope]')){S.qScope=e.target.value;if(S.q)load();return}
+  const fl=e.target.closest('[data-flt]');if(fl){S.flt[fl.dataset.flt]=fl.value;renderMain();renderFbar();renderStatus();return}
+  const as=e.target.closest('[data-asel]');if(as){as.checked?S.anaSel.add(as.dataset.asel):S.anaSel.delete(as.dataset.asel);const y=main.scrollTop;renderMain();main.scrollTop=y;return}
 });
 $('#hamb').addEventListener('click',e=>{e.stopPropagation();$('#nav').classList.toggle('open')});
 function selClick(id,e){const ids=shown.map(f=>f.id);if(e.shiftKey&&S.anchor&&ids.includes(S.anchor)){const a=ids.indexOf(S.anchor),b=ids.indexOf(id);S.sel=new Set(ids.slice(Math.min(a,b),Math.max(a,b)+1))}else if(e.ctrlKey||e.metaKey){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);S.anchor=id}else{S.sel=new Set([id]);S.anchor=id}renderSel()}
 function renderSel(){main.querySelectorAll('.it').forEach(el=>el.classList.toggle('sel',S.sel.has(el.dataset.id)));renderToolbar();renderDet();renderStatus()}
 main.addEventListener('click',e=>{
-  if(e.target.closest('[data-a],[data-reauth]'))return;
+  if(e.target.closest('[data-a],[data-reauth],[data-np],.home'))return;
   const s=e.target.closest('[data-sort]');if(s){const k=s.dataset.sort;S.sort={k,d:S.sort.k===k?-S.sort.d:1};LS.set('sort',S.sort);render();return}
   const mo=e.target.closest('[data-more]');if(mo){const id=mo.dataset.more;if(!S.sel.has(id)){S.sel=new Set([id]);S.anchor=id;renderSel()}const r=mo.getBoundingClientRect();showMenu(r.left-180,r.bottom+2,ctxItems());return}
   const it=e.target.closest('.it');if(!it){if(S.sel.size&&!e.ctrlKey){S.sel.clear();renderSel()}return}
@@ -786,8 +1320,9 @@ main.addEventListener('click',e=>{
   selClick(it.dataset.id,e);
 });
 document.addEventListener('contextmenu',e=>{
-  if(e.target.closest('input,textarea,.menu,.ov'))return;
+  if(e.target.closest('input,textarea,select,.menu,.ov'))return;
   const ac=e.target.closest('[data-acc]');if(ac){e.preventDefault();showMenu(e.clientX,e.clientY,accMenu(ac.dataset.acc));return}
+  const pn=e.target.closest('[data-pin]');if(pn){e.preventDefault();const i=+pn.dataset.pin;showMenu(e.clientX,e.clientY,[{l:'開啟',ic:'fwd',f:()=>openPin(i)},{l:'移除書籤',ic:'x',f:()=>unpin(i),dang:true}]);return}
   if(!e.target.closest('#main')||!S.cur||S.cur.home)return;e.preventDefault();
   const it=e.target.closest('.it');if(it&&!S.sel.has(it.dataset.id)){S.sel=new Set([it.dataset.id]);S.anchor=it.dataset.id;renderSel()}if(!it&&S.sel.size){S.sel.clear();renderSel()}
   showMenu(e.clientX,e.clientY,ctxItems());
@@ -807,8 +1342,8 @@ document.addEventListener('drop',async e=>{
   e.preventDefault();document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));
   const t=e.target.closest&&e.target.closest('[data-drop]');
   if(dragIds&&t){const ids=dragIds;dragIds=null;const target=t.dataset.drop,c=S.cur;
-    if(t.closest('#nav')){if(target===c.email){toast('已經在這個帳號中');return}S.sel=new Set(ids);setClip('copy');const em=target;if(!tokOk(em)){toast('請先重新連線那個帳號');return}S.cur={email:em,sec:'drive',path:[{id:'root',n:'我的雲端硬碟'}]};pushHist();await load();paste('root');return}
-    S.sel=new Set(ids);setClip(e.ctrlKey||e.altKey?'copy':'cut');paste(target);return}
+    if(t.closest('#nav')){if(target===c.email){toast('已經在這個帳號中');return}S.sel=new Set(ids);setClip('copy');const em=target;if(!tokOk(em)){toast('請先重新連線那個帳號');return}await openSec(em,'drive');paste(rootOf(em));return}
+    if(!canWriteHere()&&!(S.cur.sec!=='trash'))return;S.sel=new Set(ids);setClip(e.ctrlKey||e.altKey?'copy':'cut');paste(target);return}
   if(hasFiles(e)&&canWriteHere()){const items=await dropToItems(e.dataTransfer);const f=t&&t.closest('#main')?S.items.find(x=>x.id===t.dataset.drop):null;uploadList(items,f?f.id:null)}
 });
 $('#fFile').addEventListener('change',e=>{uploadList(filesToItems(e.target.files));e.target.value=''});
@@ -818,8 +1353,8 @@ $('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.t
 $('#q').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.target.value='';S.q='';load()}});
 $('#q').addEventListener('focus',()=>$('.srch').classList.add('open'));$('#q').addEventListener('blur',()=>{if(!$('#q').value)$('.srch').classList.remove('open')});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&pv){closePv();return}
-  if(e.target.closest&&e.target.closest('input,textarea')||document.querySelector('.ov'))return;
+  if(pv)return;
+  if(e.target.closest&&e.target.closest('input,textarea,select')||document.querySelector('.ov'))return;
   if(menuEl&&e.key==='Escape'){closeMenu();return}
   const c=e.ctrlKey||e.metaKey,k=e.key;
   if(e.altKey&&k==='ArrowLeft'){e.preventDefault();histGo(-1);return}if(e.altKey&&k==='ArrowRight'){e.preventDefault();histGo(1);return}
@@ -829,24 +1364,26 @@ document.addEventListener('keydown',e=>{
   if(c&&e.shiftKey&&k.toLowerCase()==='n'){e.preventDefault();newFolder();return}
   if(c&&k.toLowerCase()==='a'){e.preventDefault();S.sel=new Set(shown.map(f=>f.id));renderSel();return}
   if(c&&k.toLowerCase()==='c'){e.preventDefault();setClip('copy');return}if(c&&k.toLowerCase()==='x'){e.preventDefault();setClip('cut');return}if(c&&k.toLowerCase()==='v'){e.preventDefault();paste();return}
+  if(c&&k.toLowerCase()==='f'){e.preventDefault();act('toggleFlt');return}
   if(k==='Delete'&&S.sel.size){e.preventDefault();trashSel();return}
   if(k==='F2'&&S.sel.size===1){e.preventDefault();S.ren=[...S.sel][0];render();return}
+  if(k==='F2'&&S.sel.size>1){e.preventDefault();batchRename();return}
+  if(k==='Enter'&&e.altKey&&S.sel.size===1){e.preventDefault();props();return}
   if(k==='Enter'&&S.sel.size===1){e.preventDefault();openItem(selItems()[0]);return}
   if(k==='Escape'){S.sel.clear();renderSel();return}
   if(['ArrowDown','ArrowUp'].includes(k)&&shown.length){e.preventDefault();const ids=shown.map(f=>f.id);let i=ids.indexOf(S.anchor);i=Math.max(0,Math.min(ids.length-1,i<0?0:i+(k==='ArrowDown'?1:-1)));S.sel=new Set([ids[i]]);S.anchor=ids[i];renderSel();main.querySelector(`[data-id="${CSS.escape(ids[i])}"]`)?.scrollIntoView({block:'nearest'})}
 });
 addEventListener('resize',renderDet);
 /* 連線到期提醒 */
-setInterval(()=>{let changed=false;for(const a of S.accs){const t=S.tok[a.email];if(t&&t.exp<=Date.now()+60000){delete S.tok[a.email];changed=true}}if(changed){saveTok();renderNav();renderStatus();toast('有帳號的 Google 連線已到期，按側欄的帳號即可重新連線',6000)}},30000);
+setInterval(()=>{let changed=false;for(const a of S.accs){const t=S.tok[a.email];if(t&&t.exp<=Date.now()+60000){delete S.tok[a.email];changed=true}}if(changed){saveTok();renderNav();renderStatus();toast('有帳號的連線已到期，按側欄的帳號即可重新連線',6000)}},30000);
 
 /* ================= 啟動 ================= */
-function startApp(){
-  $('#setup').hidden=true;$('#app').hidden=false;
-  loadGIS().then(initTC).catch(()=>{});
-  openHome();fromHash();
-  for(const a of S.accs)if(tokOk(a.email))refreshQuota(a.email);
-}
-if(!S.cid)showSetup(false);else startApp();
+$('#setup').hidden=true;$('#app').hidden=false;applyTheme();
+openHome();
+fromRedirect();
+nativeInit();
+for(const a of S.accs)if(tokOk(a.email))refreshQuota(a.email);
+
 }
 </script>
 </body>

@@ -1,0 +1,90 @@
+{
+  "name": "cloud-explorer",
+  "productName": "雲端檔案總管",
+  "version": "1.0.0",
+  "description": "像檔案總管一樣管理 Google 雲端硬碟、Dropbox、OneDrive、Box、本機磁碟與網路位置",
+  "main": "main.js",
+  "author": "5478game-create",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "basic-ftp": "^5.0.5",
+    "ssh2-sftp-client": "^11.0.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.fivefourseveneight.cloudexplorer",
+    "productName": "雲端檔案總管",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "native.js",
+      "app/**",
+      "package.json"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerLanguages": [
+        "zh_TW"
+      ],
+      "language": "1028",
+      "shortcutName": "雲端檔案總管",
+      "artifactName": "CloudExplorer-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "CloudExplorer-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "artifactName": "CloudExplorer-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility",
+      "artifactName": "CloudExplorer-${version}.${ext}"
+    },
+    "afterPack": "build/adhoc.js"
+  }
+}

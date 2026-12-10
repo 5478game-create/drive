@@ -288,7 +288,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <script>
 {
 /* ================= 設定 ================= */
-const CLIENT_ID_DEFAULT='';            // 可直接填入你的 OAuth 用戶端 ID，例如 '1234-abc.apps.googleusercontent.com'
+const CLIENT_ID_DEFAULT='444238289631-4hhqq8hmc6kpm4pf2lvhoqsjhonh4i2m.apps.googleusercontent.com';            // 可直接填入你的 OAuth 用戶端 ID，例如 '1234-abc.apps.googleusercontent.com'
 const SCOPE='https://www.googleapis.com/auth/drive';
 const API='https://www.googleapis.com/drive/v3';
 const UPL='https://www.googleapis.com/upload/drive/v3';
@@ -336,6 +336,8 @@ function requestToken(opts){return new Promise((res,rej)=>{
 })}
 const AUTH_ERR={popup_closed:'登入視窗已關閉，沒有完成登入。',popup_failed_to_open:'瀏覽器擋住了 Google 登入視窗，請允許這個網站開啟彈出式視窗後再試一次。',access_denied:'你沒有允許存取 Google 雲端硬碟。',scope:'需要允許「查看、編輯、建立及刪除你所有的 Google 雲端硬碟檔案」才能使用。請重新登入，並在授權畫面勾選這個項目。',gis:'無法載入 Google 登入元件。請檢查網路連線，或暫停會擋住 accounts.google.com 的廣告攔截器。',superseded:''};
 const authMsg=e=>AUTH_ERR[e&&e.error]??`登入失敗：${(e&&(e.error_description||e.error))||'未知錯誤'}`;
+function redirectLogin(hint){const p=new URLSearchParams({client_id:S.cid,redirect_uri:location.origin+location.pathname,response_type:'token',scope:SCOPE,include_granted_scopes:'true',prompt:hint?'':'select_account'});if(hint)p.set('login_hint',hint);location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p}
+async function fromHash(){const h=new URLSearchParams(location.hash.slice(1));const t=h.get('access_token');if(!t){if(h.get('error'))toast('登入失敗：'+h.get('error'),7000);return}history.replaceState(null,'',location.pathname);try{const ab=await rawApi(t,'/about?fields=user(displayName,emailAddress,photoLink),storageQuota');const email=ab.user.emailAddress;S.tok[email]={t,exp:Date.now()+(+h.get('expires_in')||3600)*1000};saveTok();let a=acc(email);if(!a){a={email,name:ab.user.displayName||email,photo:ab.user.photoLink||''};S.accs.push(a)}setQuota(a,ab.storageQuota);S.open.add(email);saveAccs();toast('已登入 '+email);openSec(email,'drive')}catch(e){toast('登入失敗：'+(e.message||''),7000)}}
 async function addAccount(){
   try{
     const r=await requestToken({prompt:'select_account'});
@@ -347,7 +349,7 @@ async function addAccount(){
     if(!a){a={email,name:ab.user.displayName||email,photo:ab.user.photoLink||''};S.accs.push(a);toast(`已登入 ${email}`)}else toast(`已重新連線 ${email}`);
     a.name=ab.user.displayName||a.name;a.photo=ab.user.photoLink||a.photo;setQuota(a,ab.storageQuota);
     S.open.add(email);saveAccs();openSec(email,'drive');
-  }catch(e){const m=authMsg(e);if(m)toast(m,7000)}
+  }catch(e){if(e&&e.error==='popup_failed_to_open'){redirectLogin();return}const m=authMsg(e);if(m)toast(m,7000)}
 }
 async function reconnect(email,then){
   try{
@@ -358,7 +360,7 @@ async function reconnect(email,then){
     S.tok[got]=t;saveTok();
     if(got!==email){if(!acc(got)){S.accs.push({email:got,name:got,photo:''});saveAccs()}toast(`你登入的是 ${got}，不是 ${email}`,6000);render();return false}
     setQuota(acc(email),ab.storageQuota);saveAccs();render();then&&then();return true;
-  }catch(e){const m=authMsg(e);if(m)toast(m,7000);return false}
+  }catch(e){if(e&&e.error==='popup_failed_to_open'){redirectLogin(email);return false}const m=authMsg(e);if(m)toast(m,7000);return false}
 }
 function signOut(email){
   const t=S.tok[email];if(t&&window.google&&google.accounts)try{google.accounts.oauth2.revoke(t.t,()=>{})}catch{}
@@ -838,7 +840,7 @@ setInterval(()=>{let changed=false;for(const a of S.accs){const t=S.tok[a.email]
 function startApp(){
   $('#setup').hidden=true;$('#app').hidden=false;
   loadGIS().then(initTC).catch(()=>{});
-  openHome();
+  openHome();fromHash();
   for(const a of S.accs)if(tokOk(a.email))refreshQuota(a.email);
 }
 if(!S.cid)showSetup(false);else startApp();

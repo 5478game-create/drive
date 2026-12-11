@@ -296,6 +296,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .frow{display:flex;gap:10px;align-items:flex-start}.frow .tb{height:42px;margin-top:4px}
 .urlrow{display:flex;align-items:center;gap:8px;margin:4px 0}.urlrow code{flex:1;background:var(--panel);padding:8px 10px;border-radius:7px;font-size:14px;overflow-wrap:anywhere}
 .sform{max-width:720px}.sform .frow .txt{margin-bottom:10px}
+.acc .aren{flex:none;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:7px;background:none;color:var(--mute);cursor:pointer;opacity:0;transition:opacity .15s}
+.acc:hover .aren,.acc .aren:focus-visible{opacity:1}
+.acc .aren:hover{background:var(--line);color:inherit}
+@media (pointer:coarse){.acc .aren{opacity:.8}}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -384,7 +388,7 @@ const S={cfg:{...CFG0,...(oldCid?{google:oldCid}:{}),...LS.get('cfg',{})},
   cur:null,items:[],sel:new Set(),anchor:null,view:LS.get('view','list'),sort:LS.get('sort',{k:'n',d:1}),details:LS.get('details',true),
   q:'',clip:null,loading:false,err:'',hist:[],hi:-1,xfers:[],drives:{},ren:null,quotaBusy:new Set(),
   pins:LS.get('pins',[]),favs:LS.get('favs',[]),recent:LS.get('recentOpen',[]),player:{rep:'off',shuf:false,rate:1},slide:false,qScope:'all',vset:{thumbs:true,confirm:true,warn:90,theme:'auto',df:'full',unit:'gb',hidden:false,...LS.get('vset',{})},flt:{on:false,type:'',date:'',size:''},scan:{},scanBusy:new Set(),homeAcc:LS.get('homeAcc',''),anaSel:new Set(),warned:new Set()};
-const saveAccs=()=>{LS.set('accs',S.accs.map(a=>({email:a.email,prov:a.prov,mail:a.mail,name:a.name,photo:a.photo,quota:a.quota,qAt:a.qAt,root:a.root,ntype:a.ntype})));LS.set('openAcc',[...S.open])};
+const saveAccs=()=>{LS.set('accs',S.accs.map(a=>({email:a.email,prov:a.prov,mail:a.mail,name:a.name,photo:a.photo,quota:a.quota,qAt:a.qAt,root:a.root,ntype:a.ntype,alias:a.alias})));LS.set('openAcc',[...S.open])};
 const saveTok=()=>SS.set('tok',S.tok);
 const saveCfg=()=>LS.set('cfg',S.cfg);
 const acc=key=>S.accs.find(a=>a.email===key);
@@ -1032,7 +1036,9 @@ function quotaLine(a){
   const q=a.quota;if(!q)return'';if(q.limit==null)return`<span class="ub">已用 ${esc(fmtSize(q.usage))}・無容量上限</span>`;
   const p=q.usage/q.limit,hi=p*100>=(+S.vset.warn||101);return`<span class="ub${hi?' hi':''}"><i><b style="width:${Math.min(100,Math.max(1,p*100)).toFixed(1)}%"></b></i>剩 ${esc(fmtSize(Math.max(0,q.limit-q.usage)))} / ${esc(fmtSize(q.limit))}</span>`;
 }
-const avatar=a=>`<span class="avw">${a.photo?`<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">`:`<span class="av" style="background:${PROV[a.prov].color}">${esc((a.name||a.mail||'?')[0].toUpperCase())}</span>`}${pbadge(PROV[a.prov])}</span>`;
+const dn=a=>a.alias||a.name||a.mail;
+async function renameAcc(key){const a=acc(key);if(!a)return;const v=await askText({title:'變更雲端空間名稱（留空＝恢復原本名稱）',value:dn(a),ok:'儲存'});if(v==null)return;const t=v.trim();if(t&&t!==(a.name||a.mail))a.alias=t;else delete a.alias;saveAccs();renderNav();renderCrumbs();if(S.cur&&S.cur.home&&typeof openHome==='function')openHome(true,S.cur.panel);toast(t?'已改名為「'+dn(a)+'」':'已恢復原本名稱')}
+const avatar=a=>`<span class="avw">${a.photo?`<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">`:`<span class="av" style="background:${PROV[a.prov].color}">${esc((dn(a)||'?')[0].toUpperCase())}</span>`}${pbadge(PROV[a.prov])}</span>`;
 function renderNav(){
   const c=S.cur,on=(k,s)=>c&&!c.home&&c.email===k&&c.sec===s;
   let h=`<div class="nv${c&&c.home&&!c.panel?' cur':''}" data-a="home"><svg class="i"><use href="#i-home"/></svg><span class="l">主頁面</span></div><div class="nv${c&&c.home&&c.panel==='fav'?' cur':''}" data-a="openFav"><svg class="i"><use href="#i-star"/></svg><span class="l">我的最愛</span>${S.favs.length?`<small class="cnt">${S.favs.length}</small>`:''}</div><div class="nv${c&&c.home&&c.panel==='hist'?' cur':''}" data-a="openHist"><svg class="i"><use href="#i-clock"/></svg><span class="l">歷史紀錄</span></div><div class="nv${c&&c.home&&c.panel==='ana'?' cur':''}" data-a="openAna"><svg class="i"><use href="#i-chart"/></svg><span class="l">儲存空間分析</span></div>${NATIVE?`<div class="nv${c&&c.home&&c.panel==='share'?' cur':''}" data-a="openShare"><svg class="i"><use href="#i-users"/></svg><span class="l">從其他裝置存取</span>${Object.keys(S.srv||{}).length?'<small class="cnt" style="color:var(--ok)">● 執行中</small>':''}</div><div class="nv${c&&c.home&&c.panel==='clean'?' cur':''}" data-a="openClean"><svg class="i"><use href="#i-trash"/></svg><span class="l">清理暫存檔</span></div>`:''}`;
@@ -1040,7 +1046,7 @@ function renderNav(){
   h+=`<div class="navh">${NATIVE?'位置與帳號':'雲端帳號'}</div>`;
   for(const id of NAVORDER)for(const a of S.accs.filter(a=>a.prov===id)){
     const ok=tokOk(a.email),op=S.open.has(a.email),P=PROV[a.prov];
-    h+=`<div class="acc${op?' open':''}" data-acc="${esc(a.email)}" title="${esc(P.name+'：'+a.mail)}">${avatar(a)}<span class="an"><b>${esc(a.name||a.mail)}</b><small>${esc(a.mail)}</small>${quotaLine(a)}${ok?'':'<span class="re">按一下重新連線</span>'}</span><svg class="i chev"><use href="#i-chev"/></svg></div>`;
+    h+=`<div class="acc${op?' open':''}" data-acc="${esc(a.email)}" title="${esc(P.name+'：'+a.mail)}">${avatar(a)}<span class="an"><b>${esc(dn(a))}</b><small>${esc(a.mail)}</small>${quotaLine(a)}${ok?'':'<span class="re">按一下重新連線</span>'}</span><button class="aren" data-ren-acc="${esc(a.email)}" title="變更名稱" aria-label="變更名稱"><svg class="i"><use href="#i-rename"/></svg></button><svg class="i chev"><use href="#i-chev"/></svg></div>`;
     if(op){for(const [k,l,ic] of P.secs)h+=`<div class="nv sub${on(a.email,k)?' cur':''}" data-sec="${k}" data-email="${esc(a.email)}" ${k==='drive'?`data-drop="${esc(a.email)}"`:''}><svg class="i"><use href="#${ic}"/></svg><span class="l">${l}</span></div>`;
       for(const d of S.drives[a.email]||[])h+=`<div class="nv sub${on(a.email,'sd:'+d.id)?' cur':''}" data-sec="sd:${esc(d.id)}" data-email="${esc(a.email)}"><svg class="i"><use href="#i-users"/></svg><span class="l">${esc(d.name)}</span></div>`;
       h+=`<div class="nv sub${on(a.email,'large')?' cur':''}" data-sec="large" data-email="${esc(a.email)}"><svg class="i"><use href="#i-chart"/></svg><span class="l">大型檔案</span></div>`}
@@ -1051,7 +1057,7 @@ function renderNav(){
 function renderCrumbs(){
   const c=S.cur,el=$('#crumbs');if(!c||c.home){el.innerHTML=`<span class="c">${({ana:'儲存空間分析',fav:'我的最愛',hist:'歷史紀錄',share:'從其他裝置存取',clean:'清理暫存檔'})[c&&c.panel]||'主頁面'}</span>`;return}
   const a=acc(c.email);
-  el.innerHTML=`${a?pbadge(PROV[a.prov]):''}<span class="c" data-a="home">${esc(a?a.name||a.mail:c.email)}</span>`+c.path.map((p,i)=>`<svg class="i gt"><use href="#i-chev"/></svg><span class="c" data-crumb="${i}">${esc(p.n)}</span>`).join('')+(S.q?`<svg class="i gt"><use href="#i-chev"/></svg><span class="c">搜尋「${esc(S.q)}」</span>`:'');
+  el.innerHTML=`${a?pbadge(PROV[a.prov]):''}<span class="c" data-a="home">${esc(a?dn(a):c.email)}</span>`+c.path.map((p,i)=>`<svg class="i gt"><use href="#i-chev"/></svg><span class="c" data-crumb="${i}">${esc(p.n)}</span>`).join('')+(S.q?`<svg class="i gt"><use href="#i-chev"/></svg><span class="c">搜尋「${esc(S.q)}」</span>`:'');
 }
 function sorted(){
   const {k,d}=S.sort,col=new Intl.Collator('zh-Hant',{numeric:true,sensitivity:'base'});const items=S.items.filter(f=>fltPass(f)&&(S.vset.hidden||!f.name.startsWith('.')));
@@ -1099,7 +1105,7 @@ function homeHTML(){
     if(q){const L=q.limit||q.usage||1;const seg=a.prov==='google'?[['雲端硬碟','#3b4fd8',q.drive],['垃圾桶','#e8710a',q.trash],['Gmail 與 Google 相簿等','#d6457a',q.other||Math.max(0,q.usage-q.drive-q.trash)]]:a.prov==='onedrive'?[['檔案','#3b4fd8',q.drive],['資源回收筒','#e8710a',q.trash]]:[['已用','#3b4fd8',q.usage]];
       const hi=q.limit&&q.usage/q.limit*100>=(+S.vset.warn||101);
       bar=`<div class="qrow"><span>${q.limit!=null?`<b>${esc(fmtSize(Math.max(0,q.limit-q.usage)))}</b> 可用，共 ${esc(fmtSize(q.limit))}`:'無容量上限'}</span><span${hi?' style="color:var(--warn);font-weight:600"':''}>已用 ${esc(fmtSize(q.usage))}${q.limit?`・${(q.usage/q.limit*100).toFixed(1)}%`:''}</span></div><div class="stack" role="img" aria-label="容量使用分布">${seg.filter(s=>s[2]>0).map(s=>`<i style="width:${Math.max(.5,s[2]/L*100).toFixed(2)}%;background:${s[1]}" title="${s[0]}"></i>`).join('')}</div><ul class="legend">${seg.map(s=>`<li><span class="sw" style="background:${s[1]}"></span><span class="ll">${s[0]}</span><span class="lv">${esc(fmtSize(s[2]))}</span></li>`).join('')}${q.limit!=null?`<li><span class="sw" style="background:var(--line)"></span><span class="ll">可用空間</span><span class="lv">${esc(fmtSize(Math.max(0,q.limit-q.usage)))}</span></li>`:''}</ul><p class="sfine">數字來自 ${esc(P.name)}・更新於 ${esc(fmtDate(a.qAt))}</p>`}
-    return`<article class="card"><header>${avatar(a)}<span class="hn"><b>${esc(a.name||a.mail)}</b><small>${esc(P.name)}・${esc(a.mail)}${ok?'':'・需要重新連線'}</small></span></header>${bar}<div class="acts">${ok?`<button class="tb bd" data-sec="drive" data-email="${esc(a.email)}"><svg class="i"><use href="#i-drive"/></svg>開啟</button><button class="tb bd" data-ana="${esc(a.email)}"><svg class="i"><use href="#i-chart"/></svg>分析</button>${P.trashSec?`<button class="tb bd" data-sec="trash" data-email="${esc(a.email)}"><svg class="i"><use href="#i-trash"/></svg>垃圾桶</button>`:''}<button class="tb bd" data-qref="${esc(a.email)}"><svg class="i"><use href="#i-refresh"/></svg>更新容量</button>`:`<button class="tb pri" data-reauth="${esc(a.email)}">重新連線</button>`}</div></article>`};
+    return`<article class="card"><header>${avatar(a)}<span class="hn"><b>${esc(dn(a))}</b><small>${esc(P.name)}・${esc(a.mail)}${ok?'':'・需要重新連線'}</small></span></header>${bar}<div class="acts">${ok?`<button class="tb bd" data-sec="drive" data-email="${esc(a.email)}"><svg class="i"><use href="#i-drive"/></svg>開啟</button><button class="tb bd" data-ana="${esc(a.email)}"><svg class="i"><use href="#i-chart"/></svg>分析</button>${P.trashSec?`<button class="tb bd" data-sec="trash" data-email="${esc(a.email)}"><svg class="i"><use href="#i-trash"/></svg>垃圾桶</button>`:''}<button class="tb bd" data-qref="${esc(a.email)}"><svg class="i"><use href="#i-refresh"/></svg>更新容量</button>`:`<button class="tb pri" data-reauth="${esc(a.email)}">重新連線</button>`}</div></article>`};
   return`<div class="home"><h2>主頁面</h2><p>所有雲端帳號一目了然，容量數字直接來自各家雲端。</p>
   <div class="tiles"><div><b>${S.accs.length}</b><span>雲端帳號</span></div><div><b>${esc(fmtSize(use))}</b><span>已用容量（合計）</span></div>${n?`<div><b>${esc(fmtSize(free))}</b><span>可用空間（${n} 個帳號合計）</span></div><div><b>${esc(fmtSize(lim))}</b><span>總容量</span></div>`:''}</div>
   <div class="anah"><h3 class="ssec">資料庫</h3>${ha?`<span>${pbadge(PROV[ha.prov])} ${esc(ha.mail)}</span>`:''}</div>${S.accs.length>1?accChips(hk,'homeacc'):''}<div class="htiles">${tiles}</div>
@@ -1229,7 +1235,7 @@ function ctxItems(){
 }
 function newItems(){const w=canWriteHere(),g=S.cur&&S.cur.email&&acc(S.cur.email)&&PV(S.cur.email)===G;return[{l:'資料夾',ic:'new',k:'Ctrl+Shift+N',f:newFolder,dis:!w},{l:'文字檔',ic:'rename',f:newTextFile,dis:!w},g&&{l:'Google 文件',ic:'rename',f:()=>newGoogle('document','Google 文件'),dis:!w},g&&{l:'Google 試算表',ic:'grid',f:()=>newGoogle('spreadsheet','Google 試算表'),dis:!w},g&&{l:'Google 簡報',ic:'panel',f:()=>newGoogle('presentation','Google 簡報'),dis:!w}]}
 function sortItems(){const k=S.sort.k,s=(key,l)=>({l,chk:k===key,f:()=>{S.sort={k:key,d:k===key?-S.sort.d:1};LS.set('sort',S.sort);render()}});return[s('n','名稱'),s('u','修改日期'),s('ty','類型'),s('s','大小')]}
-function accMenu(key){const a=acc(key),ok=tokOk(key),P=PV(key);if(P.noAuth)return[{gh:`${P.name}・${a.mail}`},{l:'開啟',ic:'drive',f:()=>openSec(key,'drive'),dis:!ok},{l:'儲存空間分析',ic:'chart',f:()=>{S.cur={home:true,panel:'ana',email:key};openHome(true,'ana')},dis:!ok},P===NET&&'-',P===NET&&{l:'移除這個網路位置',ic:'x',dang:true,f:async()=>{if(await ask({title:`移除 ${a.mail}？`,body:'只會移除連線設定，伺服器上的檔案不受影響。',ok:'移除',danger:true}))signOut(key)}}];return[{gh:`${P.name}・${a.mail}`},{l:'開啟',ic:'drive',f:()=>openSec(key,'drive'),dis:!ok},{l:'儲存空間分析',ic:'chart',f:()=>{S.cur={home:true,panel:'ana',email:key};openHome(true,'ana')},dis:!ok},{l:ok?'更新容量':'重新連線',ic:'refresh',f:()=>ok?refreshQuota(key):reconnect(key)},{l:`在 ${P.short} 管理儲存空間`,ic:'open',f:()=>openUrl(P.storageUrl)},'-',{l:'登出並移除這個帳號',ic:'x',f:async()=>{if(await ask({title:`登出 ${a.mail}？`,body:`會撤銷這個網頁對該 ${P.name} 帳號的存取權，並從清單移除。雲端中的檔案不受影響。`,ok:'登出',danger:true}))signOut(key)},dang:true}]}
+function accMenu(key){const a=acc(key),ok=tokOk(key),P=PV(key);if(P.noAuth)return[{gh:`${P.name}・${a.mail}`},{l:'開啟',ic:'drive',f:()=>openSec(key,'drive'),dis:!ok},{l:'變更名稱',ic:'rename',f:()=>renameAcc(key)},{l:'儲存空間分析',ic:'chart',f:()=>{S.cur={home:true,panel:'ana',email:key};openHome(true,'ana')},dis:!ok},P===NET&&'-',P===NET&&{l:'移除這個網路位置',ic:'x',dang:true,f:async()=>{if(await ask({title:`移除 ${a.mail}？`,body:'只會移除連線設定，伺服器上的檔案不受影響。',ok:'移除',danger:true}))signOut(key)}}];return[{gh:`${P.name}・${a.mail}`},{l:'開啟',ic:'drive',f:()=>openSec(key,'drive'),dis:!ok},{l:'變更名稱',ic:'rename',f:()=>renameAcc(key)},{l:'儲存空間分析',ic:'chart',f:()=>{S.cur={home:true,panel:'ana',email:key};openHome(true,'ana')},dis:!ok},{l:ok?'更新容量':'重新連線',ic:'refresh',f:()=>ok?refreshQuota(key):reconnect(key)},{l:`在 ${P.short} 管理儲存空間`,ic:'open',f:()=>openUrl(P.storageUrl)},'-',{l:'登出並移除這個帳號',ic:'x',f:async()=>{if(await ask({title:`登出 ${a.mail}？`,body:`會撤銷這個網頁對該 ${P.name} 帳號的存取權，並從清單移除。雲端中的檔案不受影響。`,ok:'登出',danger:true}))signOut(key)},dang:true}]}
 
 /* ================= 設定 ================= */
 const PHELP={
@@ -1297,6 +1303,7 @@ document.addEventListener('click',e=>{
   const aa=e.target.closest('[data-anaacc]');if(aa){S.cur={home:true,panel:'ana',email:aa.dataset.anaacc};S.anaSel.clear();openHome(false,'ana');return}
   const an=e.target.closest('[data-ana]');if(an){S.cur={home:true,panel:'ana',email:an.dataset.ana};openHome(true,'ana');return}
   const ct=e.target.closest('[data-cat]');if(ct){const em=ct.dataset.email;if(!em)return;if(!tokOk(em)){reconnect(em);return}openSec(em,'cat:'+ct.dataset.cat);return}
+  const rb=e.target.closest('[data-ren-acc]');if(rb){e.stopPropagation();renameAcc(rb.dataset.renAcc);return}
   const ac=e.target.closest('[data-acc]');if(ac){const em=ac.dataset.acc;if(!tokOk(em)){reconnect(em);return}if(S.open.has(em)&&S.cur&&S.cur.email===em&&!S.cur.home)S.open.delete(em);else{S.open.add(em);openSec(em,'drive')}saveAccs();renderNav();return}
   const sc=e.target.closest('[data-sec]');if(sc){const em=sc.dataset.email;if(!em)return;if(!tokOk(em)){reconnect(em);return}$('#nav').classList.remove('open');openSec(em,sc.dataset.sec);return}
   const cr=e.target.closest('[data-crumb]');if(cr){crumbTo(+cr.dataset.crumb);return}

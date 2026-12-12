@@ -877,7 +877,7 @@ async function renameItem(f,name){
 }
 async function confirmTrash(list,where,perm){if(perm)return ask({title:'永久刪除？',body:`${list.length===1?`「${list[0].name}」`:`這 ${list.length} 個項目`}會從${where}永久刪除，這種位置沒有垃圾桶，無法復原。`,ok:'永久刪除',danger:true});if(!S.vset.confirm)return true;return ask({title:'刪除？',body:`${list.length===1?`「${list[0].name}」`:`這 ${list.length} 個項目`}會移到${where}的垃圾桶（或已刪除的檔案），在雲端網站上 30 天內通常可以還原。`,ok:'刪除',danger:true})}
 async function trashList(key,list){const P=PV(key);let n=0,skip=0;for(const f of list){if(f.capabilities&&f.capabilities.canTrash===false){skip++;continue}try{await P.trash(key,f);n++}catch(e){toast(errMsg(e));break}}invalidate(key);return{n,skip}}
-async function trashSel(){
+async function trashSel(){if(isAllV())return allDelete();
   const list=selItems();if(!list.length)return;const c=S.cur,P=PV(c.email);
   if(c.sec==='trash'){if(!P.purge){toast(`${P.name} 的已刪除檔案只能在 ${P.short} 網站永久刪除`);return}return deleteForever(list)}
   if(!(await confirmTrash(list,P===PROV.net?mailOf(c.email):P.name,P.permDel)))return;
@@ -1267,7 +1267,7 @@ function renderDet(){
 }
 function renderToolbar(){
   const c=S.cur,n=S.sel.size,w=canWriteHere(),tr=c&&c.sec==='trash',home=!c||c.home,P=c&&c.email&&acc(c.email)?PV(c.email):null;
-  const dis={menuNew:!w,menuUpload:!w,cut:isAllV()?!S.all.sel.size:!n||home||tr,copy:isAllV()?!S.all.sel.size:!n||home||tr,paste:!S.clip||!(w||isAllV()),rename:n!==1||tr||home,del:!n||home,restore:!n||!tr,emptyTrash:!tr,download:!n||tr,share:n!==1||tr||!P||!P.share,menuTools:home||tr,toggleFlt:home,back:S.hi<=0,fwd:S.hi>=S.hist.length-1,upDir:home||!c.path||c.path.length<2};
+  const dis={menuNew:!w,menuUpload:!w,cut:isAllV()?!S.all.sel.size:!n||home||tr,copy:isAllV()?!S.all.sel.size:!n||home||tr,paste:!S.clip||!(w||isAllV()),rename:n!==1||tr||home,del:isAllV()?!S.all.sel.size:!n||home,restore:!n||!tr,emptyTrash:!tr,download:!n||tr,share:n!==1||tr||!P||!P.share,menuTools:home||tr,toggleFlt:home,back:S.hi<=0,fwd:S.hi>=S.hist.length-1,upDir:home||!c.path||c.path.length<2};
   document.querySelectorAll('.cmd [data-a],.addr [data-a]').forEach(b=>{const a=b.dataset.a;if(a in dis)b.disabled=dis[a]});
   $('.cmd [data-a="restore"]').hidden=!tr||!P||!P.restore;$('.cmd [data-a="emptyTrash"]').hidden=!tr||!P||!P.emptyTrash;
   $('.cmd [data-a="viewList"]').classList.toggle('on',S.view==='list');$('.cmd [data-a="viewGrid"]').classList.toggle('on',S.view!=='list');$('.cmd [data-a="toggleDet"]').classList.toggle('on',S.details);$('.cmd [data-a="toggleFlt"]').classList.toggle('on',S.flt.on);
@@ -1691,7 +1691,7 @@ function allPutBar(){const A=S.all;
   const lvq=A.stack[A.stack.length-1].q,pm=LS.get('allPut','auto');
   const put=lvq?'':`<div class="aput"><button class="tb pri" data-allput-a="file"><svg class="i"><use href="#i-upload"/></svg>上傳檔案</button><button class="tb bd" data-allput-a="dir"><svg class="i"><use href="#i-upload"/></svg>上傳資料夾</button><button class="tb bd" data-allput-a="mkdir"><svg class="i"><use href="#i-new"/></svg>新增資料夾</button><label class="aputm">存放方式<select data-allput>${allPutModes().map(([v,l])=>`<option value="${esc(v)}"${v===pm?' selected':''}>${esc(l)}</option>`).join('')}</select></label><span class="ahint">也可以直接把檔案拖進來，或按 Ctrl+V 貼上截圖</span></div>`;return put}
 function allBar(){const A=S.all,n=A.sel.size,cl=S.clip;
-  return`<div class="aacts"><button class="tb bd" data-allact="cut"${n?'':' disabled'} title="剪下 (Ctrl+X)"><svg class="i"><use href="#i-cut"/></svg>剪下</button><button class="tb bd" data-allact="copy"${n?'':' disabled'} title="複製 (Ctrl+C)"><svg class="i"><use href="#i-copy"/></svg>複製</button><button class="tb bd" data-allact="paste"${cl&&!A.stack[A.stack.length-1].q?'':' disabled'} title="貼上 (Ctrl+V)"><svg class="i"><use href="#i-paste"/></svg>貼上${cl?`（${cl.items.length} 個）`:''}</button><button class="tb bd" data-allckall>${A.shown.length&&A.shown.every(r=>A.sel.has(rk(r)))?'取消全選':'全選'}</button>${n?`<button class="tb" data-allact="none">取消選取</button>`:`<span class="ahint">點一下選取，按兩下開啟；按住 Ctrl 或 Shift 可以多選</span>`}</div>`}
+  return`<div class="aacts"><button class="tb bd" data-allact="cut"${n?'':' disabled'} title="剪下 (Ctrl+X)"><svg class="i"><use href="#i-cut"/></svg>剪下</button><button class="tb bd" data-allact="copy"${n?'':' disabled'} title="複製 (Ctrl+C)"><svg class="i"><use href="#i-copy"/></svg>複製</button><button class="tb bd" data-allact="paste"${cl&&!A.stack[A.stack.length-1].q?'':' disabled'} title="貼上 (Ctrl+V)"><svg class="i"><use href="#i-paste"/></svg>貼上${cl?`（${cl.items.length} 個）`:''}</button><button class="tb bd" data-allact="del"${n?'':' disabled'} title="刪除 (Delete)"><svg class="i"><use href="#i-trash"/></svg>刪除</button><button class="tb bd" data-allckall>${A.shown.length&&A.shown.every(r=>A.sel.has(rk(r)))?'取消全選':'全選'}</button>${n?`<button class="tb" data-allact="none">取消選取</button>`:`<span class="ahint">點一下選取，按兩下開啟；按住 Ctrl 或 Shift 可以多選</span>`}</div>`}
 function allSelUpdate(){const A=S.all;document.querySelectorAll('.allv .abody').forEach(b=>{b.querySelectorAll('.atile').forEach(t=>{const r=A.shown[+t.dataset.ai],on=!!r&&A.sel.has(rk(r));t.classList.toggle('sel',on);t.setAttribute('aria-selected',on)});const br=b.querySelector('.aacts');br&&(br.outerHTML=allBar());const ct=b.querySelector('.acount');ct&&(ct.textContent=`${A.shown.length} 個項目${A.sel.size?`・已選取 ${A.sel.size} 個`:''}`)});if(isAllV()){renderToolbar();renderStatus()}}
 function allRefresh(){document.querySelectorAll('.allv .abody').forEach(b=>{b.innerHTML=allBody();allPost(b)});if(isAllV()){renderToolbar();renderStatus()}}
 function allClip(mode){
@@ -1759,7 +1759,7 @@ function allGoSrc(r,s){S.q='';$('#q').value='';S.cur={email:s.key,sec:'drive',pa
     if(e.target.closest('[data-allref]')){allLoad();return}
     const ac=e.target.closest('[data-allacc]');if(ac){const h=allHide(),k=ac.dataset.allacc;h.has(k)?h.delete(k):h.add(k);LS.set('allHide',[...h]);renderMain();return}
     const up=e.target.closest('[data-allup]');if(up){const i=+up.dataset.allup;if(i<S.all.stack.length-1){S.all.stack.length=i+1;allLoad()}return}
-    const aa=e.target.closest('[data-allact]');if(aa){const a=aa.dataset.allact;if(a==='cut'||a==='copy')allClip(a);else if(a==='paste')allPaste();else{S.all.sel.clear();allSelUpdate()}return}
+    const aa=e.target.closest('[data-allact]');if(aa){const a=aa.dataset.allact;if(a==='cut'||a==='copy')allClip(a);else if(a==='paste')allPaste();else if(a==='del')allDelete();else{S.all.sel.clear();allSelUpdate()}return}
     const t=e.target.closest('[data-ai]');if(t){const i=+t.dataset.ai;if(MSEL()&&!e.ctrlKey&&!e.metaKey){allSelect(i,{ctrlKey:!e.shiftKey,shiftKey:e.shiftKey});return}if(matchMedia('(pointer:coarse)').matches&&!S.all.sel.size&&!e.ctrlKey&&!e.shiftKey){const r=S.all.shown[i];r&&allOpen(r);return}allSelect(i,e);return}
     if(e.target.closest('.abody')&&!e.target.closest('button,input,select')&&S.all.sel.size){S.all.sel.clear();allSelUpdate()}
   });
@@ -1771,6 +1771,7 @@ function allGoSrc(r,s){S.q='';$('#q').value='';S.cur={email:s.key,sec:'drive',pa
     if(c&&k==='c')allClip('copy');else if(c&&k==='x')allClip('cut');else if(c&&k==='v'){pasteSoon();e.preventDefault&&0;return}
     else if(c&&k==='a'){A.sel=new Set(A.shown.map(rk));allSelUpdate()}
     else if(e.key==='Escape'&&A.sel.size){A.sel.clear();allSelUpdate()}
+    else if(e.key==='Delete'&&A.sel.size)allDelete();
     else if(e.key==='Backspace'&&A.stack.length>1){A.stack.pop();allLoad()}
     else done=false;
     if(done){e.preventDefault();e.stopPropagation()}
@@ -1784,7 +1785,7 @@ function allGoSrc(r,s){S.q='';$('#q').value='';S.cur={email:s.key,sec:'drive',pa
   pn.addEventListener('contextmenu',e=>{if(!e.target.closest('.allv'))return;const t=e.target.closest('.atile');e.preventDefault();e.stopPropagation();
     if(!t){showMenu(e.clientX,e.clientY,[{l:'貼上',ic:'paste',k:'Ctrl+V',dis:!S.clip,f:()=>allPaste(null,e.clientX,e.clientY)},{l:'全選',ic:'list',k:'Ctrl+A',f:()=>{S.all.sel=new Set(S.all.shown.map(rk));allSelUpdate()}},{l:'重新整理',ic:'refresh',f:()=>allLoad()}]);return}
     const i=+t.dataset.ai,r=S.all.shown[i];if(!r)return;if(!S.all.sel.has(rk(r)))allSelect(i);const n=S.all.sel.size;
-    showMenu(e.clientX,e.clientY,[{gh:n>1?`已選取 ${n} 個項目`:r.name},{l:'開啟',ic:'fwd',k:'Enter',f:()=>allOpen(r),dis:n>1},'-',{l:'剪下',ic:'cut',k:'Ctrl+X',f:()=>allClip('cut')},{l:'複製',ic:'copy',k:'Ctrl+C',f:()=>allClip('copy')},r.dir&&n===1&&S.clip&&{l:'貼到這個資料夾',ic:'paste',f:()=>allPaste(r,e.clientX,e.clientY)},'-',...r.srcs.map(s=>({l:`在 ${PV(s.key).name}（${srcLabel(s.key)}）中開啟${r.dir?'這個資料夾':'所在資料夾'}`,ic:'open',f:()=>allGoSrc(r,s)}))])});
+    showMenu(e.clientX,e.clientY,[{gh:n>1?`已選取 ${n} 個項目`:r.name},{l:'開啟',ic:'fwd',k:'Enter',f:()=>allOpen(r),dis:n>1},'-',{l:'剪下',ic:'cut',k:'Ctrl+X',f:()=>allClip('cut')},{l:'複製',ic:'copy',k:'Ctrl+C',f:()=>allClip('copy')},r.dir&&n===1&&S.clip&&{l:'貼到這個資料夾',ic:'paste',f:()=>allPaste(r,e.clientX,e.clientY)},'-',{l:'刪除',ic:'trash',k:'Delete',dang:true,f:()=>allDelete()},'-',...r.srcs.map(s=>({l:`在 ${PV(s.key).name}（${srcLabel(s.key)}）中開啟${r.dir?'這個資料夾':'所在資料夾'}`,ic:'open',f:()=>allGoSrc(r,s)}))])});
 })();
 
 /* ================= 一鍵登入所有雲端 ================= */
@@ -2074,6 +2075,21 @@ function ckAllState(){const el=document.querySelector('#main [data-ckall]');if(!
     const aa=e.target.closest('.allv [data-allckall]');if(aa){e.stopPropagation();const A=S.all,all=A.shown.length&&A.shown.every(r=>A.sel.has(rk(r)));A.sel=all?new Set():new Set(A.shown.map(rk));allSelUpdate()}
   },true);
 })();
+
+/* ================= 所有雲端：刪除 ================= */
+async function allDelete(){
+  const A=S.all,rows=allSelRows();if(!rows.length){toast('請先選取要刪除的項目');return}
+  const hide=allHide(),G2=new Map();let multi=0;
+  for(const r of rows){const ss=r.srcs.filter(s=>!hide.has(s.key));if(r.dir&&ss.length>1)multi++;for(const s of ss){let g=G2.get(s.key);if(!g){g=[];G2.set(s.key,g)}g.push(s.f)}}
+  const per=[...G2].map(([k,l])=>`・${PV(k).name}・${srcLabel(k)}：${l.length} 個`).join('\n');
+  const one=rows.length===1?`「${rows[0].name}」`:`${rows.length} 個項目`;
+  const ok=await ask({title:`刪除${one}？`,body:`會移到各雲端的垃圾桶，之後還可以從垃圾桶救回來。\n${per}${multi?`\n\n注意：其中 ${multi} 個資料夾是由多個雲端合併的，所有雲端裡的同名資料夾都會一起刪除。`:''}`,ok:'刪除',danger:true});
+  if(!ok)return;
+  let n=0,skip=0;const t=toast('正在刪除…',0);
+  for(const [k,l] of G2){const r=await trashList(k,l);n+=r.n;skip+=r.skip;refreshQuota(k)}
+  t.remove();A.sel.clear();if(S.clip)S.clip=null;
+  toast(`已刪除 ${n} 個項目（已移到垃圾桶）${skip?`，${skip} 個沒有刪除權限而略過`:''}`,6000);allLoad();
+}
 
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();

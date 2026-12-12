@@ -422,6 +422,18 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .aputm{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
 .aputm select{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;max-width:260px}
 .allv.dropall{outline:3px dashed var(--acc);outline-offset:-6px;border-radius:12px;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+/* 多選勾選框 */
+.ck{width:18px;height:18px;flex:none;border:2px solid var(--mute);border-radius:5px;background:var(--bg);display:inline-grid;place-items:center;cursor:pointer;visibility:hidden;opacity:.85;box-sizing:border-box}
+.ck::after{content:'';width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px);display:none}
+.it:hover .ck,.atile:hover .ck,.msel .ck,#main:has(.it.sel) .ck,.allv:has(.atile.sel) .ck,.thead:hover .ck{visibility:visible}
+.it.sel .ck,.atile.sel .ck,.ck.on{background:var(--acc);border-color:var(--acc);opacity:1}
+.it.sel .ck::after,.atile.sel .ck::after,.ck.on::after{display:block}
+.ck.part{background:var(--acc);border-color:var(--acc)}.ck.part::after{display:block;width:8px;height:0;border-width:0 0 2.5px 0;transform:none}
+.thead .nmh{display:flex;align-items:center;gap:10px}
+.tile>.ck,.atile>.ck{position:absolute;top:6px;left:6px;z-index:1}
+.atile{position:relative}
+.g-sm .tile>.ck,.g-compact .tile>.ck,.g-content .tile>.ck,.g-tiles .tile>.ck{position:static}
+@media (pointer:coarse){.ck{width:22px;height:22px}}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -1211,10 +1223,10 @@ function renderMain(){
   const drag=c.sec!=='trash'?'draggable="true"':'';
   if(S.view==='list'){
     const ar=k=>S.sort.k===k?(S.sort.d===1?' ▲':' ▼'):'';
-    m.innerHTML=`<div class="thead"><button data-sort="n">名稱${ar('n')}</button><button data-sort="u">修改日期${ar('u')}</button><button class="cow" data-sort="ty">類型${ar('ty')}</button><button class="num" data-sort="s">大小${ar('s')}</button><span></span></div>`+
-      shown.map(f=>`<div class="row ${cls(f)}" data-id="${esc(f.id)}" ${isDir(f)?`data-drop="${esc(f.id)}"`:''} ${drag}><span class="nm">${ico(f)}<span class="tt">${nm(f)}<span class="sub">${esc(fmtDate(f.modifiedTime))}${isDir(f)?'':' ・ '+size(f)}</span></span>${star(f)}</span><span class="d">${esc(fmtDate(f.modifiedTime))}</span><span class="ow">${esc(kind(f)[0])}</span><span class="num">${size(f)}</span><button class="mo" data-more="${esc(f.id)}" aria-label="更多動作"><svg class="i"><use href="#i-more"/></svg></button></div>`).join('');
+    m.innerHTML=`<div class="thead"><span class="nmh"><span class="ck" data-ckall role="checkbox" aria-label="全選" title="全選"></span><button data-sort="n">名稱${ar('n')}</button></span><button data-sort="u">修改日期${ar('u')}</button><button class="cow" data-sort="ty">類型${ar('ty')}</button><button class="num" data-sort="s">大小${ar('s')}</button><span></span></div>`+
+      shown.map(f=>`<div class="row ${cls(f)}" data-id="${esc(f.id)}" ${isDir(f)?`data-drop="${esc(f.id)}"`:''} ${drag}><span class="nm"><span class="ck" data-ck="${esc(f.id)}" role="checkbox" aria-label="選取"></span>${ico(f)}<span class="tt">${nm(f)}<span class="sub">${esc(fmtDate(f.modifiedTime))}${isDir(f)?'':' ・ '+size(f)}</span></span>${star(f)}</span><span class="d">${esc(fmtDate(f.modifiedTime))}</span><span class="ow">${esc(kind(f)[0])}</span><span class="num">${size(f)}</span><button class="mo" data-more="${esc(f.id)}" aria-label="更多動作"><svg class="i"><use href="#i-more"/></svg></button></div>`).join('');
   }else{
-    m.innerHTML=`<div class="grid g-${esc(S.view)}">`+shown.map(f=>`<div class="tile ${cls(f)}" data-id="${esc(f.id)}" ${isDir(f)?`data-drop="${esc(f.id)}"`:''} ${drag} title="${esc(f.name)}">${ico(f,!['sm','compact','content'].includes(S.view))}<span class="tx">${nm(f)}<span class="tm">${esc(kind(f)[0])}${isDir(f)?'':' ・ '+size(f)}</span><span class="td">${esc(fmtDate(f.modifiedTime))}</span></span><button class="mo" data-more="${esc(f.id)}" aria-label="更多動作"><svg class="i"><use href="#i-more"/></svg></button></div>`).join('')+'</div>';
+    m.innerHTML=`<div class="grid g-${esc(S.view)}">`+shown.map(f=>`<div class="tile ${cls(f)}" data-id="${esc(f.id)}" ${isDir(f)?`data-drop="${esc(f.id)}"`:''} ${drag} title="${esc(f.name)}"><span class="ck" data-ck="${esc(f.id)}" role="checkbox" aria-label="選取"></span>${ico(f,!['sm','compact','content'].includes(S.view))}<span class="tx">${nm(f)}<span class="tm">${esc(kind(f)[0])}${isDir(f)?'':' ・ '+size(f)}</span><span class="td">${esc(fmtDate(f.modifiedTime))}</span></span><button class="mo" data-more="${esc(f.id)}" aria-label="更多動作"><svg class="i"><use href="#i-more"/></svg></button></div>`).join('')+'</div>';
     m.querySelectorAll('img.thumb').forEach(im=>im.onerror=()=>{const f=S.items.find(x=>x.id===im.closest('[data-id]').dataset.id);im.outerHTML=f?ico({...f,thumbnailLink:null},true):''});
   }
   const inp=m.querySelector('.ren');
@@ -1444,13 +1456,14 @@ document.addEventListener('change',e=>{
 });
 $('#hamb').addEventListener('click',e=>{e.stopPropagation();$('#nav').classList.toggle('open')});
 function selClick(id,e){const ids=shown.map(f=>f.id);if(e.shiftKey&&S.anchor&&ids.includes(S.anchor)){const a=ids.indexOf(S.anchor),b=ids.indexOf(id);S.sel=new Set(ids.slice(Math.min(a,b),Math.max(a,b)+1))}else if(e.ctrlKey||e.metaKey){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);S.anchor=id}else{S.sel=new Set([id]);S.anchor=id}renderSel()}
-function renderSel(){main.querySelectorAll('.it').forEach(el=>el.classList.toggle('sel',S.sel.has(el.dataset.id)));renderToolbar();renderDet();renderStatus()}
+function renderSel(){main.querySelectorAll('.it').forEach(el=>el.classList.toggle('sel',S.sel.has(el.dataset.id)));ckAllState();renderToolbar();renderDet();renderStatus()}
 onMain('click',e=>{
   if(e.target.closest('[data-a],[data-reauth],[data-np],.home'))return;
   const s=e.target.closest('[data-sort]');if(s){const k=s.dataset.sort;S.sort={k,d:S.sort.k===k?-S.sort.d:1};LS.set('sort',S.sort);render();return}
   const mo=e.target.closest('[data-more]');if(mo){const id=mo.dataset.more;if(!S.sel.has(id)){S.sel=new Set([id]);S.anchor=id;renderSel()}const r=mo.getBoundingClientRect();showMenu(r.left-180,r.bottom+2,ctxItems());return}
   const it=e.target.closest('.it');if(!it){if(S.sel.size&&!e.ctrlKey){S.sel.clear();renderSel()}return}
   if(e.detail>=2){openItem(S.items.find(f=>f.id===it.dataset.id));return}
+  if(MSEL()&&!e.ctrlKey&&!e.metaKey){selClick(it.dataset.id,{ctrlKey:!e.shiftKey,shiftKey:e.shiftKey});return}
   if(matchMedia('(pointer:coarse)').matches&&!S.sel.size){openItem(S.items.find(f=>f.id===it.dataset.id));return}
   selClick(it.dataset.id,e);
 });
@@ -1678,7 +1691,7 @@ function allPutBar(){const A=S.all;
   const lvq=A.stack[A.stack.length-1].q,pm=LS.get('allPut','auto');
   const put=lvq?'':`<div class="aput"><button class="tb pri" data-allput-a="file"><svg class="i"><use href="#i-upload"/></svg>上傳檔案</button><button class="tb bd" data-allput-a="dir"><svg class="i"><use href="#i-upload"/></svg>上傳資料夾</button><button class="tb bd" data-allput-a="mkdir"><svg class="i"><use href="#i-new"/></svg>新增資料夾</button><label class="aputm">存放方式<select data-allput>${allPutModes().map(([v,l])=>`<option value="${esc(v)}"${v===pm?' selected':''}>${esc(l)}</option>`).join('')}</select></label><span class="ahint">也可以直接把檔案拖進來，或按 Ctrl+V 貼上截圖</span></div>`;return put}
 function allBar(){const A=S.all,n=A.sel.size,cl=S.clip;
-  return`<div class="aacts"><button class="tb bd" data-allact="cut"${n?'':' disabled'} title="剪下 (Ctrl+X)"><svg class="i"><use href="#i-cut"/></svg>剪下</button><button class="tb bd" data-allact="copy"${n?'':' disabled'} title="複製 (Ctrl+C)"><svg class="i"><use href="#i-copy"/></svg>複製</button><button class="tb bd" data-allact="paste"${cl&&!A.stack[A.stack.length-1].q?'':' disabled'} title="貼上 (Ctrl+V)"><svg class="i"><use href="#i-paste"/></svg>貼上${cl?`（${cl.items.length} 個）`:''}</button>${n?`<button class="tb" data-allact="none">取消選取</button>`:`<span class="ahint">點一下選取，按兩下開啟；按住 Ctrl 或 Shift 可以多選</span>`}</div>`}
+  return`<div class="aacts"><button class="tb bd" data-allact="cut"${n?'':' disabled'} title="剪下 (Ctrl+X)"><svg class="i"><use href="#i-cut"/></svg>剪下</button><button class="tb bd" data-allact="copy"${n?'':' disabled'} title="複製 (Ctrl+C)"><svg class="i"><use href="#i-copy"/></svg>複製</button><button class="tb bd" data-allact="paste"${cl&&!A.stack[A.stack.length-1].q?'':' disabled'} title="貼上 (Ctrl+V)"><svg class="i"><use href="#i-paste"/></svg>貼上${cl?`（${cl.items.length} 個）`:''}</button><button class="tb bd" data-allckall>${A.shown.length&&A.shown.every(r=>A.sel.has(rk(r)))?'取消全選':'全選'}</button>${n?`<button class="tb" data-allact="none">取消選取</button>`:`<span class="ahint">點一下選取，按兩下開啟；按住 Ctrl 或 Shift 可以多選</span>`}</div>`}
 function allSelUpdate(){const A=S.all;document.querySelectorAll('.allv .abody').forEach(b=>{b.querySelectorAll('.atile').forEach(t=>{const r=A.shown[+t.dataset.ai],on=!!r&&A.sel.has(rk(r));t.classList.toggle('sel',on);t.setAttribute('aria-selected',on)});const br=b.querySelector('.aacts');br&&(br.outerHTML=allBar());const ct=b.querySelector('.acount');ct&&(ct.textContent=`${A.shown.length} 個項目${A.sel.size?`・已選取 ${A.sel.size} 個`:''}`)});if(isAllV()){renderToolbar();renderStatus()}}
 function allRefresh(){document.querySelectorAll('.allv .abody').forEach(b=>{b.innerHTML=allBody();allPost(b)});if(isAllV()){renderToolbar();renderStatus()}}
 function allClip(mode){
@@ -1718,7 +1731,7 @@ function allBody(){
   const bar=allPutBar()+allBar();
   if(!rows.length)return bar+errs+`<div class="aempty">${fl?'沒有符合的項目':'這裡沒有檔案'}</div>`;
   const ck=S.clip&&S.clip.mode==='cut'?new Set(S.clip.items.map(f=>f.id)):null;
-  return bar+errs+`<div class="acount">${rows.length} 個項目${A.sel.size?`・已選取 ${A.sel.size} 個`:''}</div><div class="agrid">`+rows.map((r,i)=>`<div class="atile${A.sel.has(rk(r))?' sel':''}${ck&&r.srcs.some(s=>ck.has(s.f.id))?' cutm':''}" data-ai="${i}" aria-selected="${A.sel.has(rk(r))}" tabindex="0" title="${esc(r.name+'\n來源：'+r.srcs.map(s=>PV(s.key).name+'・'+srcLabel(s.key)).join('、'))}">${ico(r.f,true)}<b>${esc(r.name)}</b><small class="asrc">${r.srcs.map(s=>`<span>${pbadge(PV(s.key))}${esc(srcLabel(s.key))}</span>`).join('')}</small>${r.dir?(r.srcs.length>1?`<small class="ameta">合併 ${r.srcs.length} 個雲端的資料夾</small>`:''):`<small class="ameta">${esc(fmtSize(r.f.size))}${r.f.modifiedTime?' ・ '+esc(fmtDate(r.f.modifiedTime)):''}</small>`}</div>`).join('')+'</div>';
+  return bar+errs+`<div class="acount">${rows.length} 個項目${A.sel.size?`・已選取 ${A.sel.size} 個`:''}</div><div class="agrid">`+rows.map((r,i)=>`<div class="atile${A.sel.has(rk(r))?' sel':''}${ck&&r.srcs.some(s=>ck.has(s.f.id))?' cutm':''}" data-ai="${i}" aria-selected="${A.sel.has(rk(r))}" tabindex="0" title="${esc(r.name+'\n來源：'+r.srcs.map(s=>PV(s.key).name+'・'+srcLabel(s.key)).join('、'))}"><span class="ck" data-ack="${i}" role="checkbox" aria-label="選取"></span>${ico(r.f,true)}<b>${esc(r.name)}</b><small class="asrc">${r.srcs.map(s=>`<span>${pbadge(PV(s.key))}${esc(srcLabel(s.key))}</span>`).join('')}</small>${r.dir?(r.srcs.length>1?`<small class="ameta">合併 ${r.srcs.length} 個雲端的資料夾</small>`:''):`<small class="ameta">${esc(fmtSize(r.f.size))}${r.f.modifiedTime?' ・ '+esc(fmtDate(r.f.modifiedTime)):''}</small>`}</div>`).join('')+'</div>';
 }
 function allHTML(){
   if(!S.all){setTimeout(allStart);return'<div class="home"><div class="aempty">正在讀取各個雲端…</div></div>'}
@@ -1747,7 +1760,7 @@ function allGoSrc(r,s){S.q='';$('#q').value='';S.cur={email:s.key,sec:'drive',pa
     const ac=e.target.closest('[data-allacc]');if(ac){const h=allHide(),k=ac.dataset.allacc;h.has(k)?h.delete(k):h.add(k);LS.set('allHide',[...h]);renderMain();return}
     const up=e.target.closest('[data-allup]');if(up){const i=+up.dataset.allup;if(i<S.all.stack.length-1){S.all.stack.length=i+1;allLoad()}return}
     const aa=e.target.closest('[data-allact]');if(aa){const a=aa.dataset.allact;if(a==='cut'||a==='copy')allClip(a);else if(a==='paste')allPaste();else{S.all.sel.clear();allSelUpdate()}return}
-    const t=e.target.closest('[data-ai]');if(t){const i=+t.dataset.ai;if(matchMedia('(pointer:coarse)').matches&&!S.all.sel.size&&!e.ctrlKey&&!e.shiftKey){const r=S.all.shown[i];r&&allOpen(r);return}allSelect(i,e);return}
+    const t=e.target.closest('[data-ai]');if(t){const i=+t.dataset.ai;if(MSEL()&&!e.ctrlKey&&!e.metaKey){allSelect(i,{ctrlKey:!e.shiftKey,shiftKey:e.shiftKey});return}if(matchMedia('(pointer:coarse)').matches&&!S.all.sel.size&&!e.ctrlKey&&!e.shiftKey){const r=S.all.shown[i];r&&allOpen(r);return}allSelect(i,e);return}
     if(e.target.closest('.abody')&&!e.target.closest('button,input,select')&&S.all.sel.size){S.all.sel.clear();allSelUpdate()}
   });
   pn.addEventListener('dblclick',e=>{const t=e.target.closest('.allv [data-ai]');if(t){const r=S.all.shown[+t.dataset.ai];r&&allOpen(r)}});
@@ -2043,6 +2056,23 @@ async function allNewFolder(){
   document.addEventListener('dragover',e=>{const v=e.target.closest&&e.target.closest('.allv');if(!v||dragIds||!hasFiles(e))return;e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='copy';v.classList.add('dropall')},true);
   document.addEventListener('dragleave',e=>{const v=e.target.closest&&e.target.closest('.allv');if(v&&!v.contains(e.relatedTarget))v.classList.remove('dropall')},true);
   document.addEventListener('drop',async e=>{const v=e.target.closest&&e.target.closest('.allv');if(!v||dragIds||!hasFiles(e))return;e.preventDefault();e.stopPropagation();v.classList.remove('dropall');allPut(await dropToItems(e.dataTransfer))},true);
+})();
+
+/* ================= 多選 ================= */
+const MSEL=()=>!!LS.get('msel',false);
+function mselSet(v){LS.set('msel',v);document.body.classList.toggle('msel',v);const b=$('.cmd [data-msel]');b&&b.classList.toggle('on',v);toast(v?'多選模式：點一下就能勾選或取消，按兩下開啟':'已關閉多選模式');if(!v&&S.sel.size){S.sel.clear();renderSel()}}
+function ckAllState(){const el=document.querySelector('#main [data-ckall]');if(!el)return;const n=shown.length,k=shown.filter(f=>S.sel.has(f.id)).length;el.classList.toggle('on',n>0&&k===n);el.classList.toggle('part',k>0&&k<n);el.setAttribute('aria-checked',k===n&&n?'true':k?'mixed':'false')}
+(()=>{
+  document.body.classList.toggle('msel',MSEL());
+  const sp=$('#i-panel');sp&&sp.insertAdjacentHTML('afterend','<symbol id="i-msel" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><path d="M4.8 6.4l1.4 1.4 2.4-2.6"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M13 6.5h8M13 17.5h8"/></symbol>');
+  const vg=$('.cmd [data-a="viewList"]');vg&&vg.insertAdjacentHTML('beforebegin',`<button class="tb${MSEL()?' on':''}" data-msel title="多選模式（每個項目前面顯示勾選框）"><svg class="i"><use href="#i-msel"/></svg><span class="lb">多選</span></button>`);
+  $('.cmd').addEventListener('click',e=>{if(e.target.closest('[data-msel]'))mselSet(!MSEL())});
+  document.addEventListener('click',e=>{
+    const ca=e.target.closest('#main [data-ckall]');if(ca){e.stopPropagation();const all=shown.length&&shown.every(f=>S.sel.has(f.id));S.sel=all?new Set():new Set(shown.map(f=>f.id));renderSel();return}
+    const ck=e.target.closest('#main [data-ck]');if(ck){e.stopPropagation();e.preventDefault();selClick(ck.dataset.ck,{ctrlKey:!e.shiftKey,shiftKey:e.shiftKey});return}
+    const ak=e.target.closest('.allv [data-ack]');if(ak){e.stopPropagation();e.preventDefault();allSelect(+ak.dataset.ack,{ctrlKey:!e.shiftKey,shiftKey:e.shiftKey});return}
+    const aa=e.target.closest('.allv [data-allckall]');if(aa){e.stopPropagation();const A=S.all,all=A.shown.length&&A.shown.every(r=>A.sel.has(rk(r)));A.sel=all?new Set():new Set(A.shown.map(rk));allSelUpdate()}
+  },true);
 })();
 
 /* ================= 啟動 ================= */

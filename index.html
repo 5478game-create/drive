@@ -414,6 +414,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .navx{display:flex;align-items:center;gap:4px}.navx span{flex:1}
 .nxb{border:1px solid var(--line);background:none;color:var(--mute);border-radius:6px;font:inherit;font-size:11px;padding:2px 7px;cursor:pointer;letter-spacing:0;text-transform:none}
 .nxb:hover:not(:disabled){color:var(--ink);border-color:var(--acc)}.nxb:disabled{opacity:.4;cursor:default}
+.shotp{background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;max-height:300px;overflow:hidden}
+.shotp img{max-width:100%;max-height:300px;display:block}
+.shotm,.shotw{font-size:12px;color:var(--mute);margin:6px 0}.shotw{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.shotn{display:flex;gap:6px;margin-top:4px}.shotn input{flex:1;min-width:0}.shotn select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;padding:0 6px}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -932,7 +936,7 @@ async function dropToItems(dt){
 }
 
 /* 剪下／複製／貼上（同帳號直接移動或複製；跨帳號、跨雲端以下載再上傳複製） */
-function setClip(mode){if(isAllV())return allClip(mode);const list=selItems();if(!list.length||!S.cur||S.cur.home)return;S.clip={mode,email:S.cur.email,items:list.map(f=>({...f})),from:curFolder()};toast(`${mode==='cut'?'已剪下':'已複製'} ${list.length} 個項目${S.accs.length>1?'，可以貼到其他帳號或其他雲端':''}`);render()}
+function setClip(mode){if(isAllV())return allClip(mode);const list=selItems();if(list.length)clipNote(list.map(f=>f.name).join('\n'));if(!list.length||!S.cur||S.cur.home)return;S.clip={mode,email:S.cur.email,items:list.map(f=>({...f})),from:curFolder()};toast(`${mode==='cut'?'已剪下':'已複製'} ${list.length} 個項目${S.accs.length>1?'，可以貼到其他帳號或其他雲端':''}`);render()}
 async function paste(target,dk){
   if(!dk&&isAllV())return allPaste();const cl=S.clip;if(!cl)return;
   if(!cl.groups||cl.groups.length<2)return paste1(target,dk);
@@ -1353,7 +1357,7 @@ function ctxItems(){
   it.push('-',{l:'刪除',ic:'trash',k:'Del',f:trashSel,dang:true},'-',{l:'內容',ic:'panel',k:'Alt+Enter',f:()=>props(one),dis:!one});
   return it;
 }
-function newItems(){const w=canWriteHere(),g=S.cur&&S.cur.email&&acc(S.cur.email)&&PV(S.cur.email)===G;return[{l:'資料夾',ic:'new',k:'Ctrl+Shift+N',f:newFolder,dis:!w},{l:'文字檔',ic:'rename',f:newTextFile,dis:!w},g&&{l:'Google 文件',ic:'rename',f:()=>newGoogle('document','Google 文件'),dis:!w},g&&{l:'Google 試算表',ic:'grid',f:()=>newGoogle('spreadsheet','Google 試算表'),dis:!w},g&&{l:'Google 簡報',ic:'panel',f:()=>newGoogle('presentation','Google 簡報'),dis:!w}]}
+function newItems(){const w=canWriteHere(),g=S.cur&&S.cur.email&&acc(S.cur.email)&&PV(S.cur.email)===G;return[{l:'資料夾',ic:'new',k:'Ctrl+Shift+N',f:newFolder,dis:!w},{l:'貼上截圖',ic:'paste',k:'Ctrl+V',f:shotFromClip,dis:!w},{l:'文字檔',ic:'rename',f:newTextFile,dis:!w},g&&{l:'Google 文件',ic:'rename',f:()=>newGoogle('document','Google 文件'),dis:!w},g&&{l:'Google 試算表',ic:'grid',f:()=>newGoogle('spreadsheet','Google 試算表'),dis:!w},g&&{l:'Google 簡報',ic:'panel',f:()=>newGoogle('presentation','Google 簡報'),dis:!w}]}
 function sortItems(){const k=S.sort.k,s=(key,l)=>({l,chk:k===key,f:()=>{S.sort={k:key,d:k===key?-S.sort.d:1};LS.set('sort',S.sort);render()}});return[s('n','名稱'),s('u','修改日期'),s('ty','類型'),s('s','大小')]}
 function accMenu(key){const a=acc(key),ok=tokOk(key),P=PV(key);if(P.noAuth)return[{gh:`${P.name}・${a.mail}`},{l:'開啟',ic:'drive',f:()=>openSec(key,'drive'),dis:!ok},{l:'變更名稱',ic:'rename',f:()=>renameAcc(key)},{l:'儲存空間分析',ic:'chart',f:()=>{S.cur={home:true,panel:'ana',email:key};openHome(true,'ana')},dis:!ok},P===NET&&'-',P===NET&&{l:'移除這個網路位置',ic:'x',dang:true,f:async()=>{if(await ask({title:`移除 ${a.mail}？`,body:'只會移除連線設定，伺服器上的檔案不受影響。',ok:'移除',danger:true}))signOut(key)}}];return[{gh:`${P.name}・${a.mail}`},{l:'開啟',ic:'drive',f:()=>openSec(key,'drive'),dis:!ok},{l:'變更名稱',ic:'rename',f:()=>renameAcc(key)},{l:'設定安全使用量',ic:'chart',f:()=>safeDialog(key)},{l:'儲存空間分析',ic:'chart',f:()=>{S.cur={home:true,panel:'ana',email:key};openHome(true,'ana')},dis:!ok},{l:ok?'更新容量':'重新連線',ic:'refresh',f:()=>ok?refreshQuota(key):reconnect(key)},{l:`在 ${P.short} 管理儲存空間`,ic:'open',f:()=>openUrl(P.storageUrl)},'-',{l:'登出並移除這個帳號',ic:'x',f:async()=>{if(await ask({title:`登出 ${a.mail}？`,body:`會撤銷這個網頁對該 ${P.name} 帳號的存取權，並從清單移除。雲端中的檔案不受影響。`,ok:'登出',danger:true}))signOut(key)},dang:true}]}
 
@@ -1491,7 +1495,7 @@ document.addEventListener('keydown',e=>{
   if(!S.cur||S.cur.home)return;
   if(c&&e.shiftKey&&k.toLowerCase()==='n'){e.preventDefault();newFolder();return}
   if(c&&k.toLowerCase()==='a'){e.preventDefault();S.sel=new Set(shown.map(f=>f.id));renderSel();return}
-  if(c&&k.toLowerCase()==='c'){e.preventDefault();setClip('copy');return}if(c&&k.toLowerCase()==='x'){e.preventDefault();setClip('cut');return}if(c&&k.toLowerCase()==='v'){e.preventDefault();paste();return}
+  if(c&&k.toLowerCase()==='c'){e.preventDefault();setClip('copy');return}if(c&&k.toLowerCase()==='x'){e.preventDefault();setClip('cut');return}if(c&&k.toLowerCase()==='v'){pasteSoon();return}
   if(c&&k.toLowerCase()==='f'){e.preventDefault();act('toggleFlt');return}
   if(k==='Delete'&&S.sel.size){e.preventDefault();trashSel();return}
   if(k==='F2'&&S.sel.size===1){e.preventDefault();S.ren=[...S.sel][0];render();return}
@@ -1676,7 +1680,7 @@ function allClip(mode){
   for(const r of rows)for(const s of r.srcs){if(hide.has(s.key))continue;const f=s.f,par=s.chain?(r.dir?s.chain[s.chain.length-2]:s.chain[s.chain.length-1]):null,from=par?par.id:(f.parents&&f.parents[0])||null,k=s.key+'\n'+from;
     let g=G2.get(k);if(!g){g={mode,email:s.key,items:[],from};G2.set(k,g)}g.items.push({...f})}
   const groups=[...G2.values()];if(!groups.length)return;
-  S.clip={...groups[0],items:groups.flatMap(g=>g.items),groups};
+  S.clip={...groups[0],items:groups.flatMap(g=>g.items),groups};clipNote(S.clip.items.map(f=>f.name).join('\n'));
   const accN=new Set(groups.map(g=>g.email)).size;
   toast(`${mode==='cut'?'已剪下':'已複製'} ${S.clip.items.length} 個項目${accN>1?`（來自 ${accN} 個帳號）`:''}，可以貼到任何雲端的資料夾`);allRefresh();
 }
@@ -1744,7 +1748,7 @@ function allGoSrc(r,s){S.q='';$('#q').value='';S.cur={email:s.key,sec:'drive',pa
     if(!isAllV()||pv||document.querySelector('.ov')||e.target.closest&&e.target.closest('input,textarea,select'))return;
     if(menuEl){return}
     const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase(),A=S.all;let done=true;
-    if(c&&k==='c')allClip('copy');else if(c&&k==='x')allClip('cut');else if(c&&k==='v')allPaste();
+    if(c&&k==='c')allClip('copy');else if(c&&k==='x')allClip('cut');else if(c&&k==='v'){pasteSoon();e.preventDefault&&0;return}
     else if(c&&k==='a'){A.sel=new Set(A.shown.map(rk));allSelUpdate()}
     else if(e.key==='Escape'&&A.sel.size){A.sel.clear();allSelUpdate()}
     else if(e.key==='Backspace'&&A.stack.length>1){A.stack.pop();allLoad()}
@@ -1926,6 +1930,46 @@ function navAll(open,deep){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-navx]');if(!b)return;e.stopPropagation();
   if(b.dataset.navx==='close'){navAll(false);return}
   const allOpen=S.accs.every(a=>S.open.has(a.email));navAll(true,allOpen)},true);
+/* ================= 截圖後直接貼上儲存 ================= */
+function shotName(){const d=new Date(),p=n=>String(n).padStart(2,'0');return`截圖 ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`}
+function clipNote(t){try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{})}catch{}}
+function shotDlg(blob){
+  if(isAllV()||!canWriteHere()){toast('請先開啟一個資料夾，再貼上截圖',5000);return}
+  const url=URL.createObjectURL(blob),c=S.cur,a=acc(c.email),where=(c.path||[]).map(p=>p.n).join(' / ');
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<form class="dlg shotd" style="max-width:560px"><h2>儲存截圖</h2><div class="shotp"><img src="${url}" alt="剪貼簿中的截圖"></div><p class="shotm" data-m>讀取圖片中…</p>
+  <label class="fl">檔案名稱<div class="shotn"><input name="n" value="${esc(shotName())}" required autocomplete="off"><select name="t" aria-label="檔案格式"><option value="png">.png（清晰）</option><option value="jpg">.jpg（檔案較小）</option></select></div></label>
+  <p class="shotw">存到：${a?pbadge(PV(c.email))+' '+esc(dn(a))+' / ':''}${esc(where)}</p>
+  <div class="row2" style="margin-top:14px"><button type="button" class="tb bd" data-x>取消</button><button class="tb pri">儲存</button></div></form>`;
+  const img=o.querySelector('img'),f=o.querySelector('form');
+  img.onload=()=>{o.querySelector('[data-m]').textContent=`${img.naturalWidth} × ${img.naturalHeight} 像素・${fmtSize(blob.size)}`};
+  const close=()=>{URL.revokeObjectURL(url);o.remove()};
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))close()});
+  o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+  f.addEventListener('submit',async e=>{e.preventDefault();let name=f.n.value.trim().replace(/[\\/:*?"<>|]/g,'_')||shotName();const t=f.t.value;name=name.replace(/\.(png|jpe?g)$/i,'');let out=blob,type='image/png';
+    if(t==='jpg'){const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0);out=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));type='image/jpeg'}
+    else if(blob.type!=='image/png'){const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;cv.getContext('2d').drawImage(img,0,0);out=await new Promise(r=>cv.toBlob(r,'image/png'))}
+    close();upGuard([new File([out],name+(t==='jpg'?'.jpg':'.png'),{type,lastModified:Date.now()})])});
+  document.body.appendChild(o);const n=f.n;n.focus();n.select();
+}
+async function shotFromClip(){
+  if(!navigator.clipboard||!navigator.clipboard.read){toast('這個瀏覽器不能直接讀取剪貼簿，請在檔案清單按 Ctrl+V 貼上',6000);return}
+  try{const its=await navigator.clipboard.read();for(const it of its){const t=it.types.find(x=>x.startsWith('image/'));if(t){shotDlg(await it.getType(t));return}}toast('剪貼簿裡沒有圖片。先用 Win+Shift+S（Mac：Cmd+Ctrl+Shift+4）截圖，再貼上',7000)}
+  catch(e){toast('無法讀取剪貼簿：請允許瀏覽器存取剪貼簿，或在檔案清單按 Ctrl+V',7000)}
+}
+let pasteFB=null;
+function pasteSoon(){clearTimeout(pasteFB);pasteFB=setTimeout(()=>{pasteFB=null;if(S.clip){if(isAllV())allPaste();else paste()}},180)}
+document.addEventListener('paste',e=>{clearTimeout(pasteFB);pasteFB=null;
+  if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
+  if(pv||document.querySelector('.ov'))return;
+  const fs=[...(e.clipboardData&&e.clipboardData.files||[])];
+  if(fs.length){e.preventDefault();
+    if(fs.length===1&&fs[0].type.startsWith('image/')){shotDlg(fs[0]);return}
+    if(isAllV()||!canWriteHere()){toast('請先開啟一個資料夾，再貼上檔案',5000);return}
+    upGuard(fs);return}
+  if(S.clip){e.preventDefault();if(isAllV())allPaste();else paste()}
+});
+
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();
 openHome();

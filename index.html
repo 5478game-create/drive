@@ -440,6 +440,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .dopt:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--bg))}
 .dopt input{margin-top:3px;width:16px;height:16px;flex:none}.dopt span{display:flex;flex-direction:column;gap:2px}.dopt small{color:var(--mute);font-size:12px}
 .dnote{font-size:12px;color:var(--warn);margin-top:8px}
+.fput{margin:8px 10px 6px}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -1222,7 +1223,7 @@ function renderMain(){
   if(S.err==='auth'){m.innerHTML=`<div class="empty"><div><b>需要重新連線</b>${esc(mailOf(c.email))} 的連線已過期（${esc(PV(c.email).name)} 的連線每隔一段時間會到期）。<br><button class="tb pri" data-reauth="${esc(c.email)}" style="margin-top:16px">重新連線</button></div></div>`;return}
   if(S.err){m.innerHTML=`<div class="empty"><div><b>無法讀取</b>${esc(S.err)}<br><button class="tb bd" data-a="refresh" style="margin-top:16px">重試</button></div></div>`;return}
   shown=sorted();
-  if(!shown.length){m.innerHTML=`<div class="empty"><div><svg class="big" viewBox="0 0 48 40"><use href="#f-folder"/></svg><b>${S.flt.on&&S.items.length?'沒有符合篩選條件的項目':S.q?'找不到符合的項目':c.sec==='trash'?'垃圾桶是空的':'這裡沒有任何項目'}</b>${canWriteHere()?'把檔案或資料夾拖曳到這裡上傳。':''}</div></div>`;return}
+  if(!shown.length){m.innerHTML=fputBar()+`<div class="empty"><div><svg class="big" viewBox="0 0 48 40"><use href="#f-folder"/></svg><b>${S.flt.on&&S.items.length?'沒有符合篩選條件的項目':S.q?'找不到符合的項目':c.sec==='trash'?'垃圾桶是空的':'這裡沒有任何項目'}</b>${canWriteHere()?'把檔案或資料夾拖曳到這裡上傳。':''}</div></div>`;return}
   const cut=S.clip&&S.clip.mode==='cut'&&S.clip.email===c.email?new Set(S.clip.items.map(f=>f.id)):null;
   const cls=f=>`it${S.sel.has(f.id)?' sel':''}${cut&&cut.has(f.id)?' cutp':''}`;
   const nm=f=>S.ren===f.id?`<input class="ren" value="${esc(f.name)}" aria-label="新名稱">`:`<span class="t">${esc(f.name)}</span>`;
@@ -1231,10 +1232,10 @@ function renderMain(){
   const drag=c.sec!=='trash'?'draggable="true"':'';
   if(S.view==='list'){
     const ar=k=>S.sort.k===k?(S.sort.d===1?' ▲':' ▼'):'';
-    m.innerHTML=`<div class="thead"><span class="nmh"><span class="ck" data-ckall role="checkbox" aria-label="全選" title="全選"></span><button data-sort="n">名稱${ar('n')}</button></span><button data-sort="u">修改日期${ar('u')}</button><button class="cow" data-sort="ty">類型${ar('ty')}</button><button class="num" data-sort="s">大小${ar('s')}</button><span></span></div>`+
+    m.innerHTML=fputBar()+`<div class="thead"><span class="nmh"><span class="ck" data-ckall role="checkbox" aria-label="全選" title="全選"></span><button data-sort="n">名稱${ar('n')}</button></span><button data-sort="u">修改日期${ar('u')}</button><button class="cow" data-sort="ty">類型${ar('ty')}</button><button class="num" data-sort="s">大小${ar('s')}</button><span></span></div>`+
       shown.map(f=>`<div class="row ${cls(f)}" data-id="${esc(f.id)}" ${isDir(f)?`data-drop="${esc(f.id)}"`:''} ${drag}><span class="nm"><span class="ck" data-ck="${esc(f.id)}" role="checkbox" aria-label="選取"></span>${ico(f)}<span class="tt">${nm(f)}<span class="sub">${esc(fmtDate(f.modifiedTime))}${isDir(f)?'':' ・ '+size(f)}</span></span>${star(f)}</span><span class="d">${esc(fmtDate(f.modifiedTime))}</span><span class="ow">${esc(kind(f)[0])}</span><span class="num">${size(f)}</span><button class="mo" data-more="${esc(f.id)}" aria-label="更多動作"><svg class="i"><use href="#i-more"/></svg></button></div>`).join('');
   }else{
-    m.innerHTML=`<div class="grid g-${esc(S.view)}">`+shown.map(f=>`<div class="tile ${cls(f)}" data-id="${esc(f.id)}" ${isDir(f)?`data-drop="${esc(f.id)}"`:''} ${drag} title="${esc(f.name)}"><span class="ck" data-ck="${esc(f.id)}" role="checkbox" aria-label="選取"></span>${ico(f,!['sm','compact','content'].includes(S.view))}<span class="tx">${nm(f)}<span class="tm">${esc(kind(f)[0])}${isDir(f)?'':' ・ '+size(f)}</span><span class="td">${esc(fmtDate(f.modifiedTime))}</span></span><button class="mo" data-more="${esc(f.id)}" aria-label="更多動作"><svg class="i"><use href="#i-more"/></svg></button></div>`).join('')+'</div>';
+    m.innerHTML=fputBar()+`<div class="grid g-${esc(S.view)}">`+shown.map(f=>`<div class="tile ${cls(f)}" data-id="${esc(f.id)}" ${isDir(f)?`data-drop="${esc(f.id)}"`:''} ${drag} title="${esc(f.name)}"><span class="ck" data-ck="${esc(f.id)}" role="checkbox" aria-label="選取"></span>${ico(f,!['sm','compact','content'].includes(S.view))}<span class="tx">${nm(f)}<span class="tm">${esc(kind(f)[0])}${isDir(f)?'':' ・ '+size(f)}</span><span class="td">${esc(fmtDate(f.modifiedTime))}</span></span><button class="mo" data-more="${esc(f.id)}" aria-label="更多動作"><svg class="i"><use href="#i-more"/></svg></button></div>`).join('')+'</div>';
     m.querySelectorAll('img.thumb').forEach(im=>im.onerror=()=>{const f=S.items.find(x=>x.id===im.closest('[data-id]').dataset.id);im.outerHTML=f?ico({...f,thumbnailLink:null},true):''});
   }
   const inp=m.querySelector('.ren');
@@ -1500,9 +1501,9 @@ document.addEventListener('drop',async e=>{
   if(dragIds&&t){const ids=dragIds;dragIds=null;const target=t.dataset.drop,c=S.cur;
     if(t.closest('#nav')){if(target===c.email){toast('已經在這個帳號中');return}S.sel=new Set(ids);setClip('copy');const em=target;if(!tokOk(em)){toast('請先重新連線那個帳號');return}await openSec(em,'drive');paste(rootOf(em));return}
     if(!canWriteHere()&&!(S.cur.sec!=='trash'))return;S.sel=new Set(ids);setClip(e.ctrlKey||e.altKey?'copy':'cut');paste(target);return}
-  if(hasFiles(e)&&canWriteHere()){const items=await dropToItems(e.dataTransfer);if(!await sizeGuard(S.cur.email,items.map(x=>x.file).filter(Boolean)))return;if(!await safeGuard(S.cur.email,items.reduce((s,x)=>s+(x.file&&x.file.size||0),0)))return;const f=t&&t.closest('#main')?S.items.find(x=>x.id===t.dataset.drop):null;uploadList(items,f?f.id:null)}
+  if(hasFiles(e)&&canWriteHere()){const items=await dropToItems(e.dataTransfer);if(fputOn()){const f0=t&&t.closest('#main')?S.items.find(x=>x.id===t.dataset.drop):null;folderPut(items,f0||null);return}if(!await sizeGuard(S.cur.email,items.map(x=>x.file).filter(Boolean)))return;if(!await safeGuard(S.cur.email,items.reduce((s,x)=>s+(x.file&&x.file.size||0),0)))return;const f=t&&t.closest('#main')?S.items.find(x=>x.id===t.dataset.drop):null;uploadList(items,f?f.id:null)}
 });
-const upGuard=async fl=>{const it=filesToItems(fl);if(isAllV()){allPut(it);return}if(await sizeGuard(S.cur.email,it.map(x=>x.file))&&await safeGuard(S.cur.email,it.reduce((s,x)=>s+(x.file&&x.file.size||0),0)))uploadList(it)};
+const upGuard=async fl=>{const it=filesToItems(fl);if(isAllV()){allPut(it);return}if(fputOn()){folderPut(it);return}if(await sizeGuard(S.cur.email,it.map(x=>x.file))&&await safeGuard(S.cur.email,it.reduce((s,x)=>s+(x.file&&x.file.size||0),0)))uploadList(it)};
 $('#fFile').addEventListener('change',e=>{upGuard(e.target.files);e.target.value=''});
 $('#fDir').addEventListener('change',e=>{upGuard(e.target.files);e.target.value=''});
 let qt=0;
@@ -2020,7 +2021,10 @@ async function allPut(items){
   const A=S.all;if(!A||!A.rows){toast('請等所有雲端讀取完成');return}
   const lv=A.stack[A.stack.length-1];if(lv.q){toast('搜尋結果不能放入檔案，請先開啟一個資料夾');return}
   const c=allCands();if(!c.real.length&&!c.virt.length){toast('沒有可以放入的雲端（請先連線）');return}
-  const mode=LS.get('allPut','auto'),st={},plan=new Map(),taken=new Set(A.rows.map(r=>r.name.toLowerCase()));
+  return putCore(items,c,LS.get('allPut','auto'),new Set(A.rows.map(r=>r.name.toLowerCase())),(k,ch)=>allAdopt(A,k,ch),()=>{if(S.all===A)allLoad()});
+}
+async function putCore(items,c,mode,taken,adopt,after){
+  const st={},plan=new Map();
   const units=[],byTop=new Map();
   for(const it of items){if(!it.path.length)units.push({name:it.file.name,files:[it],size:it.file.size,max:it.file.size});
     else{let u=byTop.get(it.path[0]);if(!u){u={name:it.path[0],files:[],size:0,max:0,dir:true};byTop.set(it.path[0],u);units.push(u)}u.files.push(it);u.size+=it.file.size;u.max=Math.max(u.max,it.file.size)}}
@@ -2037,15 +2041,28 @@ async function allPut(items){
   if(!jobs.length)return;
   const caches=new Map(),bases=new Map(),cnt=new Map();
   const base=async n=>{const k=n.key+'\n'+(n.id||'*');if(bases.has(k))return bases.get(k);let cache=caches.get(n.key);if(!cache){cache=new Map();caches.set(n.key,cache)}
-    const pr=(async()=>{if(n.id)return n.id;const r=rootOf(n.key);let p=r;const ch=[{id:r,n:secName('drive',n.key)}];for(const d of n.names){p=await ensureFolder(n.key,p,d,cache);ch.push({id:p,n:d})}allAdopt(A,n.key,ch);return p})();bases.set(k,pr);return pr};
+    const pr=(async()=>{if(n.id)return n.id;const r=rootOf(n.key);let p=r;const ch=[{id:r,n:secName('drive',n.key)}];for(const d of n.names){p=await ensureFolder(n.key,p,d,cache);ch.push({id:p,n:d})}adopt&&adopt(n.key,ch);return p})();bases.set(k,pr);return pr};
   let i=0;const run=async()=>{while(i<jobs.length){const j=jobs[i++];j.x.st='上傳中';xferRender();
     try{let p=await base(j.n);const cache=caches.get(j.n.key)||new Map();caches.set(j.n.key,cache);for(const d of j.it.path)p=await ensureFolder(j.n.key,p,d,cache);
       await uploadFile(j.n.key,j.it.file,p,{name:j.it.name||j.it.file.name,onProgress:v=>{j.x.done=v;xferRender()}});xferDone(j.x);cnt.set(j.n.key,(cnt.get(j.n.key)||0)+1)}
     catch(e){xferFail(j.x,errMsg(e))}}};
   await Promise.all([run(),run(),run()]);
   for(const k of plan.keys()){invalidate(k);refreshQuota(k)}
-  if(cnt.size)toast('已放入所有雲端：'+[...cnt].map(([k,v])=>`${PV(k).name}・${srcLabel(k)} ${v} 個`).join('、'),7000);
-  if(S.all===A)allLoad();
+  if(cnt.size)toast('已放入：'+[...cnt].map(([k,v])=>`${PV(k).name}・${srcLabel(k)} ${v} 個`).join('、'),7000);
+  after&&after();
+}
+/* 一般雲端資料夾也能自動分配：優先放這個雲端，放不下再放到其他雲端的同名資料夾 */
+function fputOn(){const c=S.cur;return!!(c&&!c.home&&c.sec==='drive'&&!S.q&&acc(c.email)&&!PV(c.email).noAuth&&curFolder()&&c.path&&c.path.length)}
+function folderPutModes(){const c=S.cur,a=acc(c.email);return[['here',`優先放這裡（${a?dn(a):''}），放不下再自動放到其他雲端`],['auto','自動：放到剩餘空間最多的雲端'],['spread','平均分散：輪流放入各雲端'],['random','隨機放入'],['only','只放這裡（放不下就不放）']]}
+function fputBar(){if(!fputOn())return'';const pm=LS.get('folderPut','here');
+  return`<div class="aput fput"><button class="tb pri" data-fput-a="file"><svg class="i"><use href="#i-upload"/></svg>上傳檔案</button><button class="tb bd" data-fput-a="dir"><svg class="i"><use href="#i-upload"/></svg>上傳資料夾</button><button class="tb bd" data-fput-a="mkdir"><svg class="i"><use href="#i-new"/></svg>新增資料夾</button><label class="aputm">存放方式<select data-fput>${folderPutModes().map(([v,l])=>`<option value="${v}"${v===pm?' selected':''}>${esc(l)}</option>`).join('')}</select></label><span class="ahint">也可以拖曳檔案進來，或按 Ctrl+V 貼上截圖</span></div>`}
+function folderCands(sub){const c=S.cur,path=c.path.map(p=>({...p}));if(sub)path.push({id:sub.id,n:sub.name});
+  const real=[{key:c.email,id:path[path.length-1].id,chain:path}],names=path.slice(1).map(p=>p.n),hide=allHide();
+  const virt=allAccs().filter(a=>a.email!==c.email&&tokOk(a.email)&&!hide.has(a.email)).map(a=>({key:a.email,id:null,names,chain:null}));return{real,virt}}
+async function folderPut(items,sub){
+  const mode=LS.get('folderPut','here');let c=folderCands(sub);
+  if(mode==='only')c={real:c.real,virt:[]};else if(mode!=='here')c={real:[...c.real,...c.virt],virt:[]};
+  const v=CV();return putCore(items,c,mode==='here'||mode==='only'?'auto':mode,new Set((sub?[]:S.items).map(f=>f.name.toLowerCase())),null,()=>inView(v,()=>{if(S.cur&&!S.cur.home)load()}));
 }
 function allAdopt(A,key,ch){for(let i=1;i<A.stack.length&&i<ch.length;i++){const l=A.stack[i];if(!l.q&&!l.nodes.some(x=>x.key===key))l.nodes.push({key,id:ch[i].id,chain:ch.slice(0,i+1)})}}
 async function allNewFolder(){
@@ -2061,6 +2078,9 @@ async function allNewFolder(){
   let pick=null;
   document.addEventListener('click',e=>{const b=e.target.closest('[data-allput-a]');if(!b)return;e.stopPropagation();const a=b.dataset.allputA;
     if(a==='file')$('#fFile').click();else if(a==='dir')$('#fDir').click();else if(a==='mkdir')allNewFolder()},true);
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-fput-a]');if(!b)return;e.stopPropagation();const a=b.dataset.fputA;
+    if(a==='file')$('#fFile').click();else if(a==='dir')$('#fDir').click();else if(a==='mkdir')newFolder()},true);
+  document.addEventListener('change',e=>{const s=e.target.closest('[data-fput]');if(s){LS.set('folderPut',s.value);toast('存放方式：'+s.options[s.selectedIndex].text)}});
   document.addEventListener('change',e=>{const s=e.target.closest('[data-allput]');if(s){LS.set('allPut',s.value);toast('存放方式：'+s.options[s.selectedIndex].text)}});
   document.addEventListener('dragover',e=>{const v=e.target.closest&&e.target.closest('.allv');if(!v||dragIds||!hasFiles(e))return;e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='copy';v.classList.add('dropall')},true);
   document.addEventListener('dragleave',e=>{const v=e.target.closest&&e.target.closest('.allv');if(v&&!v.contains(e.relatedTarget))v.classList.remove('dropall')},true);

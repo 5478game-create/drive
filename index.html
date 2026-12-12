@@ -418,6 +418,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .shotp img{max-width:100%;max-height:300px;display:block}
 .shotm,.shotw{font-size:12px;color:var(--mute);margin:6px 0}.shotw{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .shotn{display:flex;gap:6px;margin-top:4px}.shotn input{flex:1;min-width:0}.shotn select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;padding:0 6px}
+.aput{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0;padding:8px;border:1px dashed var(--line);border-radius:10px}
+.aputm{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.aputm select{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;max-width:260px}
+.allv.dropall{outline:3px dashed var(--acc);outline-offset:-6px;border-radius:12px;background:color-mix(in srgb,var(--acc) 6%,transparent)}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -1477,7 +1481,7 @@ document.addEventListener('drop',async e=>{
     if(!canWriteHere()&&!(S.cur.sec!=='trash'))return;S.sel=new Set(ids);setClip(e.ctrlKey||e.altKey?'copy':'cut');paste(target);return}
   if(hasFiles(e)&&canWriteHere()){const items=await dropToItems(e.dataTransfer);if(!await sizeGuard(S.cur.email,items.map(x=>x.file).filter(Boolean)))return;if(!await safeGuard(S.cur.email,items.reduce((s,x)=>s+(x.file&&x.file.size||0),0)))return;const f=t&&t.closest('#main')?S.items.find(x=>x.id===t.dataset.drop):null;uploadList(items,f?f.id:null)}
 });
-const upGuard=async fl=>{const it=filesToItems(fl);if(await sizeGuard(S.cur.email,it.map(x=>x.file))&&await safeGuard(S.cur.email,it.reduce((s,x)=>s+(x.file&&x.file.size||0),0)))uploadList(it)};
+const upGuard=async fl=>{const it=filesToItems(fl);if(isAllV()){allPut(it);return}if(await sizeGuard(S.cur.email,it.map(x=>x.file))&&await safeGuard(S.cur.email,it.reduce((s,x)=>s+(x.file&&x.file.size||0),0)))uploadList(it)};
 $('#fFile').addEventListener('change',e=>{upGuard(e.target.files);e.target.value=''});
 $('#fDir').addEventListener('change',e=>{upGuard(e.target.files);e.target.value=''});
 let qt=0;
@@ -1670,6 +1674,9 @@ async function allLoad(){
 const rk=r=>r.dir?'d\n'+r.name.toLowerCase()+(r.srcs.length===1&&S.all&&S.all.stack[S.all.stack.length-1].q?'\n'+r.srcs[0].key+'\n'+r.srcs[0].id:''):'f\n'+r.srcs[0].key+'\n'+r.f.id;
 const isAllV=()=>!!(S.cur&&S.cur.home&&S.cur.panel==='all'&&S.all);
 const allSelRows=()=>S.all.shown.filter(r=>S.all.sel.has(rk(r)));
+function allPutBar(){const A=S.all;
+  const lvq=A.stack[A.stack.length-1].q,pm=LS.get('allPut','auto');
+  const put=lvq?'':`<div class="aput"><button class="tb pri" data-allput-a="file"><svg class="i"><use href="#i-upload"/></svg>上傳檔案</button><button class="tb bd" data-allput-a="dir"><svg class="i"><use href="#i-upload"/></svg>上傳資料夾</button><button class="tb bd" data-allput-a="mkdir"><svg class="i"><use href="#i-new"/></svg>新增資料夾</button><label class="aputm">存放方式<select data-allput>${allPutModes().map(([v,l])=>`<option value="${esc(v)}"${v===pm?' selected':''}>${esc(l)}</option>`).join('')}</select></label><span class="ahint">也可以直接把檔案拖進來，或按 Ctrl+V 貼上截圖</span></div>`;return put}
 function allBar(){const A=S.all,n=A.sel.size,cl=S.clip;
   return`<div class="aacts"><button class="tb bd" data-allact="cut"${n?'':' disabled'} title="剪下 (Ctrl+X)"><svg class="i"><use href="#i-cut"/></svg>剪下</button><button class="tb bd" data-allact="copy"${n?'':' disabled'} title="複製 (Ctrl+C)"><svg class="i"><use href="#i-copy"/></svg>複製</button><button class="tb bd" data-allact="paste"${cl&&!A.stack[A.stack.length-1].q?'':' disabled'} title="貼上 (Ctrl+V)"><svg class="i"><use href="#i-paste"/></svg>貼上${cl?`（${cl.items.length} 個）`:''}</button>${n?`<button class="tb" data-allact="none">取消選取</button>`:`<span class="ahint">點一下選取，按兩下開啟；按住 Ctrl 或 Shift 可以多選</span>`}</div>`}
 function allSelUpdate(){const A=S.all;document.querySelectorAll('.allv .abody').forEach(b=>{b.querySelectorAll('.atile').forEach(t=>{const r=A.shown[+t.dataset.ai],on=!!r&&A.sel.has(rk(r));t.classList.toggle('sel',on);t.setAttribute('aria-selected',on)});const br=b.querySelector('.aacts');br&&(br.outerHTML=allBar());const ct=b.querySelector('.acount');ct&&(ct.textContent=`${A.shown.length} 個項目${A.sel.size?`・已選取 ${A.sel.size} 個`:''}`)});if(isAllV()){renderToolbar();renderStatus()}}
@@ -1708,7 +1715,7 @@ function allBody(){
   rows.sort((a,b)=>(b.dir-a.dir)||(by==='date'?String(b.f.modifiedTime||'').localeCompare(String(a.f.modifiedTime||'')):by==='size'?(+b.f.size||0)-(+a.f.size||0):by==='src'?tcol.compare(srcLabel(a.srcs[0].key),srcLabel(b.srcs[0].key)):0)||tcol.compare(a.name,b.name));
   A.shown=rows;
   const errs=A.errs.filter(e=>!hide.has(e.key)).map(e=>`<div class="aerr">${pbadge(PV(e.key))} ${esc(srcLabel(e.key))}：${esc(e.msg)}</div>`).join('');
-  const bar=allBar();
+  const bar=allPutBar()+allBar();
   if(!rows.length)return bar+errs+`<div class="aempty">${fl?'沒有符合的項目':'這裡沒有檔案'}</div>`;
   const ck=S.clip&&S.clip.mode==='cut'?new Set(S.clip.items.map(f=>f.id)):null;
   return bar+errs+`<div class="acount">${rows.length} 個項目${A.sel.size?`・已選取 ${A.sel.size} 個`:''}</div><div class="agrid">`+rows.map((r,i)=>`<div class="atile${A.sel.has(rk(r))?' sel':''}${ck&&r.srcs.some(s=>ck.has(s.f.id))?' cutm':''}" data-ai="${i}" aria-selected="${A.sel.has(rk(r))}" tabindex="0" title="${esc(r.name+'\n來源：'+r.srcs.map(s=>PV(s.key).name+'・'+srcLabel(s.key)).join('、'))}">${ico(r.f,true)}<b>${esc(r.name)}</b><small class="asrc">${r.srcs.map(s=>`<span>${pbadge(PV(s.key))}${esc(srcLabel(s.key))}</span>`).join('')}</small>${r.dir?(r.srcs.length>1?`<small class="ameta">合併 ${r.srcs.length} 個雲端的資料夾</small>`:''):`<small class="ameta">${esc(fmtSize(r.f.size))}${r.f.modifiedTime?' ・ '+esc(fmtDate(r.f.modifiedTime)):''}</small>`}</div>`).join('')+'</div>';
@@ -1720,7 +1727,7 @@ function allHTML(){
   const crumbs=A.stack.map((l,i)=>`${i?'<svg class="i gt"><use href="#i-chev"/></svg>':''}<span class="c${i===A.stack.length-1?' last':''}" data-allup="${i}">${esc(l.name)}</span>`).join('');
   const so=[['name','依名稱'],['date','依修改日期'],['size','依大小'],['src','依來源']].map(([v,l])=>`<option value="${v}"${A.sort===v?' selected':''}>${l}</option>`).join('');
   return`<div class="home allv"><div class="anah" style="margin-top:0"><h2 style="flex:1">所有雲端</h2>${A.stack.length>1?`<button class="tb bd" data-allup="${A.stack.length-2}"><svg class="i"><use href="#i-up"/></svg>上一層</button>`:''}<button class="tb bd" data-allref><svg class="i"><use href="#i-refresh"/></svg>重新整理</button></div>
-  <p>所有雲端硬碟的檔案集中在這一個資料夾。名稱相同的資料夾會合併成一個，每個檔案下方會標出它來自哪個雲端。點上方的帳號可以隱藏或顯示它的檔案。</p>
+  <p>把所有雲端當成一個共用資料夾：名稱相同的資料夾會合併成一個，每個檔案下方標出它在哪個雲端。放入檔案或新增資料夾時，系統會自動判斷要存到哪個雲端（看剩餘空間、安全使用量和單一檔案上限）。點上方的帳號可以隱藏或顯示它的檔案。</p>
   <div class="achips">${chips||'<span style="color:var(--mute)">還沒有加入雲端帳號，請按右上角「新增雲端帳號」。</span>'}</div>
   <div class="abar"><div class="acrumb">${crumbs}</div><input class="aq" type="search" data-allq placeholder="篩選這裡的檔案；按 Enter 搜尋所有雲端" value="${esc(A.flt)}" aria-label="篩選或搜尋"><select class="asort" data-allsort aria-label="排序">${so}</select></div>
   <div class="abody">${allBody()}</div></div>`;
@@ -1934,8 +1941,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-navx]');if
 function shotName(){const d=new Date(),p=n=>String(n).padStart(2,'0');return`截圖 ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`}
 function clipNote(t){try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{})}catch{}}
 function shotDlg(blob){
-  if(isAllV()||!canWriteHere()){toast('請先開啟一個資料夾，再貼上截圖',5000);return}
-  const url=URL.createObjectURL(blob),c=S.cur,a=acc(c.email),where=(c.path||[]).map(p=>p.n).join(' / ');
+  const allv=isAllV();if(!allv&&!canWriteHere()){toast('請先開啟一個資料夾，再貼上截圖',5000);return}
+  const url=URL.createObjectURL(blob),c=S.cur,a=!allv&&acc(c.email),where=allv?'所有雲端 / '+S.all.stack.map(l=>l.name).slice(1).join(' / ')+'（自動選擇雲端）':(c.path||[]).map(p=>p.n).join(' / ');
   const o=document.createElement('div');o.className='ov';
   o.innerHTML=`<form class="dlg shotd" style="max-width:560px"><h2>儲存截圖</h2><div class="shotp"><img src="${url}" alt="剪貼簿中的截圖"></div><p class="shotm" data-m>讀取圖片中…</p>
   <label class="fl">檔案名稱<div class="shotn"><input name="n" value="${esc(shotName())}" required autocomplete="off"><select name="t" aria-label="檔案格式"><option value="png">.png（清晰）</option><option value="jpg">.jpg（檔案較小）</option></select></div></label>
@@ -1965,10 +1972,78 @@ document.addEventListener('paste',e=>{clearTimeout(pasteFB);pasteFB=null;
   const fs=[...(e.clipboardData&&e.clipboardData.files||[])];
   if(fs.length){e.preventDefault();
     if(fs.length===1&&fs[0].type.startsWith('image/')){shotDlg(fs[0]);return}
-    if(isAllV()||!canWriteHere()){toast('請先開啟一個資料夾，再貼上檔案',5000);return}
+    if(!isAllV()&&!canWriteHere()){toast('請先開啟一個資料夾，再貼上檔案',5000);return}
     upGuard(fs);return}
   if(S.clip){e.preventDefault();if(isAllV())allPaste();else paste()}
 });
+
+/* ================= 所有雲端＝一個共用資料夾：放入檔案時自動選擇雲端 ================= */
+function allPutModes(){return[['auto','自動：放到剩餘空間最多的雲端'],['spread','平均分散：輪流放入各雲端'],['random','隨機放入'],...allAccs().filter(a=>tokOk(a.email)).map(a=>['k:'+a.email,`只放 ${PROV[a.prov].name}・${dn(a)}`])]}
+function allRoom(a,used){const q=a&&a.quota;if(!q)return 0;let r=q.limit!=null?q.limit-q.usage:Infinity;const sl=safeLimit(a);if(sl!=null)r=Math.min(r,sl-q.usage);return r-(used||0)}
+function allFits(n,size,plan){const a=acc(n.key),m=maxUp(a);return!!a&&tokOk(n.key)&&(m.lim==null||size<=m.lim)&&allRoom(a,plan.get(n.key))>=size}
+function allCands(){const A=S.all,lv=A.stack[A.stack.length-1],hide=allHide();
+  const real=lv.nodes.filter(n=>!hide.has(n.key)&&tokOk(n.key));
+  const names=A.stack.slice(1).map(l=>l.name),have=new Set(real.map(n=>n.key));
+  const virt=allRoots().filter(n=>!hide.has(n.key)&&!have.has(n.key)).map(n=>({key:n.key,id:null,names,chain:null}));
+  return{real,virt}}
+function allPick(c,size,plan,mode,st){
+  const tiers=mode.startsWith('k:')?[[...c.real,...c.virt].filter(n=>n.key===mode.slice(2))]:[c.real,c.virt];
+  for(const t of tiers){const ok=t.filter(n=>allFits(n,size,plan));if(!ok.length)continue;
+    if(mode==='random')return ok[Math.random()*ok.length|0];
+    if(mode==='spread'){st.i=(st.i||0)+1;return ok[st.i%ok.length]}
+    return ok.sort((x,y)=>allRoom(acc(y.key),plan.get(y.key))-allRoom(acc(x.key),plan.get(x.key)))[0]}
+  return null}
+function uniqName(name,taken){if(!taken.has(name.toLowerCase())){taken.add(name.toLowerCase());return name}const i=name.lastIndexOf('.'),b=i>0?name.slice(0,i):name,x=i>0?name.slice(i):'';let n=2,t;do t=`${b} (${n++})${x}`;while(taken.has(t.toLowerCase()));taken.add(t.toLowerCase());return t}
+async function allPut(items){
+  const A=S.all;if(!A||!A.rows){toast('請等所有雲端讀取完成');return}
+  const lv=A.stack[A.stack.length-1];if(lv.q){toast('搜尋結果不能放入檔案，請先開啟一個資料夾');return}
+  const c=allCands();if(!c.real.length&&!c.virt.length){toast('沒有可以放入的雲端（請先連線）');return}
+  const mode=LS.get('allPut','auto'),st={},plan=new Map(),taken=new Set(A.rows.map(r=>r.name.toLowerCase()));
+  const units=[],byTop=new Map();
+  for(const it of items){if(!it.path.length)units.push({name:it.file.name,files:[it],size:it.file.size,max:it.file.size});
+    else{let u=byTop.get(it.path[0]);if(!u){u={name:it.path[0],files:[],size:0,max:0,dir:true};byTop.set(it.path[0],u);units.push(u)}u.files.push(it);u.size+=it.file.size;u.max=Math.max(u.max,it.file.size)}}
+  const fail=[],jobs=[];
+  for(const u of units){
+    const ok=[...c.real,...c.virt].filter(n=>{const m=maxUp(acc(n.key));return m.lim==null||u.max<=m.lim});
+    const n=allPick({real:c.real.filter(x=>ok.includes(x)),virt:c.virt.filter(x=>ok.includes(x))},u.size,plan,mode,st);
+    if(!n){fail.push(u);continue}
+    plan.set(n.key,(plan.get(n.key)||0)+u.size);
+    if(!u.dir)u.files[0]={...u.files[0],name:uniqName(u.name,taken)};
+    for(const it of u.files)jobs.push({n,it,x:xferAdd(it.name||it.file.name,it.file.size)});
+  }
+  if(fail.length){await ask({title:'有些檔案放不進任何雲端',body:`以下項目超過各雲端的單一檔案上限、剩餘空間或安全使用量，沒有放入：\n${fail.slice(0,8).map(u=>`・${u.name}（${fmtSize(u.size)}）`).join('\n')}${fail.length>8?`\n…還有 ${fail.length-8} 個`:''}`,ok:'知道了'})}
+  if(!jobs.length)return;
+  const caches=new Map(),bases=new Map(),cnt=new Map();
+  const base=async n=>{const k=n.key+'\n'+(n.id||'*');if(bases.has(k))return bases.get(k);let cache=caches.get(n.key);if(!cache){cache=new Map();caches.set(n.key,cache)}
+    const pr=(async()=>{if(n.id)return n.id;const r=rootOf(n.key);let p=r;const ch=[{id:r,n:secName('drive',n.key)}];for(const d of n.names){p=await ensureFolder(n.key,p,d,cache);ch.push({id:p,n:d})}allAdopt(A,n.key,ch);return p})();bases.set(k,pr);return pr};
+  let i=0;const run=async()=>{while(i<jobs.length){const j=jobs[i++];j.x.st='上傳中';xferRender();
+    try{let p=await base(j.n);const cache=caches.get(j.n.key)||new Map();caches.set(j.n.key,cache);for(const d of j.it.path)p=await ensureFolder(j.n.key,p,d,cache);
+      await uploadFile(j.n.key,j.it.file,p,{name:j.it.name||j.it.file.name,onProgress:v=>{j.x.done=v;xferRender()}});xferDone(j.x);cnt.set(j.n.key,(cnt.get(j.n.key)||0)+1)}
+    catch(e){xferFail(j.x,errMsg(e))}}};
+  await Promise.all([run(),run(),run()]);
+  for(const k of plan.keys()){invalidate(k);refreshQuota(k)}
+  if(cnt.size)toast('已放入所有雲端：'+[...cnt].map(([k,v])=>`${PV(k).name}・${srcLabel(k)} ${v} 個`).join('、'),7000);
+  if(S.all===A)allLoad();
+}
+function allAdopt(A,key,ch){for(let i=1;i<A.stack.length&&i<ch.length;i++){const l=A.stack[i];if(!l.q&&!l.nodes.some(x=>x.key===key))l.nodes.push({key,id:ch[i].id,chain:ch.slice(0,i+1)})}}
+async function allNewFolder(){
+  const A=S.all;if(!A)return;const lv=A.stack[A.stack.length-1];if(lv.q){toast('搜尋結果不能新增資料夾');return}
+  const name=(await askText({title:'在所有雲端新增資料夾',value:'新資料夾',ok:'建立'})||'').trim();if(!name)return;
+  if(A.rows&&A.rows.some(r=>r.dir&&r.name.toLowerCase()===name.toLowerCase())){toast(`已經有「${name}」資料夾了`);return}
+  const c=allCands(),n=allPick({real:c.real,virt:c.virt},0,new Map(),LS.get('allPut','auto'),{});if(!n){toast('沒有可以建立資料夾的雲端');return}
+  try{let p=n.id;if(!p){const r=rootOf(n.key);p=r;const cache=new Map(),ch=[{id:r,n:secName('drive',n.key)}];for(const d of n.names){p=await ensureFolder(n.key,p,d,cache);ch.push({id:p,n:d})}allAdopt(A,n.key,ch)}
+    await PV(n.key).mkdir(n.key,p,name);invalidate(n.key);toast(`已在 ${PV(n.key).name}・${srcLabel(n.key)} 建立資料夾「${name}」`);allLoad()}
+  catch(e){toast('建立失敗：'+errMsg(e),7000)}
+}
+(()=>{
+  let pick=null;
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-allput-a]');if(!b)return;e.stopPropagation();const a=b.dataset.allputA;
+    if(a==='file')$('#fFile').click();else if(a==='dir')$('#fDir').click();else if(a==='mkdir')allNewFolder()},true);
+  document.addEventListener('change',e=>{const s=e.target.closest('[data-allput]');if(s){LS.set('allPut',s.value);toast('存放方式：'+s.options[s.selectedIndex].text)}});
+  document.addEventListener('dragover',e=>{const v=e.target.closest&&e.target.closest('.allv');if(!v||dragIds||!hasFiles(e))return;e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='copy';v.classList.add('dropall')},true);
+  document.addEventListener('dragleave',e=>{const v=e.target.closest&&e.target.closest('.allv');if(v&&!v.contains(e.relatedTarget))v.classList.remove('dropall')},true);
+  document.addEventListener('drop',async e=>{const v=e.target.closest&&e.target.closest('.allv');if(!v||dragIds||!hasFiles(e))return;e.preventDefault();e.stopPropagation();v.classList.remove('dropall');allPut(await dropToItems(e.dataTransfer))},true);
+})();
 
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();

@@ -460,7 +460,7 @@ const GAPI='https://www.googleapis.com/drive/v3';
 const GUPL='https://www.googleapis.com/upload/drive/v3';
 const GFIELDS='id,name,mimeType,size,quotaBytesUsed,modifiedTime,createdTime,starred,trashed,parents,webViewLink,thumbnailLink,md5Checksum,ownedByMe,owners(displayName,emailAddress),capabilities(canEdit,canRename,canTrash,canDelete,canDownload,canAddChildren,canCopy,canShare,canUntrash),shortcutDetails(targetId,targetMimeType),driveId';
 /* 各家雲端的應用程式 ID（可在「設定」中修改）。Box 的 client secret 只存在你的瀏覽器，不要寫進這個檔案。 */
-const CFG0={google:'444238289631-4hhqq8hmc6kpm4pf2lvhoqsjhonh4i2m.apps.googleusercontent.com',dropbox:'',onedrive:'',box:'',boxSecret:''};
+const CFG0={google:'444238289631-4hhqq8hmc6kpm4pf2lvhoqsjhonh4i2m.apps.googleusercontent.com',dropbox:'g6ovnx3podf64ti',onedrive:'',box:'',boxSecret:''};
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -475,6 +475,7 @@ const S={cfg:{...CFG0,...(oldCid?{google:oldCid}:{}),...LS.get('cfg',{})},
 const saveAccs=()=>{LS.set('accs',S.accs.map(a=>({email:a.email,prov:a.prov,mail:a.mail,name:a.name,photo:a.photo,quota:a.quota,qAt:a.qAt,root:a.root,ntype:a.ntype,alias:a.alias})));LS.set('openAcc',[...S.open])};
 const saveTok=()=>SS.set('tok',S.tok);
 const saveCfg=()=>LS.set('cfg',S.cfg);
+if(!S.cfg.dropbox)S.cfg.dropbox=CFG0.dropbox;
 const acc=key=>S.accs.find(a=>a.email===key);
 const tokOk=key=>{const a=acc(key);if(a&&PROV[a.prov]&&PROV[a.prov].noAuth)return!!NATIVE;const t=S.tok[key];return!!(t&&t.exp>Date.now()+60000)};
 const rootOf=k=>{const P=PV(k);return P.rootOf?P.rootOf(k):P.root};

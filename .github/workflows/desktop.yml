@@ -10,12 +10,16 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: desktop-build
+  cancel-in-progress: true
+
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -59,6 +63,6 @@ jobs:
           if [ -z "$files" ]; then echo "沒有產生任何安裝檔"; exit 1; fi
           gh release create "v1.0.${{ github.run_number }}" $files \
             --repo "${{ github.repository }}" \
-            --title "雲端檔案總管 電腦版 1.0.${{ github.run_number }}" \
+            --title "潑婦雲端總管 電腦版 1.0.${{ github.run_number }}" \
             --notes "Windows：下載 CloudExplorer-Setup（安裝版）或 CloudExplorer-Portable（免安裝，直接執行）。Mac：Apple 晶片下載 mac-arm64.dmg，Intel 下載 mac-x64.dmg。" \
             --latest

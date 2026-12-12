@@ -356,6 +356,28 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .panes>.mainw{container-type:inline-size}
 @container (max-width:640px){.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @container (max-width:460px){.thead{display:none}.row{grid-template-columns:minmax(0,1fr) 36px;height:50px}.row .d,.row .num{display:none}.row .tt{display:flex;flex-direction:column;overflow:hidden}.row .sub{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* 所有雲端 */
+.achips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
+.achip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer;font-size:13px;opacity:.65}
+.achip.on{opacity:1;color:var(--ink);background:color-mix(in srgb,var(--acc) 11%,var(--bg));border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.achip:hover{border-color:var(--acc)}
+.abar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.acrumb{flex:1;display:flex;align-items:center;gap:2px;font-size:15px;min-width:180px;flex-wrap:wrap}
+.acrumb .c{cursor:pointer;padding:3px 6px;border-radius:6px}.acrumb .c:hover{background:var(--hov)}.acrumb .c.last{font-weight:600;cursor:default}.acrumb .gt{width:14px;height:14px;color:var(--mute)}
+.aq,.asort{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.aq{width:280px;max-width:100%}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.atile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;min-width:0}
+.atile:hover{background:var(--hov);border-color:var(--line)}.atile:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.atile .ic{width:64px;height:64px}.atile .thumb{width:110px;height:80px;object-fit:cover;border-radius:6px;background:var(--panel)}
+.atile b{font-weight:500;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;max-width:100%}
+.asrc{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font-size:12px;color:var(--mute);max-width:100%}
+.asrc span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ameta{font-size:11px;color:var(--mute)}
+.aempty{padding:48px 12px;text-align:center;color:var(--mute)}
+.aerr{color:#c0392b;font-size:13px;margin:4px 0;display:flex;align-items:center;gap:4px}
+.acount{font-size:12px;color:var(--mute);margin:2px 0 8px}
+@media (max-width:640px){.agrid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.aq{width:100%}}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -1093,7 +1115,7 @@ async function renameAcc(key){const a=acc(key);if(!a)return;const v=await askTex
 const avatar=a=>`<span class="avw">${a.photo?`<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">`:`<span class="av" style="background:${PROV[a.prov].color}">${esc((dn(a)||'?')[0].toUpperCase())}</span>`}${pbadge(PROV[a.prov])}</span>`;
 function renderNav(){TREF=[];
   const c=S.cur,on=(k,s)=>c&&!c.home&&c.email===k&&c.sec===s;
-  let h=`<div class="nv${c&&c.home&&!c.panel?' cur':''}" data-a="home"><svg class="i"><use href="#i-home"/></svg><span class="l">主頁面</span></div><div class="nv${c&&c.home&&c.panel==='fav'?' cur':''}" data-a="openFav"><svg class="i"><use href="#i-star"/></svg><span class="l">我的最愛</span>${S.favs.length?`<small class="cnt">${S.favs.length}</small>`:''}</div><div class="nv${c&&c.home&&c.panel==='hist'?' cur':''}" data-a="openHist"><svg class="i"><use href="#i-clock"/></svg><span class="l">歷史紀錄</span></div><div class="nv${c&&c.home&&c.panel==='ana'?' cur':''}" data-a="openAna"><svg class="i"><use href="#i-chart"/></svg><span class="l">儲存空間分析</span></div>${NATIVE?`<div class="nv${c&&c.home&&c.panel==='share'?' cur':''}" data-a="openShare"><svg class="i"><use href="#i-users"/></svg><span class="l">從其他裝置存取</span>${Object.keys(S.srv||{}).length?'<small class="cnt" style="color:var(--ok)">● 執行中</small>':''}</div><div class="nv${c&&c.home&&c.panel==='clean'?' cur':''}" data-a="openClean"><svg class="i"><use href="#i-trash"/></svg><span class="l">清理暫存檔</span></div>`:''}`;
+  let h=`<div class="nv${c&&c.home&&!c.panel?' cur':''}" data-a="home"><svg class="i"><use href="#i-home"/></svg><span class="l">主頁面</span></div><div class="nv${c&&c.home&&c.panel==='all'?' cur':''}" data-a="openAll"><svg class="i"><use href="#i-drive"/></svg><span class="l">所有雲端</span></div><div class="nv${c&&c.home&&c.panel==='fav'?' cur':''}" data-a="openFav"><svg class="i"><use href="#i-star"/></svg><span class="l">我的最愛</span>${S.favs.length?`<small class="cnt">${S.favs.length}</small>`:''}</div><div class="nv${c&&c.home&&c.panel==='hist'?' cur':''}" data-a="openHist"><svg class="i"><use href="#i-clock"/></svg><span class="l">歷史紀錄</span></div><div class="nv${c&&c.home&&c.panel==='ana'?' cur':''}" data-a="openAna"><svg class="i"><use href="#i-chart"/></svg><span class="l">儲存空間分析</span></div>${NATIVE?`<div class="nv${c&&c.home&&c.panel==='share'?' cur':''}" data-a="openShare"><svg class="i"><use href="#i-users"/></svg><span class="l">從其他裝置存取</span>${Object.keys(S.srv||{}).length?'<small class="cnt" style="color:var(--ok)">● 執行中</small>':''}</div><div class="nv${c&&c.home&&c.panel==='clean'?' cur':''}" data-a="openClean"><svg class="i"><use href="#i-trash"/></svg><span class="l">清理暫存檔</span></div>`:''}`;
   if(S.pins.length)h+=`<div class="navh">書籤</div>`+S.pins.map((p,i)=>`<div class="nv${c&&!c.home&&c.email===p.key&&curFolder()===p.id?' cur':''}" data-pin="${i}" title="${esc(mailOf(p.key))}"><svg class="i" viewBox="0 0 48 40" style="stroke:none"><use href="#f-folder"/></svg><span class="l">${esc(p.n)}</span>${acc(p.key)?pbadge(PV(p.key)):''}</div>`).join('');
   h+=`<div class="navh">${NATIVE?'位置與帳號':'雲端帳號'}</div>`;
   for(const id of NAVORDER)for(const a of S.accs.filter(a=>a.prov===id)){
@@ -1122,7 +1144,7 @@ function renderMain(){
   if(S._hidden)return;const m=$('#main'),c=S.cur;
   if(S.ren&&m.querySelector('.ren'))return;
   if(!S.accs.length){shown=[];m.innerHTML=`<div class="empty"><div><svg class="big" viewBox="0 0 48 40"><use href="#f-folder"/></svg><b>登入你的雲端帳號</b>支援 Google 雲端硬碟、Dropbox、OneDrive、Box，每家都可以登入多個帳號。<div class="plist" style="margin-top:16px;text-align:left">${PORDER.map(id=>`<button class="hrow" data-np="${id}">${pbadge(PROV[id],1)}<span class="hn"><b>${esc(PROV[id].name)}</b><small>${S.cfg[id]?'按一下登入':'需要先設定應用程式 ID'}</small></span></button>`).join('')}</div></div></div>`;return}
-  if(!c||c.home){shown=[];m.innerHTML=c&&c.panel==='ana'?anaHTML():c&&(c.panel==='fav'||c.panel==='hist')?refHTML(c.panel):c&&c.panel==='share'?shareHTML():c&&c.panel==='clean'?cleanHTML():homeHTML();return}
+  if(!c||c.home){shown=[];m.innerHTML=c&&c.panel==='ana'?anaHTML():c&&(c.panel==='fav'||c.panel==='hist')?refHTML(c.panel):c&&c.panel==='share'?shareHTML():c&&c.panel==='clean'?cleanHTML():c&&c.panel==='all'?allHTML():homeHTML();if(c&&c.panel==='all')allPost(m);return}
   if(S.loading){m.innerHTML='<div class="sk" style="width:60%"></div><div class="sk" style="width:45%"></div><div class="sk" style="width:52%"></div>';return}
   if(S.err==='auth'){m.innerHTML=`<div class="empty"><div><b>需要重新連線</b>${esc(mailOf(c.email))} 的連線已過期（${esc(PV(c.email).name)} 的連線每隔一段時間會到期）。<br><button class="tb pri" data-reauth="${esc(c.email)}" style="margin-top:16px">重新連線</button></div></div>`;return}
   if(S.err){m.innerHTML=`<div class="empty"><div><b>無法讀取</b>${esc(S.err)}<br><button class="tb bd" data-a="refresh" style="margin-top:16px">重試</button></div></div>`;return}
@@ -1329,7 +1351,7 @@ function act(a,el){
     cut:()=>setClip('cut'),copy:()=>setClip('copy'),paste:()=>paste(),rename:()=>{const f=selItems()[0];if(f){S.ren=f.id;render()}},del:trashSel,restore:restoreSel,emptyTrash,download:()=>download(),share:()=>shareLink(),
     compress:compressSel,batchRename,extract:()=>extractZip(),pin:()=>pinFolder(selItems()[0]),
     toggleFlt:()=>{S.flt.on=!S.flt.on;render()},fltClear:()=>{S.flt={on:true,type:'',date:'',size:''};render()},
-    openFav:()=>openHome(true,'fav'),addNet:netDialog,openShare:async()=>{openHome(true,'share');try{S.srv=await nat('serverStatus');renderMain();renderNav()}catch{}},openClean:async()=>{S.cleanInfo=null;openHome(true,'clean');try{S.cleanInfo=await nat('cleanScan')}catch(e){toast(e.message)}renderMain()},cleanRun:async()=>{if(!(await ask({title:'清理暫存檔？',body:`會永久刪除 ${S.cleanInfo.count} 個暫存檔（${fmtSize(S.cleanInfo.bytes)}），這些是程式留下的暫存資料。`,ok:'清理',danger:true})))return;const t=toast('清理中…',0);try{const r=await nat('cleanRun');toast(`已清理 ${r.count} 個檔案，釋放 ${fmtSize(r.bytes)}`,6000)}catch(e){toast(e.message)}t.remove();act('openClean')},pickShare:async()=>{readShareForm();const p=await nat('pickFolder').catch(()=>null);if(p){S.share.root=p;LS.set('share',{...S.share,pass:''});renderMain()}},newPass:()=>{readShareForm();S.share.pass=randPass();renderMain()},downloadDesktop:()=>openUrl('https://github.com/5478game-create/drive/releases/latest'),openHist:()=>openHome(true,'hist'),favClear:async()=>{if(await ask({title:'清除我的最愛？',body:'只會清除這個清單，雲端中的檔案不受影響。',ok:'清除'})){S.favs=[];LS.set('favs',[]);render()}},histClear:()=>{S.recent=[];LS.set('recentOpen',[]);render()},
+    openFav:()=>openHome(true,'fav'),openAll:()=>{openHome(true,'all');allStart()},addNet:netDialog,openShare:async()=>{openHome(true,'share');try{S.srv=await nat('serverStatus');renderMain();renderNav()}catch{}},openClean:async()=>{S.cleanInfo=null;openHome(true,'clean');try{S.cleanInfo=await nat('cleanScan')}catch(e){toast(e.message)}renderMain()},cleanRun:async()=>{if(!(await ask({title:'清理暫存檔？',body:`會永久刪除 ${S.cleanInfo.count} 個暫存檔（${fmtSize(S.cleanInfo.bytes)}），這些是程式留下的暫存資料。`,ok:'清理',danger:true})))return;const t=toast('清理中…',0);try{const r=await nat('cleanRun');toast(`已清理 ${r.count} 個檔案，釋放 ${fmtSize(r.bytes)}`,6000)}catch(e){toast(e.message)}t.remove();act('openClean')},pickShare:async()=>{readShareForm();const p=await nat('pickFolder').catch(()=>null);if(p){S.share.root=p;LS.set('share',{...S.share,pass:''});renderMain()}},newPass:()=>{readShareForm();S.share.pass=randPass();renderMain()},downloadDesktop:()=>openUrl('https://github.com/5478game-create/drive/releases/latest'),openHist:()=>openHome(true,'hist'),favClear:async()=>{if(await ask({title:'清除我的最愛？',body:'只會清除這個清單，雲端中的檔案不受影響。',ok:'清除'})){S.favs=[];LS.set('favs',[]);render()}},histClear:()=>{S.recent=[];LS.set('recentOpen',[]);render()},
     anaRescan:()=>{const k=S.cur.email;delete S.scan[k];renderMain();scanAll(k,true).then(()=>renderMain(),e=>toast(errMsg(e)))},
     anaAuto:()=>{const d=anaData(S.cur.email);S.anaSel.clear();for(const g of d.groups){const keep=[...g].sort((a,b)=>(Date.parse(b.modifiedTime)||0)-(Date.parse(a.modifiedTime)||0))[0];g.forEach(f=>{if(f!==keep)S.anaSel.add(f.id)})}renderMain();toast(`已選取 ${S.anaSel.size} 個重複檔案`)},
     anaEmpty:()=>{const d=anaData(S.cur.email);d.empty.forEach(f=>S.anaSel.add(f.id));renderMain()},
@@ -1461,7 +1483,7 @@ function activate(side){
   saveV(AV());VW.side=side;loadV(AV());setIds(side);main=EL[side];
   shown=S.cur&&!S.cur.home?sorted():[];$('#q').value=S.q;chrome();
 }
-function tabLabel(v){const c=v.cur;if(!c||c.home)return({ana:'儲存空間分析',fav:'我的最愛',hist:'歷史紀錄',share:'從其他裝置存取',clean:'清理暫存檔'})[c&&c.panel]||'主頁面';
+function tabLabel(v){const c=v.cur;if(!c||c.home)return({all:'所有雲端',ana:'儲存空間分析',fav:'我的最愛',hist:'歷史紀錄',share:'從其他裝置存取',clean:'清理暫存檔'})[c&&c.panel]||'主頁面';
   if(v.q)return`搜尋「${v.q}」`;if(c.path.length>1)return c.path[c.path.length-1].n;const a=acc(c.email);return a?dn(a):c.path[0].n}
 function renderTabs(){
   if(!VW)return;
@@ -1571,6 +1593,78 @@ function treeGo(r){S.q='';$('#q').value='';S.sel.clear();S.cur={email:r.email,se
     if(c&&e.shiftKey&&/^Digit[1-8]$/.test(e.code)){e.preventDefault();setView(VIEWS[+e.code.slice(5)-1][0]);return}
     if(k==='Tab'&&!c&&!e.altKey&&!e.shiftKey&&VW.dual&&paneOf(e.target)){e.preventDefault();const o=otherSide();activate(o);EL[o].focus();return}
   });
+})();
+
+/* ================= 所有雲端（合併成一個資料夾） ================= */
+function allAccs(){return S.accs.filter(a=>!PV(a.email).noAuth)}
+const allHide=()=>new Set(LS.get('allHide',[]));
+function allRoots(){return allAccs().filter(a=>tokOk(a.email)).map(a=>{const r=rootOf(a.email);return{key:a.email,id:r,chain:[{id:r,n:secName('drive',a.email)}]}})}
+function allStart(){S.all={stack:[{name:'所有雲端',nodes:allRoots()}],rows:null,errs:[],flt:'',sort:LS.get('allSort','name'),seq:0,shown:[]};allLoad()}
+function allShowing(){if(S.cur&&S.cur.home&&S.cur.panel==='all')renderMain();if(VW&&VW.dual){const v=visV(otherSide());if(v&&v.cur&&v.cur.home&&v.cur.panel==='all')inView(v,()=>renderMain())}}
+async function allLoad(){
+  const A=S.all,lv=A.stack[A.stack.length-1],my=++A.seq;A.rows=null;A.errs=[];A.flt='';allShowing();
+  const res=await Promise.all(lv.nodes.map(n=>(lv.q?PV(n.key).search(n.key,lv.q):PV(n.key).list(n.key,n.id)).then(l=>({n,l}),e=>({n,e}))));
+  if(my!==A.seq||S.all!==A)return;
+  const dirs=new Map(),rows=[];
+  for(const {n,l,e} of res){
+    if(e){A.errs.push({key:n.key,msg:errMsg(e)});continue}
+    for(const f of l){
+      if(isDir(f)){const id=f.shortcutDetails&&f.shortcutDetails.targetMimeType===FOLDER?f.shortcutDetails.targetId:f.id,k=lv.q?n.key+'\n'+id:f.name.toLowerCase();
+        let d=dirs.get(k);if(!d){d={dir:true,name:f.name,f,srcs:[]};dirs.set(k,d);rows.push(d)}
+        d.srcs.push({key:n.key,id,f,chain:lv.q?[{id:rootOf(n.key),n:secName('drive',n.key)},{id,n:f.name}]:[...n.chain,{id,n:f.name}]})}
+      else rows.push({dir:false,name:f.name,f,srcs:[{key:n.key,f,chain:lv.q?null:n.chain}]});
+    }
+  }
+  A.rows=rows;allShowing();
+}
+const srcLabel=k=>{const a=acc(k);return a?dn(a):mailOf(k)};
+function allBody(){
+  const A=S.all;if(!A.rows)return'<div class="aempty">正在讀取各個雲端…</div>';
+  const hide=allHide(),fl=A.flt.trim().toLowerCase(),by=A.sort;
+  const rows=A.rows.map(r=>({...r,srcs:r.srcs.filter(s=>!hide.has(s.key))})).filter(r=>r.srcs.length&&(!fl||r.name.toLowerCase().includes(fl)));
+  rows.sort((a,b)=>(b.dir-a.dir)||(by==='date'?String(b.f.modifiedTime||'').localeCompare(String(a.f.modifiedTime||'')):by==='size'?(+b.f.size||0)-(+a.f.size||0):by==='src'?tcol.compare(srcLabel(a.srcs[0].key),srcLabel(b.srcs[0].key)):0)||tcol.compare(a.name,b.name));
+  A.shown=rows;
+  const errs=A.errs.filter(e=>!hide.has(e.key)).map(e=>`<div class="aerr">${pbadge(PV(e.key))} ${esc(srcLabel(e.key))}：${esc(e.msg)}</div>`).join('');
+  if(!rows.length)return errs+`<div class="aempty">${fl?'沒有符合的項目':'這裡沒有檔案'}</div>`;
+  return errs+`<div class="acount">${rows.length} 個項目</div><div class="agrid">`+rows.map((r,i)=>`<div class="atile" data-ai="${i}" tabindex="0" title="${esc(r.name+'\n來源：'+r.srcs.map(s=>PV(s.key).name+'・'+srcLabel(s.key)).join('、'))}">${ico(r.f,true)}<b>${esc(r.name)}</b><small class="asrc">${r.srcs.map(s=>`<span>${pbadge(PV(s.key))}${esc(srcLabel(s.key))}</span>`).join('')}</small>${r.dir?(r.srcs.length>1?`<small class="ameta">合併 ${r.srcs.length} 個雲端的資料夾</small>`:''):`<small class="ameta">${esc(fmtSize(r.f.size))}${r.f.modifiedTime?' ・ '+esc(fmtDate(r.f.modifiedTime)):''}</small>`}</div>`).join('')+'</div>';
+}
+function allHTML(){
+  if(!S.all){setTimeout(allStart);return'<div class="home"><div class="aempty">正在讀取各個雲端…</div></div>'}
+  const A=S.all,hide=allHide(),ac=allAccs();
+  const chips=ac.map(a=>{const on=!hide.has(a.email),ok=tokOk(a.email);return`<button class="achip${on?' on':''}" data-allacc="${esc(a.email)}" aria-pressed="${on}" title="${on?'按一下隱藏這個帳號的檔案':'按一下顯示這個帳號的檔案'}">${pbadge(PV(a.email))}${esc(dn(a))}${ok?'':'（需要重新連線）'}</button>`}).join('');
+  const crumbs=A.stack.map((l,i)=>`${i?'<svg class="i gt"><use href="#i-chev"/></svg>':''}<span class="c${i===A.stack.length-1?' last':''}" data-allup="${i}">${esc(l.name)}</span>`).join('');
+  const so=[['name','依名稱'],['date','依修改日期'],['size','依大小'],['src','依來源']].map(([v,l])=>`<option value="${v}"${A.sort===v?' selected':''}>${l}</option>`).join('');
+  return`<div class="home allv"><div class="anah" style="margin-top:0"><h2 style="flex:1">所有雲端</h2>${A.stack.length>1?`<button class="tb bd" data-allup="${A.stack.length-2}"><svg class="i"><use href="#i-up"/></svg>上一層</button>`:''}<button class="tb bd" data-allref><svg class="i"><use href="#i-refresh"/></svg>重新整理</button></div>
+  <p>所有雲端硬碟的檔案集中在這一個資料夾。名稱相同的資料夾會合併成一個，每個檔案下方會標出它來自哪個雲端。點上方的帳號可以隱藏或顯示它的檔案。</p>
+  <div class="achips">${chips||'<span style="color:var(--mute)">還沒有加入雲端帳號，請按右上角「新增雲端帳號」。</span>'}</div>
+  <div class="abar"><div class="acrumb">${crumbs}</div><input class="aq" type="search" data-allq placeholder="篩選這裡的檔案；按 Enter 搜尋所有雲端" value="${esc(A.flt)}" aria-label="篩選或搜尋"><select class="asort" data-allsort aria-label="排序">${so}</select></div>
+  <div class="abody">${allBody()}</div></div>`;
+}
+function allPost(m){m.querySelectorAll('.atile img.thumb').forEach(im=>im.onerror=()=>{const r=S.all&&S.all.shown[+im.closest('[data-ai]').dataset.ai];im.outerHTML=r?ico({...r.f,thumbnailLink:null},true):''})}
+function allBodyRefresh(el){const b=el.closest('.allv').querySelector('.abody');b.innerHTML=allBody();allPost(b)}
+function allOpen(r){
+  if(r.dir){S.all.stack.push({name:r.name,nodes:r.srcs.map(s=>({key:s.key,id:s.id,chain:s.chain}))});allLoad();return}
+  const s=r.srcs[0];if(!tokOk(s.key)){reconnect(s.key);return}preview(r.f,s.key,null);
+}
+function allGoSrc(r,s){S.q='';$('#q').value='';S.cur={email:s.key,sec:'drive',path:(s.chain||[{id:rootOf(s.key),n:secName('drive',s.key)}]).map(x=>({...x}))};S.open.add(s.key);pushHist();load()}
+(()=>{
+  const pn=$('.panes');
+  pn.addEventListener('click',e=>{
+    if(!e.target.closest('.allv'))return;
+    if(e.target.closest('[data-allref]')){allLoad();return}
+    const ac=e.target.closest('[data-allacc]');if(ac){const h=allHide(),k=ac.dataset.allacc;h.has(k)?h.delete(k):h.add(k);LS.set('allHide',[...h]);renderMain();return}
+    const up=e.target.closest('[data-allup]');if(up){const i=+up.dataset.allup;if(i<S.all.stack.length-1){S.all.stack.length=i+1;allLoad()}return}
+    const t=e.target.closest('[data-ai]');if(t){const r=S.all.shown[+t.dataset.ai];if(r)allOpen(r)}
+  });
+  pn.addEventListener('keydown',e=>{
+    const q=e.target.closest('[data-allq]');if(q){if(e.key==='Enter'&&q.value.trim()){const v=q.value.trim();S.all.stack.push({name:`搜尋「${v}」`,q:v,nodes:allRoots()});allLoad()}e.stopPropagation();return}
+    const t=e.target.closest('.atile');if(t&&e.key==='Enter'){e.preventDefault();const r=S.all.shown[+t.dataset.ai];r&&allOpen(r)}
+    if(e.key==='Backspace'&&e.target.closest('.allv')&&S.all.stack.length>1){e.preventDefault();S.all.stack.pop();allLoad()}
+  });
+  pn.addEventListener('input',e=>{const q=e.target.closest('[data-allq]');if(q){S.all.flt=q.value;allBodyRefresh(q)}});
+  pn.addEventListener('change',e=>{const s=e.target.closest('[data-allsort]');if(s){S.all.sort=s.value;LS.set('allSort',s.value);allBodyRefresh(s)}});
+  pn.addEventListener('contextmenu',e=>{const t=e.target.closest('.atile');if(!t)return;e.preventDefault();e.stopPropagation();const r=S.all.shown[+t.dataset.ai];if(!r)return;
+    showMenu(e.clientX,e.clientY,[{gh:r.name},{l:'開啟',ic:'fwd',k:'Enter',f:()=>allOpen(r)},'-',...r.srcs.map(s=>({l:`在 ${PV(s.key).name}（${srcLabel(s.key)}）中開啟${r.dir?'這個資料夾':'所在資料夾'}`,ic:'open',f:()=>allGoSrc(r,s)}))])});
 })();
 
 /* ================= 啟動 ================= */

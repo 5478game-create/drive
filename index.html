@@ -411,6 +411,9 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .mftab td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .mftab td small{display:block;color:var(--mute);font-size:11px;margin-top:2px}.mftab td small.w{color:var(--warn)}
 .acc .mfn{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.navx{display:flex;align-items:center;gap:4px}.navx span{flex:1}
+.nxb{border:1px solid var(--line);background:none;color:var(--mute);border-radius:6px;font:inherit;font-size:11px;padding:2px 7px;cursor:pointer;letter-spacing:0;text-transform:none}
+.nxb:hover:not(:disabled){color:var(--ink);border-color:var(--acc)}.nxb:disabled{opacity:.4;cursor:default}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -1159,7 +1162,7 @@ function renderNav(){TREF=[];
   const c=S.cur,on=(k,s)=>c&&!c.home&&c.email===k&&c.sec===s;
   let h=`<div class="nv${c&&c.home&&!c.panel?' cur':''}" data-a="home"><svg class="i"><use href="#i-home"/></svg><span class="l">主頁面</span></div><div class="nv${c&&c.home&&c.panel==='all'?' cur':''}" data-a="openAll"><svg class="i"><use href="#i-drive"/></svg><span class="l">所有雲端</span></div><div class="nv${c&&c.home&&c.panel==='fav'?' cur':''}" data-a="openFav"><svg class="i"><use href="#i-star"/></svg><span class="l">我的最愛</span>${S.favs.length?`<small class="cnt">${S.favs.length}</small>`:''}</div><div class="nv${c&&c.home&&c.panel==='hist'?' cur':''}" data-a="openHist"><svg class="i"><use href="#i-clock"/></svg><span class="l">歷史紀錄</span></div><div class="nv${c&&c.home&&c.panel==='ana'?' cur':''}" data-a="openAna"><svg class="i"><use href="#i-chart"/></svg><span class="l">儲存空間分析</span></div>${NATIVE?`<div class="nv${c&&c.home&&c.panel==='share'?' cur':''}" data-a="openShare"><svg class="i"><use href="#i-users"/></svg><span class="l">從其他裝置存取</span>${Object.keys(S.srv||{}).length?'<small class="cnt" style="color:var(--ok)">● 執行中</small>':''}</div><div class="nv${c&&c.home&&c.panel==='clean'?' cur':''}" data-a="openClean"><svg class="i"><use href="#i-trash"/></svg><span class="l">清理暫存檔</span></div>`:''}`;
   if(S.pins.length)h+=`<div class="navh">書籤</div>`+S.pins.map((p,i)=>`<div class="nv${c&&!c.home&&c.email===p.key&&curFolder()===p.id?' cur':''}" data-pin="${i}" title="${esc(mailOf(p.key))}"><svg class="i" viewBox="0 0 48 40" style="stroke:none"><use href="#f-folder"/></svg><span class="l">${esc(p.n)}</span>${acc(p.key)?pbadge(PV(p.key)):''}</div>`).join('');
-  h+=`<div class="navh">${NATIVE?'位置與帳號':'雲端帳號'}</div>`;
+  {const any=S.accs.length,allOpen=any&&S.accs.every(a=>S.open.has(a.email));h+=`<div class="navh navx"><span>${NATIVE?'位置與帳號':'雲端帳號'}</span>${any?`<button class="nxb" data-navx="open" title="全部展開"${allOpen&&!S.accs.some(a=>a.prov!=='local'&&a.prov!=='net'&&tokOk(a.email)&&!TR.open.has(tk(a.email,rootOf(a.email))))?' disabled':''}>全部展開</button><button class="nxb" data-navx="close" title="全部收合"${S.open.size||TR.open.size?'':' disabled'}>全部收合</button>`:''}</div>`}
   for(const id of NAVORDER)for(const a of S.accs.filter(a=>a.prov===id)){
     const ok=tokOk(a.email),op=S.open.has(a.email),P=PROV[a.prov];
     h+=`<div class="acc${op?' open':''}" data-acc="${esc(a.email)}" title="${esc(P.name+'：'+a.mail)}">${avatar(a)}<span class="an"><b>${esc(dn(a))}</b><small>${esc(a.mail)}</small>${quotaLine(a)}${(m=>m.lim!=null?`<span class="mfn" title="${esc('單一檔案上傳上限（'+m.why+'）')}">單檔上限 ${esc(fmtSize(m.lim))}</span>`:'')(maxUp(a))}${ok?'':'<span class="re">按一下重新連線</span>'}</span><button class="aren" data-ren-acc="${esc(a.email)}" title="變更名稱" aria-label="變更名稱"><svg class="i"><use href="#i-rename"/></svg></button><svg class="i chev"><use href="#i-chev"/></svg></div>`;
@@ -1915,6 +1918,14 @@ function mfDialog(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-mfd]')){e.stopPropagation();mfDialog()}},true);
 
+function navAll(open,deep){
+  if(open){for(const a of S.accs)S.open.add(a.email);if(deep)for(const a of S.accs)if(tokOk(a.email)&&!PROV[a.prov].noAuth){const r=rootOf(a.email),k=tk(a.email,r);if(!TR.open.has(k)){TR.open.add(k);if(!TR.kids.has(k))treeFetch(a.email,r)}}}
+  else{S.open.clear();TR.open.clear()}
+  saveAccs();renderNav();toast(open?(deep?'已展開所有雲端和第一層資料夾':'已展開所有雲端'):'已收合所有雲端');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-navx]');if(!b)return;e.stopPropagation();
+  if(b.dataset.navx==='close'){navAll(false);return}
+  const allOpen=S.accs.every(a=>S.open.has(a.email));navAll(true,allOpen)},true);
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();
 openHome();

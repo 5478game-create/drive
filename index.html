@@ -434,6 +434,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .atile{position:relative}
 .g-sm .tile>.ck,.g-compact .tile>.ck,.g-content .tile>.ck,.g-tiles .tile>.ck{position:static}
 @media (pointer:coarse){.ck{width:22px;height:22px}}
+.marq{position:fixed;z-index:50;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:2px;pointer-events:none}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -2090,6 +2091,41 @@ async function allDelete(){
   t.remove();A.sel.clear();if(S.clip)S.clip=null;
   toast(`已刪除 ${n} 個項目（已移到垃圾桶）${skip?`，${skip} 個沒有刪除權限而略過`:''}`,6000);allLoad();
 }
+
+/* ================= 圈選（拖曳滑鼠框選多個檔案） ================= */
+(()=>{
+  let st=null,box=null,suppress=false,raf=0;
+  const mode=()=>S.cur&&!S.cur.home?'f':isAllV()?'a':null;
+  document.addEventListener('mousedown',e=>{
+    if(e.button!==0||pv||document.querySelector('.ov'))return;
+    const m=e.target.closest&&e.target.closest('.panes .main');if(!m||m.id!=='main')return;
+    const md=mode();if(!md)return;
+    if(e.target.closest('.it,.atile,button,input,select,label,a,textarea,.thead,.ck,.aput,.aacts,.achips,.abar,.anah,.mo'))return;
+    if(md==='a'&&!e.target.closest('.abody'))return;
+    if(e.clientX>m.getBoundingClientRect().right-14)return; // 捲軸
+    const base=md==='f'?new Set(e.ctrlKey||e.metaKey||e.shiftKey?S.sel:[]):new Set(e.ctrlKey||e.metaKey||e.shiftKey?S.all.sel:[]);
+    st={m,md,x:e.clientX,y:e.clientY+m.scrollTop,cx:e.clientX,cy:e.clientY,base,moved:false};e.preventDefault();
+  });
+  const update=()=>{raf=0;if(!st)return;const {m}=st,r=m.getBoundingClientRect();
+    const y0=st.y-m.scrollTop,x1=Math.min(st.x,st.cx),x2=Math.max(st.x,st.cx),y1=Math.min(y0,st.cy),y2=Math.max(y0,st.cy);
+    if(!box){box=document.createElement('div');box.className='marq';document.body.appendChild(box)}
+    const cy1=Math.max(y1,r.top),cy2=Math.min(y2,r.bottom);
+    Object.assign(box.style,{left:x1+'px',top:cy1+'px',width:(x2-x1)+'px',height:Math.max(0,cy2-cy1)+'px'});
+    const hit=new Set(st.base);
+    if(st.md==='f'){m.querySelectorAll('.it').forEach(el=>{const b=el.getBoundingClientRect();if(b.right>x1&&b.left<x2&&b.bottom>y1&&b.top<y2)hit.add(el.dataset.id)});
+      const same=hit.size===S.sel.size&&[...hit].every(x=>S.sel.has(x));if(!same){S.sel=hit;renderSel()}}
+    else{const A=S.all;m.querySelectorAll('.atile').forEach(el=>{const b=el.getBoundingClientRect(),row=A.shown[+el.dataset.ai];if(row&&b.right>x1&&b.left<x2&&b.bottom>y1&&b.top<y2)hit.add(rk(row))});
+      const same=hit.size===A.sel.size&&[...hit].every(x=>A.sel.has(x));if(!same){A.sel=hit;allSelUpdate()}}
+    // 靠近上下邊緣時自動捲動
+    const edge=36;if(st.cy<r.top+edge)m.scrollTop-=Math.ceil((r.top+edge-st.cy)/3);else if(st.cy>r.bottom-edge)m.scrollTop+=Math.ceil((st.cy-r.bottom+edge)/3);
+    if(st.cy<r.top+edge||st.cy>r.bottom-edge)raf=requestAnimationFrame(update);
+  };
+  document.addEventListener('mousemove',e=>{if(!st)return;st.cx=e.clientX;st.cy=e.clientY;
+    if(!st.moved&&Math.hypot(e.clientX-st.x,e.clientY+st.m.scrollTop-st.y)<5)return;st.moved=true;if(!raf)raf=requestAnimationFrame(update)});
+  document.addEventListener('mouseup',()=>{if(!st)return;if(st.moved)suppress=true;cancelAnimationFrame(raf);raf=0;box&&box.remove();box=null;st=null;setTimeout(()=>{suppress=false},0)});
+  addEventListener('click',e=>{if(suppress){e.stopPropagation();e.preventDefault();suppress=false}},true);
+  addEventListener('blur',()=>{if(st){box&&box.remove();box=null;st=null}});
+})();
 
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();

@@ -378,6 +378,12 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .aerr{color:#c0392b;font-size:13px;margin:4px 0;display:flex;align-items:center;gap:4px}
 .acount{font-size:12px;color:var(--mute);margin:2px 0 8px}
 @media (max-width:640px){.agrid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.aq{width:100%}}
+.aacts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px}
+.aacts .tb:disabled{opacity:.45}
+.ahint{font-size:12px;color:var(--mute);margin-left:4px}
+.atile.sel{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.atile.cutm{opacity:.5}
+.atile{user-select:none}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -895,11 +901,17 @@ async function dropToItems(dt){
 }
 
 /* 剪下／複製／貼上（同帳號直接移動或複製；跨帳號、跨雲端以下載再上傳複製） */
-function setClip(mode){const list=selItems();if(!list.length||!S.cur||S.cur.home)return;S.clip={mode,email:S.cur.email,items:list.map(f=>({...f})),from:curFolder()};toast(`${mode==='cut'?'已剪下':'已複製'} ${list.length} 個項目${S.accs.length>1?'，可以貼到其他帳號或其他雲端':''}`);render()}
-async function paste(target){
-  const clip=S.clip,c=S.cur;if(!clip||!c||c.home)return;target=target||curFolder();if(!target||!canWriteHere()){toast('請先開啟一個資料夾');return}
+function setClip(mode){if(isAllV())return allClip(mode);const list=selItems();if(!list.length||!S.cur||S.cur.home)return;S.clip={mode,email:S.cur.email,items:list.map(f=>({...f})),from:curFolder()};toast(`${mode==='cut'?'已剪下':'已複製'} ${list.length} 個項目${S.accs.length>1?'，可以貼到其他帳號或其他雲端':''}`);render()}
+async function paste(target,dk){
+  if(!dk&&isAllV())return allPaste();const cl=S.clip;if(!cl)return;
+  if(!cl.groups||cl.groups.length<2)return paste1(target,dk);
+  for(const g of cl.groups){S.clip=g;await paste1(target,dk)}
+  S.clip=cl.mode==='cut'?null:cl;render();
+}
+async function paste1(target,dk){
+  const clip=S.clip,c=dk?{email:dk}:S.cur;if(!clip||!c||c.home)return;if(!dk){target=target||curFolder();if(!target||!canWriteHere()){toast('請先開啟一個資料夾');return}}
   const same=clip.email===c.email,PS=PV(clip.email),PD=PV(c.email);
-  let kids=[];try{kids=target===curFolder()?S.items:await PD.list(c.email,target)}catch{}
+  let kids=[];try{kids=!dk&&target===curFolder()?S.items:await PD.list(c.email,target)}catch{}
   let all=null;const plan=[];
   for(const f of clip.items){if(f.id===target)continue;const ex=kids.find(x=>x.name===f.name&&isDir(x)===isDir(f)&&x.id!==f.id);let act='keep';
     if(ex){if(isDir(f))act='merge';else{act=all;if(!act){const r=await askConflict(f.name,ex,clip.items.length>1,true);if(r.act==='cancel')return;act=r.act;if(r.all)all=act}if(act==='newer')act=(Date.parse(f.modifiedTime)||0)>(Date.parse(ex.modifiedTime)||0)?'replace':'skip'}}
@@ -909,7 +921,7 @@ async function paste(target){
     let n=0;for(const {f,ex,act} of plan){try{
       if(act==='merge'){for(const k of await PS.list(c.email,f.id))await PD.move(c.email,k,ex.id,f.id);await PD.trash(c.email,f)}
       else{if(act==='replace')await PD.trash(c.email,ex);await PD.move(c.email,f,target,clip.from)}n++}catch(e){toast(errMsg(e));break}}
-    S.clip=null;invalidate(c.email);toast(`已移動 ${n} 個項目`);load();return;
+    S.clip=null;invalidate(c.email);toast(`已移動 ${n} 個項目`);if(!dk)load();return;
   }
   const x=xferAdd(`${same?'複製':'跨帳號複製'} ${plan.length} 個項目`,0);let n=0;
   const cpName=(f,dest)=>{if(!same||dest!==clip.from||!plan.some(p=>p.f===f))return f.name;const x=isDir(f)?'':ext(f.name);return(x?f.name.slice(0,-x.length-1):f.name)+' - 複本'+(x?'.'+x:'')};
@@ -923,7 +935,7 @@ async function paste(target){
   };
   try{for(const {f,ex,act} of plan){if(act==='replace'&&same)await PD.trash(c.email,ex);await copyOne(f,target,act==='merge'?ex.id:act==='replace'&&!same?ex.id:null)}xferDone(x);toast(`已${same?'複製':'複製到 '+mailOf(c.email)} ${n} 個檔案`)}catch(e){xferFail(x,errMsg(e))}
   if(clip.mode==='cut'&&!same&&n){const ok=await ask({title:'刪除原本的檔案？',body:`檔案已複製到 ${mailOf(c.email)}（${PD.name}）。要把 ${mailOf(clip.email)} 中原本的項目刪除嗎？`,ok:'刪除原檔'});if(ok){await trashList(clip.email,clip.items);refreshQuota(clip.email)}S.clip=null}
-  invalidate(c.email);load();refreshQuota(c.email);
+  invalidate(c.email);if(!dk)load();refreshQuota(c.email);
 }
 
 /* ================= 學自 APK 的工具 ================= */
@@ -1202,13 +1214,13 @@ function renderDet(){
 }
 function renderToolbar(){
   const c=S.cur,n=S.sel.size,w=canWriteHere(),tr=c&&c.sec==='trash',home=!c||c.home,P=c&&c.email&&acc(c.email)?PV(c.email):null;
-  const dis={menuNew:!w,menuUpload:!w,cut:!n||home||tr,copy:!n||home||tr,paste:!S.clip||!w,rename:n!==1||tr||home,del:!n||home,restore:!n||!tr,emptyTrash:!tr,download:!n||tr,share:n!==1||tr||!P||!P.share,menuTools:home||tr,toggleFlt:home,back:S.hi<=0,fwd:S.hi>=S.hist.length-1,upDir:home||!c.path||c.path.length<2};
+  const dis={menuNew:!w,menuUpload:!w,cut:isAllV()?!S.all.sel.size:!n||home||tr,copy:isAllV()?!S.all.sel.size:!n||home||tr,paste:!S.clip||!(w||isAllV()),rename:n!==1||tr||home,del:!n||home,restore:!n||!tr,emptyTrash:!tr,download:!n||tr,share:n!==1||tr||!P||!P.share,menuTools:home||tr,toggleFlt:home,back:S.hi<=0,fwd:S.hi>=S.hist.length-1,upDir:home||!c.path||c.path.length<2};
   document.querySelectorAll('.cmd [data-a],.addr [data-a]').forEach(b=>{const a=b.dataset.a;if(a in dis)b.disabled=dis[a]});
   $('.cmd [data-a="restore"]').hidden=!tr||!P||!P.restore;$('.cmd [data-a="emptyTrash"]').hidden=!tr||!P||!P.emptyTrash;
   $('.cmd [data-a="viewList"]').classList.toggle('on',S.view==='list');$('.cmd [data-a="viewGrid"]').classList.toggle('on',S.view!=='list');$('.cmd [data-a="toggleDet"]').classList.toggle('on',S.details);$('.cmd [data-a="toggleFlt"]').classList.toggle('on',S.flt.on);
   $('#q').placeholder=P?`搜尋 ${P.short}・${mailOf(c.email)}`:'搜尋這個帳號';
 }
-function renderStatus(){const c=S.cur;const n=S.sel.size;$('#status').innerHTML=`<span>${c&&!c.home?shown.length+' 個項目':''}</span>${n?`<span>已選取 ${n} 個</span>`:''}${S.clip?`<span>剪貼簿：${S.clip.items.length} 個（${S.clip.mode==='cut'?'剪下':'複製'}・${esc(mailOf(S.clip.email))}）</span>`:''}<span style="flex:1"></span><span>${S.accs.filter(a=>tokOk(a.email)).length}/${S.accs.length} 個帳號已連線</span>`}
+function renderStatus(){const c=S.cur;const n=S.sel.size;$('#status').innerHTML=`<span>${c&&!c.home?shown.length+' 個項目':''}</span>${n?`<span>已選取 ${n} 個</span>`:''}${S.clip?`<span>剪貼簿：${S.clip.items.length} 個（${S.clip.mode==='cut'?'剪下':'複製'}・${esc(S.clip.groups&&S.clip.groups.length>1?new Set(S.clip.groups.map(g=>g.email)).size+' 個帳號':mailOf(S.clip.email))}）</span>`:''}<span style="flex:1"></span><span>${S.accs.filter(a=>tokOk(a.email)).length}/${S.accs.length} 個帳號已連線</span>`}
 
 /* ================= 預覽 ================= */
 let pv=null;
@@ -1599,10 +1611,10 @@ function treeGo(r){S.q='';$('#q').value='';S.sel.clear();S.cur={email:r.email,se
 function allAccs(){return S.accs.filter(a=>!PV(a.email).noAuth)}
 const allHide=()=>new Set(LS.get('allHide',[]));
 function allRoots(){return allAccs().filter(a=>tokOk(a.email)).map(a=>{const r=rootOf(a.email);return{key:a.email,id:r,chain:[{id:r,n:secName('drive',a.email)}]}})}
-function allStart(){S.all={stack:[{name:'所有雲端',nodes:allRoots()}],rows:null,errs:[],flt:'',sort:LS.get('allSort','name'),seq:0,shown:[]};allLoad()}
+function allStart(){S.all={stack:[{name:'所有雲端',nodes:allRoots()}],rows:null,errs:[],flt:'',sort:LS.get('allSort','name'),seq:0,shown:[],sel:new Set(),anc:-1};allLoad()}
 function allShowing(){if(S.cur&&S.cur.home&&S.cur.panel==='all')renderMain();if(VW&&VW.dual){const v=visV(otherSide());if(v&&v.cur&&v.cur.home&&v.cur.panel==='all')inView(v,()=>renderMain())}}
 async function allLoad(){
-  const A=S.all,lv=A.stack[A.stack.length-1],my=++A.seq;A.rows=null;A.errs=[];A.flt='';allShowing();
+  const A=S.all,lv=A.stack[A.stack.length-1],my=++A.seq;A.rows=null;A.errs=[];A.flt='';A.sel=new Set();A.anc=-1;allShowing();
   const res=await Promise.all(lv.nodes.map(n=>(lv.q?PV(n.key).search(n.key,lv.q):PV(n.key).list(n.key,n.id)).then(l=>({n,l}),e=>({n,e}))));
   if(my!==A.seq||S.all!==A)return;
   const dirs=new Map(),rows=[];
@@ -1617,6 +1629,39 @@ async function allLoad(){
   }
   A.rows=rows;allShowing();
 }
+const rk=r=>r.dir?'d\n'+r.name.toLowerCase()+(r.srcs.length===1&&S.all&&S.all.stack[S.all.stack.length-1].q?'\n'+r.srcs[0].key+'\n'+r.srcs[0].id:''):'f\n'+r.srcs[0].key+'\n'+r.f.id;
+const isAllV=()=>!!(S.cur&&S.cur.home&&S.cur.panel==='all'&&S.all);
+const allSelRows=()=>S.all.shown.filter(r=>S.all.sel.has(rk(r)));
+function allBar(){const A=S.all,n=A.sel.size,cl=S.clip;
+  return`<div class="aacts"><button class="tb bd" data-allact="cut"${n?'':' disabled'} title="剪下 (Ctrl+X)"><svg class="i"><use href="#i-cut"/></svg>剪下</button><button class="tb bd" data-allact="copy"${n?'':' disabled'} title="複製 (Ctrl+C)"><svg class="i"><use href="#i-copy"/></svg>複製</button><button class="tb bd" data-allact="paste"${cl&&!A.stack[A.stack.length-1].q?'':' disabled'} title="貼上 (Ctrl+V)"><svg class="i"><use href="#i-paste"/></svg>貼上${cl?`（${cl.items.length} 個）`:''}</button>${n?`<button class="tb" data-allact="none">取消選取</button>`:`<span class="ahint">點一下選取，按兩下開啟；按住 Ctrl 或 Shift 可以多選</span>`}</div>`}
+function allSelUpdate(){const A=S.all;document.querySelectorAll('.allv .abody').forEach(b=>{b.querySelectorAll('.atile').forEach(t=>{const r=A.shown[+t.dataset.ai],on=!!r&&A.sel.has(rk(r));t.classList.toggle('sel',on);t.setAttribute('aria-selected',on)});const br=b.querySelector('.aacts');br&&(br.outerHTML=allBar());const ct=b.querySelector('.acount');ct&&(ct.textContent=`${A.shown.length} 個項目${A.sel.size?`・已選取 ${A.sel.size} 個`:''}`)});if(isAllV()){renderToolbar();renderStatus()}}
+function allRefresh(){document.querySelectorAll('.allv .abody').forEach(b=>{b.innerHTML=allBody();allPost(b)});if(isAllV()){renderToolbar();renderStatus()}}
+function allClip(mode){
+  const rows=allSelRows();if(!rows.length){toast('請先選取要'+(mode==='cut'?'剪下':'複製')+'的檔案');return}
+  const hide=allHide(),G2=new Map();
+  for(const r of rows)for(const s of r.srcs){if(hide.has(s.key))continue;const f=s.f,par=s.chain?(r.dir?s.chain[s.chain.length-2]:s.chain[s.chain.length-1]):null,from=par?par.id:(f.parents&&f.parents[0])||null,k=s.key+'\n'+from;
+    let g=G2.get(k);if(!g){g={mode,email:s.key,items:[],from};G2.set(k,g)}g.items.push({...f})}
+  const groups=[...G2.values()];if(!groups.length)return;
+  S.clip={...groups[0],items:groups.flatMap(g=>g.items),groups};
+  const accN=new Set(groups.map(g=>g.email)).size;
+  toast(`${mode==='cut'?'已剪下':'已複製'} ${S.clip.items.length} 個項目${accN>1?`（來自 ${accN} 個帳號）`:''}，可以貼到任何雲端的資料夾`);allRefresh();
+}
+function allDest(r){const hide=allHide(),A=S.all,lv=A.stack[A.stack.length-1];
+  if(r)return r.srcs.filter(s=>!hide.has(s.key)&&tokOk(s.key)).map(s=>({key:s.key,id:s.id,chain:s.chain}));
+  if(lv.q)return[];return lv.nodes.filter(n=>!hide.has(n.key)&&tokOk(n.key))}
+async function allPaste(r,x,y){
+  if(!S.clip){toast('剪貼簿是空的');return}
+  const ns=allDest(r);if(!ns.length){toast(S.all.stack[S.all.stack.length-1].q?'搜尋結果不能貼上，請先開啟一個資料夾':'沒有可以貼上的雲端');return}
+  const go=async n=>{await paste(n.id,n.key);if(S.all)allLoad();refreshQuota(n.key)};
+  if(ns.length===1){await go(ns[0]);return}
+  if(x==null){const b=document.querySelector('#main [data-allact="paste"]')||document.querySelector('[data-allact="paste"]');const rc=b?b.getBoundingClientRect():{left:innerWidth/2,bottom:innerHeight/3};x=rc.left;y=rc.bottom+4}
+  setTimeout(()=>showMenu(x,y,[{gh:'要貼到哪個雲端？'},...ns.map(n=>({l:`${PV(n.key).name}・${srcLabel(n.key)}　/${(n.chain||[]).slice(1).map(c=>c.n).join('/')}`,ic:'paste',f:()=>go(n)}))]));
+}
+function allSelect(i,e){const A=S.all,r=A.shown[i];if(!r)return;const k=rk(r);
+  if(e&&(e.ctrlKey||e.metaKey)){A.sel.has(k)?A.sel.delete(k):A.sel.add(k);A.anc=i}
+  else if(e&&e.shiftKey&&A.anc>=0){const [a,b]=[Math.min(A.anc,i),Math.max(A.anc,i)];A.sel=new Set(A.shown.slice(a,b+1).map(rk))}
+  else{A.sel=new Set([k]);A.anc=i}
+  allSelUpdate();const t=document.querySelector(`#main .atile[data-ai="${i}"]`);t&&t.focus({preventScroll:true})}
 const srcLabel=k=>{const a=acc(k);return a?dn(a):mailOf(k)};
 function allBody(){
   const A=S.all;if(!A.rows)return'<div class="aempty">正在讀取各個雲端…</div>';
@@ -1625,8 +1670,10 @@ function allBody(){
   rows.sort((a,b)=>(b.dir-a.dir)||(by==='date'?String(b.f.modifiedTime||'').localeCompare(String(a.f.modifiedTime||'')):by==='size'?(+b.f.size||0)-(+a.f.size||0):by==='src'?tcol.compare(srcLabel(a.srcs[0].key),srcLabel(b.srcs[0].key)):0)||tcol.compare(a.name,b.name));
   A.shown=rows;
   const errs=A.errs.filter(e=>!hide.has(e.key)).map(e=>`<div class="aerr">${pbadge(PV(e.key))} ${esc(srcLabel(e.key))}：${esc(e.msg)}</div>`).join('');
-  if(!rows.length)return errs+`<div class="aempty">${fl?'沒有符合的項目':'這裡沒有檔案'}</div>`;
-  return errs+`<div class="acount">${rows.length} 個項目</div><div class="agrid">`+rows.map((r,i)=>`<div class="atile" data-ai="${i}" tabindex="0" title="${esc(r.name+'\n來源：'+r.srcs.map(s=>PV(s.key).name+'・'+srcLabel(s.key)).join('、'))}">${ico(r.f,true)}<b>${esc(r.name)}</b><small class="asrc">${r.srcs.map(s=>`<span>${pbadge(PV(s.key))}${esc(srcLabel(s.key))}</span>`).join('')}</small>${r.dir?(r.srcs.length>1?`<small class="ameta">合併 ${r.srcs.length} 個雲端的資料夾</small>`:''):`<small class="ameta">${esc(fmtSize(r.f.size))}${r.f.modifiedTime?' ・ '+esc(fmtDate(r.f.modifiedTime)):''}</small>`}</div>`).join('')+'</div>';
+  const bar=allBar();
+  if(!rows.length)return bar+errs+`<div class="aempty">${fl?'沒有符合的項目':'這裡沒有檔案'}</div>`;
+  const ck=S.clip&&S.clip.mode==='cut'?new Set(S.clip.items.map(f=>f.id)):null;
+  return bar+errs+`<div class="acount">${rows.length} 個項目${A.sel.size?`・已選取 ${A.sel.size} 個`:''}</div><div class="agrid">`+rows.map((r,i)=>`<div class="atile${A.sel.has(rk(r))?' sel':''}${ck&&r.srcs.some(s=>ck.has(s.f.id))?' cutm':''}" data-ai="${i}" aria-selected="${A.sel.has(rk(r))}" tabindex="0" title="${esc(r.name+'\n來源：'+r.srcs.map(s=>PV(s.key).name+'・'+srcLabel(s.key)).join('、'))}">${ico(r.f,true)}<b>${esc(r.name)}</b><small class="asrc">${r.srcs.map(s=>`<span>${pbadge(PV(s.key))}${esc(srcLabel(s.key))}</span>`).join('')}</small>${r.dir?(r.srcs.length>1?`<small class="ameta">合併 ${r.srcs.length} 個雲端的資料夾</small>`:''):`<small class="ameta">${esc(fmtSize(r.f.size))}${r.f.modifiedTime?' ・ '+esc(fmtDate(r.f.modifiedTime)):''}</small>`}</div>`).join('')+'</div>';
 }
 function allHTML(){
   if(!S.all){setTimeout(allStart);return'<div class="home"><div class="aempty">正在讀取各個雲端…</div></div>'}
@@ -1654,17 +1701,32 @@ function allGoSrc(r,s){S.q='';$('#q').value='';S.cur={email:s.key,sec:'drive',pa
     if(e.target.closest('[data-allref]')){allLoad();return}
     const ac=e.target.closest('[data-allacc]');if(ac){const h=allHide(),k=ac.dataset.allacc;h.has(k)?h.delete(k):h.add(k);LS.set('allHide',[...h]);renderMain();return}
     const up=e.target.closest('[data-allup]');if(up){const i=+up.dataset.allup;if(i<S.all.stack.length-1){S.all.stack.length=i+1;allLoad()}return}
-    const t=e.target.closest('[data-ai]');if(t){const r=S.all.shown[+t.dataset.ai];if(r)allOpen(r)}
+    const aa=e.target.closest('[data-allact]');if(aa){const a=aa.dataset.allact;if(a==='cut'||a==='copy')allClip(a);else if(a==='paste')allPaste();else{S.all.sel.clear();allSelUpdate()}return}
+    const t=e.target.closest('[data-ai]');if(t){const i=+t.dataset.ai;if(matchMedia('(pointer:coarse)').matches&&!S.all.sel.size&&!e.ctrlKey&&!e.shiftKey){const r=S.all.shown[i];r&&allOpen(r);return}allSelect(i,e);return}
+    if(e.target.closest('.abody')&&!e.target.closest('button,input,select')&&S.all.sel.size){S.all.sel.clear();allSelUpdate()}
   });
+  pn.addEventListener('dblclick',e=>{const t=e.target.closest('.allv [data-ai]');if(t){const r=S.all.shown[+t.dataset.ai];r&&allOpen(r)}});
+  document.addEventListener('keydown',e=>{
+    if(!isAllV()||pv||document.querySelector('.ov')||e.target.closest&&e.target.closest('input,textarea,select'))return;
+    if(menuEl){return}
+    const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase(),A=S.all;let done=true;
+    if(c&&k==='c')allClip('copy');else if(c&&k==='x')allClip('cut');else if(c&&k==='v')allPaste();
+    else if(c&&k==='a'){A.sel=new Set(A.shown.map(rk));allSelUpdate()}
+    else if(e.key==='Escape'&&A.sel.size){A.sel.clear();allSelUpdate()}
+    else if(e.key==='Backspace'&&A.stack.length>1){A.stack.pop();allLoad()}
+    else done=false;
+    if(done){e.preventDefault();e.stopPropagation()}
+  },true);
   pn.addEventListener('keydown',e=>{
     const q=e.target.closest('[data-allq]');if(q){if(e.key==='Enter'&&q.value.trim()){const v=q.value.trim();S.all.stack.push({name:`搜尋「${v}」`,q:v,nodes:allRoots()});allLoad()}e.stopPropagation();return}
     const t=e.target.closest('.atile');if(t&&e.key==='Enter'){e.preventDefault();const r=S.all.shown[+t.dataset.ai];r&&allOpen(r)}
-    if(e.key==='Backspace'&&e.target.closest('.allv')&&S.all.stack.length>1){e.preventDefault();S.all.stack.pop();allLoad()}
   });
   pn.addEventListener('input',e=>{const q=e.target.closest('[data-allq]');if(q){S.all.flt=q.value;allBodyRefresh(q)}});
   pn.addEventListener('change',e=>{const s=e.target.closest('[data-allsort]');if(s){S.all.sort=s.value;LS.set('allSort',s.value);allBodyRefresh(s)}});
-  pn.addEventListener('contextmenu',e=>{const t=e.target.closest('.atile');if(!t)return;e.preventDefault();e.stopPropagation();const r=S.all.shown[+t.dataset.ai];if(!r)return;
-    showMenu(e.clientX,e.clientY,[{gh:r.name},{l:'開啟',ic:'fwd',k:'Enter',f:()=>allOpen(r)},'-',...r.srcs.map(s=>({l:`在 ${PV(s.key).name}（${srcLabel(s.key)}）中開啟${r.dir?'這個資料夾':'所在資料夾'}`,ic:'open',f:()=>allGoSrc(r,s)}))])});
+  pn.addEventListener('contextmenu',e=>{if(!e.target.closest('.allv'))return;const t=e.target.closest('.atile');e.preventDefault();e.stopPropagation();
+    if(!t){showMenu(e.clientX,e.clientY,[{l:'貼上',ic:'paste',k:'Ctrl+V',dis:!S.clip,f:()=>allPaste(null,e.clientX,e.clientY)},{l:'全選',ic:'list',k:'Ctrl+A',f:()=>{S.all.sel=new Set(S.all.shown.map(rk));allSelUpdate()}},{l:'重新整理',ic:'refresh',f:()=>allLoad()}]);return}
+    const i=+t.dataset.ai,r=S.all.shown[i];if(!r)return;if(!S.all.sel.has(rk(r)))allSelect(i);const n=S.all.sel.size;
+    showMenu(e.clientX,e.clientY,[{gh:n>1?`已選取 ${n} 個項目`:r.name},{l:'開啟',ic:'fwd',k:'Enter',f:()=>allOpen(r),dis:n>1},'-',{l:'剪下',ic:'cut',k:'Ctrl+X',f:()=>allClip('cut')},{l:'複製',ic:'copy',k:'Ctrl+C',f:()=>allClip('copy')},r.dir&&n===1&&S.clip&&{l:'貼到這個資料夾',ic:'paste',f:()=>allPaste(r,e.clientX,e.clientY)},'-',...r.srcs.map(s=>({l:`在 ${PV(s.key).name}（${srcLabel(s.key)}）中開啟${r.dir?'這個資料夾':'所在資料夾'}`,ic:'open',f:()=>allGoSrc(r,s)}))])});
 })();
 
 /* ================= 啟動 ================= */

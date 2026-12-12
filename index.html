@@ -435,6 +435,11 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .g-sm .tile>.ck,.g-compact .tile>.ck,.g-content .tile>.ck,.g-tiles .tile>.ck{position:static}
 @media (pointer:coarse){.ck{width:22px;height:22px}}
 .marq{position:fixed;z-index:50;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:2px;pointer-events:none}
+.dln{white-space:pre-line;font-size:13px;color:var(--mute)}
+.dopt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer}
+.dopt:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--bg))}
+.dopt input{margin-top:3px;width:16px;height:16px;flex:none}.dopt span{display:flex;flex-direction:column;gap:2px}.dopt small{color:var(--mute);font-size:12px}
+.dnote{font-size:12px;color:var(--warn);margin-top:8px}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -878,12 +883,14 @@ async function renameItem(f,name){
 }
 async function confirmTrash(list,where,perm){if(perm)return ask({title:'永久刪除？',body:`${list.length===1?`「${list[0].name}」`:`這 ${list.length} 個項目`}會從${where}永久刪除，這種位置沒有垃圾桶，無法復原。`,ok:'永久刪除',danger:true});if(!S.vset.confirm)return true;return ask({title:'刪除？',body:`${list.length===1?`「${list[0].name}」`:`這 ${list.length} 個項目`}會移到${where}的垃圾桶（或已刪除的檔案），在雲端網站上 30 天內通常可以還原。`,ok:'刪除',danger:true})}
 async function trashList(key,list){const P=PV(key);let n=0,skip=0;for(const f of list){if(f.capabilities&&f.capabilities.canTrash===false){skip++;continue}try{await P.trash(key,f);n++}catch(e){toast(errMsg(e));break}}invalidate(key);return{n,skip}}
-async function trashSel(){if(isAllV())return allDelete();
+async function trashSel(sh){if(isAllV())return allDelete(sh);
   const list=selItems();if(!list.length)return;const c=S.cur,P=PV(c.email);
   if(c.sec==='trash'){if(!P.purge){toast(`${P.name} 的已刪除檔案只能在 ${P.short} 網站永久刪除`);return}return deleteForever(list)}
-  if(!(await confirmTrash(list,P===PROV.net?mailOf(c.email):P.name,P.permDel)))return;
-  const {n,skip}=await trashList(c.email,list);
-  toast(`已刪除 ${n} 個${skip?`，${skip} 個沒有刪除權限已略過`:''}`);load();refreshQuota(c.email);
+  let mode='trash';
+  if(P.permDel||P.noAuth){if(!(await confirmTrash(list,P===PROV.net?mailOf(c.email):P.name,P.permDel)))return}
+  else{mode=sh||S.vset.confirm?await delChoice({title:`刪除${list.length===1?`「${list[0].name}」`:`這 ${list.length} 個項目`}？`,lines:'',keys:[c.email],sh}):'trash';if(!mode)return}
+  const perm=mode==='perm'&&canPurge(c.email);const {n,skip}=perm?await purgeList(c.email,list):await trashList(c.email,list);
+  toast(`已${perm?'永久刪除':'刪除'} ${n} 個${perm?'':'（已移到垃圾桶）'}${skip?`，${skip} 個沒有刪除權限已略過`:''}`);load();refreshQuota(c.email);
 }
 async function restoreSel(){const list=selItems(),c=S.cur,P=PV(c.email);if(!P.restore)return;let n=0;for(const f of list){try{await P.restore(c.email,f);n++}catch(e){toast(errMsg(e));break}}toast(`已還原 ${n} 個項目`);invalidate(c.email);load()}
 async function deleteForever(list){
@@ -1515,7 +1522,7 @@ document.addEventListener('keydown',e=>{
   if(c&&k.toLowerCase()==='a'){e.preventDefault();S.sel=new Set(shown.map(f=>f.id));renderSel();return}
   if(c&&k.toLowerCase()==='c'){e.preventDefault();setClip('copy');return}if(c&&k.toLowerCase()==='x'){e.preventDefault();setClip('cut');return}if(c&&k.toLowerCase()==='v'){pasteSoon();return}
   if(c&&k.toLowerCase()==='f'){e.preventDefault();act('toggleFlt');return}
-  if(k==='Delete'&&S.sel.size){e.preventDefault();trashSel();return}
+  if(k==='Delete'&&S.sel.size){e.preventDefault();trashSel(e.shiftKey);return}
   if(k==='F2'&&S.sel.size===1){e.preventDefault();S.ren=[...S.sel][0];render();return}
   if(k==='F2'&&S.sel.size>1){e.preventDefault();batchRename();return}
   if(k==='Enter'&&e.altKey&&S.sel.size===1){e.preventDefault();props();return}
@@ -1772,7 +1779,7 @@ function allGoSrc(r,s){S.q='';$('#q').value='';S.cur={email:s.key,sec:'drive',pa
     if(c&&k==='c')allClip('copy');else if(c&&k==='x')allClip('cut');else if(c&&k==='v'){pasteSoon();e.preventDefault&&0;return}
     else if(c&&k==='a'){A.sel=new Set(A.shown.map(rk));allSelUpdate()}
     else if(e.key==='Escape'&&A.sel.size){A.sel.clear();allSelUpdate()}
-    else if(e.key==='Delete'&&A.sel.size)allDelete();
+    else if(e.key==='Delete'&&A.sel.size)allDelete(e.shiftKey);
     else if(e.key==='Backspace'&&A.stack.length>1){A.stack.pop();allLoad()}
     else done=false;
     if(done){e.preventDefault();e.stopPropagation()}
@@ -2078,18 +2085,18 @@ function ckAllState(){const el=document.querySelector('#main [data-ckall]');if(!
 })();
 
 /* ================= 所有雲端：刪除 ================= */
-async function allDelete(){
+async function allDelete(sh){
   const A=S.all,rows=allSelRows();if(!rows.length){toast('請先選取要刪除的項目');return}
   const hide=allHide(),G2=new Map();let multi=0;
   for(const r of rows){const ss=r.srcs.filter(s=>!hide.has(s.key));if(r.dir&&ss.length>1)multi++;for(const s of ss){let g=G2.get(s.key);if(!g){g=[];G2.set(s.key,g)}g.push(s.f)}}
   const per=[...G2].map(([k,l])=>`・${PV(k).name}・${srcLabel(k)}：${l.length} 個`).join('\n');
   const one=rows.length===1?`「${rows[0].name}」`:`${rows.length} 個項目`;
-  const ok=await ask({title:`刪除${one}？`,body:`會移到各雲端的垃圾桶，之後還可以從垃圾桶救回來。\n${per}${multi?`\n\n注意：其中 ${multi} 個資料夾是由多個雲端合併的，所有雲端裡的同名資料夾都會一起刪除。`:''}`,ok:'刪除',danger:true});
-  if(!ok)return;
-  let n=0,skip=0;const t=toast('正在刪除…',0);
-  for(const [k,l] of G2){const r=await trashList(k,l);n+=r.n;skip+=r.skip;refreshQuota(k)}
+  const mode=await delChoice({title:`刪除${one}？`,lines:`${per}${multi?`\n注意：其中 ${multi} 個資料夾是由多個雲端合併的，所有雲端裡的同名資料夾都會一起刪除。`:''}`,keys:[...G2.keys()],sh});
+  if(!mode)return;
+  let n=0,np=0,skip=0;const t=toast('正在刪除…',0);
+  for(const [k,l] of G2){const r=mode==='perm'&&canPurge(k)?await purgeList(k,l):await trashList(k,l);if(mode==='perm'&&canPurge(k))np+=r.n;n+=r.n;skip+=r.skip;refreshQuota(k)}
   t.remove();A.sel.clear();if(S.clip)S.clip=null;
-  toast(`已刪除 ${n} 個項目（已移到垃圾桶）${skip?`，${skip} 個沒有刪除權限而略過`:''}`,6000);allLoad();
+  toast(`已刪除 ${n} 個項目${np===n?(mode==='perm'?'（永久刪除）':'（已移到垃圾桶）'):np?`（${np} 個永久刪除，${n-np} 個移到垃圾桶）`:'（已移到垃圾桶）'}${skip?`，${skip} 個沒有刪除權限而略過`:''}`,6000);allLoad();
 }
 
 /* ================= 圈選（拖曳滑鼠框選多個檔案） ================= */
@@ -2126,6 +2133,32 @@ async function allDelete(){
   addEventListener('click',e=>{if(suppress){e.stopPropagation();e.preventDefault();suppress=false}},true);
   addEventListener('blur',()=>{if(st){box&&box.remove();box=null;st=null}});
 })();
+
+/* ================= 刪除：移到垃圾桶或永久刪除 ================= */
+const canPurge=k=>{const p=acc(k)&&acc(k).prov;return p==='google'||p==='box'};
+async function purgeList(key,list){const P=PV(key);let n=0,skip=0;
+  for(const f of list){if(f.capabilities&&f.capabilities.canDelete===false){skip++;continue}
+    try{if(P===PROV.box)await P.trash(key,f);await P.purge(key,f);n++}catch(e){toast(errMsg(e));break}}
+  invalidate(key);return{n,skip}}
+function delChoice({title,lines,keys,sh}){return new Promise(res=>{
+  const noP=[...new Set(keys.filter(k=>!canPurge(k)).map(k=>PV(k).name))];
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<form class="dlg dch" role="dialog" aria-modal="true" style="max-width:480px"><h2></h2>${lines?`<p class="dln"></p>`:''}
+  <label class="dopt"><input type="radio" name="m" value="trash"${sh?'':' checked'}><span><b>移到垃圾桶</b><small>建議。之後可以從垃圾桶還原（多數雲端保留 30 天）。</small></span></label>
+  <label class="dopt"><input type="radio" name="m" value="perm"${sh?' checked':''}><span><b>永久刪除</b><small>立刻刪除並釋放空間，<b>無法復原</b>。</small></span></label>
+  ${noP.length?`<p class="dnote" hidden>${esc(noP.join('、'))} 不支援從這裡永久刪除，這些檔案會改成移到垃圾桶，之後可到該雲端網站清空垃圾桶。</p>`:''}
+  <div class="row2" style="margin-top:14px"><button type="button" class="tb bd" data-x>取消</button><button class="tb dang" data-ok>刪除</button></div></form>`;
+  o.querySelector('h2').textContent=title;if(lines)o.querySelector('.dln').textContent=lines;
+  const f=o.querySelector('form'),ok=o.querySelector('[data-ok]'),nt=o.querySelector('.dnote');
+  const upd=()=>{const p=f.m.value==='perm';ok.textContent=p?'永久刪除':'移到垃圾桶';if(nt)nt.hidden=!p};upd();
+  f.addEventListener('change',upd);
+  const end=v=>{o.remove();res(v)};
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))end(null)});
+  o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')end(null)});
+  f.addEventListener('submit',async e=>{e.preventDefault();const m=f.m.value;
+    if(m==='perm'&&!await ask({title:'確定要永久刪除？',body:'永久刪除後無法復原，也不會出現在垃圾桶。',ok:'永久刪除',danger:true}))return;end(m)});
+  document.body.appendChild(o);ok.focus();
+})}
 
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();

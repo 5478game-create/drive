@@ -1,7 +1,7 @@
 {
   "name": "cloud-explorer",
-  "productName": "雲端檔案總管",
-  "version": "1.0.0",
+  "productName": "潑婦雲端總管",
+  "version": "1.1.0",
   "description": "像檔案總管一樣管理 Google 雲端硬碟、Dropbox、OneDrive、Box、本機磁碟與網路位置",
   "main": "main.js",
   "author": "5478game-create",
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "io.github.fivefourseveneight.cloudexplorer",
-    "productName": "雲端檔案總管",
+    "productName": "潑婦雲端總管",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -58,7 +58,7 @@
         "zh_TW"
       ],
       "language": "1028",
-      "shortcutName": "雲端檔案總管",
+      "shortcutName": "潑婦雲端總管",
       "artifactName": "CloudExplorer-Setup-${version}.${ext}"
     },
     "portable": {

@@ -1,5 +1,5 @@
 'use strict';
-/* 雲端檔案總管 電腦版 — Electron 主程式 */
+/* 潑婦雲端總管 電腦版 — Electron 主程式 */
 const { app, BrowserWindow, ipcMain, shell, dialog, safeStorage, Menu } = require('electron');
 const path = require('path');
 const createNative = require('./native');
@@ -17,7 +17,7 @@ let win = null, native = null;
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1320, height: 860, minWidth: 720, minHeight: 520, title: '雲端檔案總管', autoHideMenuBar: true, backgroundColor: '#ffffff',
+    width: 1320, height: 860, minWidth: 720, minHeight: 520, title: '潑婦雲端總管', autoHideMenuBar: true, backgroundColor: '#ffffff',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   win.loadURL(SITE);

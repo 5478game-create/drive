@@ -384,6 +384,12 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .atile.sel{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
 .atile.cutm{opacity:.5}
 .atile{user-select:none}
+.lqlist{display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow:auto}
+.lqrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.lqrow:hover{background:var(--hov)}.lqrow input{width:18px;height:18px;flex:none}
+.lqprog{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px}
+.lqprog span{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.lqprog span.now{color:var(--ink);font-weight:600}.lqprog span.ok::after{content:'✓ 完成';color:#1e8e3e;margin-left:auto}.lqprog span.bad::after{content:'未完成';color:#c0392b;margin-left:auto}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -540,7 +546,7 @@ const EXPORTS={document:[['PDF','application/pdf','pdf'],['Word','application/vn
 const G={id:'google',name:'Google 雲端硬碟',short:'Google',color:'#1a73e8',letter:'G',root:'root',rootName:'我的雲端硬碟',trashSec:true,star:true,gdocs:true,
   secs:[['drive','我的雲端硬碟','i-drive'],['shared','與我共用','i-users'],['starred','已加星號','i-star'],['recent','最近使用','i-clock'],['trash','垃圾桶','i-trash']],
   storageUrl:'https://one.google.com/storage',
-  authUrl({st,hint}){const p=new URLSearchParams({client_id:S.cfg.google,redirect_uri:REDIR(),response_type:'token',scope:GSCOPE,include_granted_scopes:'true',state:st,prompt:hint?'':'select_account'});if(hint)p.set('login_hint',hint);return'https://accounts.google.com/o/oauth2/v2/auth?'+p},
+  authUrl({st,hint,silent}){const p=new URLSearchParams({client_id:S.cfg.google,redirect_uri:REDIR(),response_type:'token',scope:GSCOPE,include_granted_scopes:'true',state:st,prompt:silent?'none':hint?'':'select_account'});if(hint)p.set('login_hint',hint);return'https://accounts.google.com/o/oauth2/v2/auth?'+p},
   async about(t){const ab=await tfetch(t,GAPI+'/about?fields=user(displayName,emailAddress,photoLink),storageQuota');const q=ab.storageQuota||{};return{mail:ab.user.emailAddress,name:ab.user.displayName,photo:ab.user.photoLink||'',quota:{limit:q.limit!=null?+q.limit:null,usage:+q.usage||0,drive:+q.usageInDrive||0,trash:+q.usageInDriveTrash||0,other:Math.max(0,(+q.usage||0)-(+q.usageInDrive||0)-(+q.usageInDriveTrash||0))}}},
   list:(k,id)=>gList(k,{orderBy:'folder,name_natural',q:`'${gq(id)}' in parents and trashed=false`,...gcorp()}),
   listSec(k,sec){
@@ -629,7 +635,7 @@ async function oPages(k,url,max=10000){let out=[],u=MSG+url;while(u&&out.length<
 const ORT={};
 const oroot=async k=>ORT[k]||(ORT[k]=await hreq(k,MSG+'/me/drive/root?$select=id,parentReference'));
 const O={id:'onedrive',name:'OneDrive',short:'OneDrive',color:'#0078d4',letter:'O',root:'root',rootName:'OneDrive',secs:[['drive','我的檔案','i-drive'],['recent','最近使用','i-clock'],['shared','與我共用','i-users']],storageUrl:'https://onedrive.live.com/?v=managestorage',
-  authUrl({st,c,hint}){const p=new URLSearchParams({client_id:S.cfg.onedrive,response_type:'code',redirect_uri:REDIR(),response_mode:'query',scope:OSCOPE,state:st,code_challenge:c,code_challenge_method:'S256',prompt:hint?'login':'select_account'});if(hint)p.set('login_hint',hint);return'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?'+p},
+  authUrl({st,c,hint,silent}){const p=new URLSearchParams({client_id:S.cfg.onedrive,response_type:'code',redirect_uri:REDIR(),response_mode:'query',scope:OSCOPE,state:st,code_challenge:c,code_challenge_method:'S256',prompt:silent?'none':hint?'login':'select_account'});if(hint)p.set('login_hint',hint);return'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?'+p},
   token:(code,v)=>tokenPost('https://login.microsoftonline.com/common/oauth2/v2.0/token',{client_id:S.cfg.onedrive,scope:OSCOPE,code,redirect_uri:REDIR(),grant_type:'authorization_code',code_verifier:v}),
   async about(t){const me=await tfetch(t,MSG+'/me');const dr=await tfetch(t,MSG+'/me/drive');const q=dr.quota||{};const used=+q.used||0,del=+q.deleted||0;return{mail:me.mail||me.userPrincipalName,name:me.displayName,photo:'',quota:{limit:q.total!=null?+q.total:null,usage:used,drive:Math.max(0,used-del),trash:del}}},
   list:(k,id)=>oPages(k,oip(id)+'/children?$top=999').then(a=>a.map(onorm)),
@@ -706,11 +712,11 @@ const pbadge=(p,big)=>`<span class="pb${big?' big':''}" style="background:${p.co
 
 /* ================= 登入（全部用轉頁方式，不需要彈出視窗） ================= */
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-async function startLogin(prov,hint){
+async function startLogin(prov,hint,opt={}){
   const P=PROV[prov];if(!S.cfg[prov]||(prov==='box'&&!S.cfg.boxSecret)){settingsDialog(prov);toast(`請先填入 ${P.name} 的應用程式 ID`,5000);return}
   const st=b64u(crypto.getRandomValues(new Uint8Array(12)).buffer),v=b64u(crypto.getRandomValues(new Uint8Array(32)).buffer);
   const c=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
-  SS.set('pend',{st,prov,v,hint:hint||'',back:S.cur&&!S.cur.home?S.cur:null});location.href=P.authUrl({st,c,hint});
+  SS.set('pend',{st,prov,v,hint:hint||'',back:S.cur&&!S.cur.home?S.cur:null});location.href=P.authUrl({st,c,hint,silent:opt.silent});
 }
 function addAccount(){
   const o=document.createElement('div');o.className='ov';
@@ -1138,7 +1144,7 @@ function renderNav(){TREF=[];
       for(const d of S.drives[a.email]||[])h+=`<div class="nv sub${on(a.email,'sd:'+d.id)?' cur':''}" data-sec="sd:${esc(d.id)}" data-email="${esc(a.email)}"><svg class="i"><use href="#i-users"/></svg><span class="l">${esc(d.name)}</span></div>`;
       h+=`<div class="nv sub${on(a.email,'large')?' cur':''}" data-sec="large" data-email="${esc(a.email)}"><svg class="i"><use href="#i-chart"/></svg><span class="l">大型檔案</span></div>`}
   }
-  h+=`<div class="nv" data-a="addAcc" style="margin-top:8px;color:var(--mute)"><svg class="i"><use href="#i-new"/></svg><span class="l">新增雲端帳號</span></div>${NATIVE?`<div class="nv" data-a="addNet" style="color:var(--mute)"><svg class="i"><use href="#i-link"/></svg><span class="l">新增網路位置</span></div>`:''}<div class="nv" data-a="settings" style="color:var(--mute)"><svg class="i"><use href="#i-gear"/></svg><span class="l">設定</span></div>`;
+  h+=`<div class="nv" data-a="addAcc" style="margin-top:8px;color:var(--mute)"><svg class="i"><use href="#i-new"/></svg><span class="l">新增雲端帳號</span></div><div class="nv" data-lqm style="color:var(--mute)"><svg class="i"><use href="#i-refresh"/></svg><span class="l">一鍵登入所有雲端</span></div>${NATIVE?`<div class="nv" data-a="addNet" style="color:var(--mute)"><svg class="i"><use href="#i-link"/></svg><span class="l">新增網路位置</span></div>`:''}<div class="nv" data-a="settings" style="color:var(--mute)"><svg class="i"><use href="#i-gear"/></svg><span class="l">設定</span></div>`;
   $('#nav').innerHTML=h;
 }
 function renderCrumbs(){
@@ -1730,10 +1736,82 @@ function allGoSrc(r,s){S.q='';$('#q').value='';S.cur={email:s.key,sec:'drive',pa
     showMenu(e.clientX,e.clientY,[{gh:n>1?`已選取 ${n} 個項目`:r.name},{l:'開啟',ic:'fwd',k:'Enter',f:()=>allOpen(r),dis:n>1},'-',{l:'剪下',ic:'cut',k:'Ctrl+X',f:()=>allClip('cut')},{l:'複製',ic:'copy',k:'Ctrl+C',f:()=>allClip('copy')},r.dir&&n===1&&S.clip&&{l:'貼到這個資料夾',ic:'paste',f:()=>allPaste(r,e.clientX,e.clientY)},'-',...r.srcs.map(s=>({l:`在 ${PV(s.key).name}（${srcLabel(s.key)}）中開啟${r.dir?'這個資料夾':'所在資料夾'}`,ic:'open',f:()=>allGoSrc(r,s)}))])});
 })();
 
+/* ================= 一鍵登入所有雲端 ================= */
+const SILENT=new Set(['google','onedrive']);
+const cloudReady=id=>S.cfg[id]&&(id!=='box'||S.cfg.boxSecret);
+function lqItems(mode){
+  const accs=S.accs.filter(a=>!PROV[a.prov].noAuth&&cloudReady(a.prov));
+  const it=accs.map(a=>({prov:a.prov,hint:a.mail,key:a.email,label:`${PROV[a.prov].name}・${dn(a)}`,ok:tokOk(a.email),silent:mode==='auto'&&SILENT.has(a.prov)}));
+  const add=PORDER.filter(id=>cloudReady(id)&&!S.accs.some(a=>a.prov===id)).map(id=>({prov:id,hint:'',key:'',label:`${PROV[id].name}（新增帳號）`,ok:false,add:true,silent:false}));
+  return{it,add};
+}
+function lqStart(mode,list){
+  if(!list.length){toast(mode==='auto'?'所有雲端都已經連線，不需要重新登入':'沒有選擇要登入的雲端');return}
+  const q={mode,list,i:0,ok:[],fail:[]};SS.set('lq',q);lqStep(q);
+}
+function lqAuto(){
+  const {it,add}=lqItems('auto'),need=it.filter(x=>!x.ok);
+  if(!need.length&&add.length){toast(`已連線的雲端都正常。${add.map(a=>PROV[a.prov].name).join('、')} 還沒有帳號，請用「手動一鍵登入」新增`,7000);return}
+  lqStart('auto',need);
+}
+function lqManualDlg(){
+  const {it,add}=lqItems('manual'),all=[...it,...add];
+  const miss=PORDER.filter(id=>!cloudReady(id)).map(id=>PROV[id].name);
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<div class="dlg" style="max-width:520px"><h2>手動一鍵登入所有雲端</h2><p>勾選要登入的雲端，按「開始」後會一個一個打開登入畫面，每一個都由你自己選帳號、按允許，完成後再進入下一個。</p>
+  <div class="lqlist">${all.map((x,i)=>`<label class="lqrow"><input type="checkbox" data-lq="${i}"${x.ok?'':' checked'}>${pbadge(PROV[x.prov])}<span class="hn"><b>${esc(x.label)}</b><small>${x.add?'登入一個新的帳號':x.ok?'目前已連線（勾選可以重新登入）':'需要重新登入'}</small></span></label>`).join('')||'<p style="color:var(--mute)">還沒有可以登入的雲端。</p>'}</div>
+  ${miss.length?`<p style="font-size:12px;color:var(--mute);margin-top:8px">${esc(miss.join('、'))} 還沒有設定應用程式 ID，暫時不能登入。</p>`:''}
+  <div class="row2" style="margin-top:14px"><button class="tb bd" data-r>取消</button><button class="tb pri" data-go>開始</button></div></div>`;
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-r]')){o.remove();return}
+    if(e.target.closest('[data-go]')){const pick=[...o.querySelectorAll('[data-lq]')].filter(c=>c.checked).map(c=>all[+c.dataset.lq]);o.remove();lqStart('manual',pick)}});
+  document.body.appendChild(o);
+}
+function lqMenu(x,y){setTimeout(()=>showMenu(x,y,[{gh:'一鍵登入'},{l:'一鍵登入所有雲端（自動）',ic:'refresh',f:lqAuto},{l:'手動一鍵登入所有雲端',ic:'users',f:lqManualDlg},'-',{l:'開啟網頁時自動登入',chk:!!LS.get('autoLogin',false),f:()=>{const v=!LS.get('autoLogin',false);LS.set('autoLogin',v);toast(v?'以後開啟時，會自動重新登入已過期的雲端':'已關閉開啟時自動登入')}}]))}
+let lqOv=null;
+function lqStep(q){
+  lqOv&&lqOv.remove();lqOv=null;
+  if(q.i>=q.list.length){SS.set('lq',null);
+    const msg=`一鍵登入完成：成功 ${q.ok.length} 個${q.fail.length?`，未完成 ${q.fail.length} 個（${q.fail.map(x=>x.label).join('、')}）`:''}`;toast(msg,q.fail.length?9000:5000);renderNav();return}
+  const it=q.list[q.i],n=q.list.length;
+  const o=document.createElement('div');o.className='ov';lqOv=o;
+  const prog=`<div class="lqprog">${q.list.map((x,i)=>`<span class="${i<q.i?(q.ok.includes(x)||q.ok.some(y=>y.label===x.label)?'ok':'bad'):i===q.i?'now':''}">${pbadge(PROV[x.prov])}${esc(x.label)}</span>`).join('')}</div>`;
+  if(q.mode==='auto'){
+    o.innerHTML=`<div class="dlg" style="max-width:460px"><h2>正在一鍵登入（${q.i+1}/${n}）</h2><p>接下來登入：<b>${esc(it.label)}</b>${it.silent?'<br><small style="color:var(--mute)">已經登入過的帳號通常不需要再按任何按鈕。</small>':'<br><small style="color:var(--mute)">如果出現授權畫面，請按「允許」或「繼續」。</small>'}</p>${prog}<div class="row2" style="margin-top:14px"><button class="tb bd" data-stop>停止</button></div></div>`;
+    const tm=setTimeout(()=>lqGo(q),1200);
+    o.addEventListener('click',e=>{if(e.target.closest('[data-stop]')){clearTimeout(tm);SS.set('lq',null);o.remove();lqOv=null;toast('已停止一鍵登入')}});
+  }else{
+    o.innerHTML=`<div class="dlg" style="max-width:460px"><h2>手動登入（${q.i+1}/${n}）</h2><p>下一個：<b>${esc(it.label)}</b><br><small style="color:var(--mute)">按「登入這個」會打開登入畫面，請自己選帳號並按「允許」。</small></p>${prog}<div class="row2" style="margin-top:14px"><button class="tb bd" data-stop>全部停止</button><button class="tb bd" data-skip>略過這個</button><button class="tb pri" data-go>登入這個</button></div></div>`;
+    o.addEventListener('click',e=>{if(e.target.closest('[data-stop]')){SS.set('lq',null);o.remove();lqOv=null;toast('已停止');return}
+      if(e.target.closest('[data-skip]')){q.fail.push(it);q.i++;SS.set('lq',q);lqStep(q);return}
+      if(e.target.closest('[data-go]'))lqGo(q)});
+  }
+  document.body.appendChild(o);
+}
+function lqGo(q){const it=q.list[q.i];SS.set('lq',q);startLogin(it.prov,it.hint,{silent:it.silent})}
+async function lqBoot(){
+  const had=/(access_token|error)=/.test(location.hash)||/[?&](code|error)=/.test(location.search);
+  const q0=SS.get('lq',null),c0=q0&&q0.list[q0.i];let r;
+  if(c0&&c0.silent&&/[#&?]error=/.test(location.hash+location.search)){cleanUrl();SS.set('pend',null);r=false}else r=await fromRedirect();
+  const q=SS.get('lq',null);
+  if(!q){if(!had&&LS.get('autoLogin',false)&&!SS.get('autoTried',false)){SS.set('autoTried',true);const {it}=lqItems('auto');if(it.some(x=>!x.ok))lqAuto()}return}
+  const it=q.list[q.i];if(!it){SS.set('lq',null);return}
+  if(!had){ // 從登入畫面按了上一頁
+    const o=document.createElement('div');o.className='ov';lqOv=o;
+    o.innerHTML=`<div class="dlg" style="max-width:420px"><h2>一鍵登入暫停了</h2><p>「${esc(it.label)}」的登入沒有完成。要繼續嗎？</p><div class="row2" style="margin-top:14px"><button class="tb bd" data-stop>停止</button><button class="tb bd" data-skip>略過這個</button><button class="tb pri" data-go>重試</button></div></div>`;
+    o.addEventListener('click',e=>{if(e.target.closest('[data-stop]')){SS.set('lq',null);o.remove();return}if(e.target.closest('[data-skip]')){q.fail.push(it);q.i++;SS.set('lq',q);o.remove();lqStep(q);return}if(e.target.closest('[data-go]')){it.silent=false;o.remove();lqGo(q)}});
+    document.body.appendChild(o);return}
+  if(r){q.ok.push(it);q.i++}
+  else if(it.silent){it.silent=false} // 安靜登入不成功，改成顯示登入畫面再試一次
+  else{q.fail.push(it);q.i++}
+  SS.set('lq',q);lqStep(q);
+}
+(()=>{const h=$('header [data-a="addAcc"]')||document.querySelector('[data-a="addAcc"]');if(h)h.insertAdjacentHTML('afterend','<button class="tb" data-lqm style="color:#e9ecf8;border:1px solid rgba(255,255,255,.2)" title="一鍵登入所有雲端"><svg class="i"><use href="#i-refresh"/></svg><span class="lb">一鍵登入</span></button>');
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-lqm]');if(b){const r=b.getBoundingClientRect();lqMenu(Math.min(r.left,innerWidth-300),r.bottom+4)}})})();
+
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();
 openHome();
-fromRedirect();
+lqBoot();
 nativeInit();
 for(const a of S.accs)if(tokOk(a.email))refreshQuota(a.email);
 if(LS.get('dual',false))setDual(true);renderTabs();

@@ -410,6 +410,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .mftab th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
 .mftab td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .mftab td small{display:block;color:var(--mute);font-size:11px;margin-top:2px}.mftab td small.w{color:var(--warn)}
+.acc .mfn{display:block;font-size:11px;color:var(--mute);margin-top:2px}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -1161,7 +1162,7 @@ function renderNav(){TREF=[];
   h+=`<div class="navh">${NATIVE?'位置與帳號':'雲端帳號'}</div>`;
   for(const id of NAVORDER)for(const a of S.accs.filter(a=>a.prov===id)){
     const ok=tokOk(a.email),op=S.open.has(a.email),P=PROV[a.prov];
-    h+=`<div class="acc${op?' open':''}" data-acc="${esc(a.email)}" title="${esc(P.name+'：'+a.mail)}">${avatar(a)}<span class="an"><b>${esc(dn(a))}</b><small>${esc(a.mail)}</small>${quotaLine(a)}${ok?'':'<span class="re">按一下重新連線</span>'}</span><button class="aren" data-ren-acc="${esc(a.email)}" title="變更名稱" aria-label="變更名稱"><svg class="i"><use href="#i-rename"/></svg></button><svg class="i chev"><use href="#i-chev"/></svg></div>`;
+    h+=`<div class="acc${op?' open':''}" data-acc="${esc(a.email)}" title="${esc(P.name+'：'+a.mail)}">${avatar(a)}<span class="an"><b>${esc(dn(a))}</b><small>${esc(a.mail)}</small>${quotaLine(a)}${(m=>m.lim!=null?`<span class="mfn" title="${esc('單一檔案上傳上限（'+m.why+'）')}">單檔上限 ${esc(fmtSize(m.lim))}</span>`:'')(maxUp(a))}${ok?'':'<span class="re">按一下重新連線</span>'}</span><button class="aren" data-ren-acc="${esc(a.email)}" title="變更名稱" aria-label="變更名稱"><svg class="i"><use href="#i-rename"/></svg></button><svg class="i chev"><use href="#i-chev"/></svg></div>`;
     if(op){for(const [k,l,ic] of P.secs)h+=`<div class="nv sub${on(a.email,k)?' cur':''}" data-sec="${k}" data-email="${esc(a.email)}" ${k==='drive'?`data-drop="${esc(a.email)}"`:''}>${k==='drive'?twHTML(a.email,rootOf(a.email),secName('drive',a.email)):''}<svg class="i"><use href="#${ic}"/></svg><span class="l">${l}</span></div>`+(k==='drive'?treeHTML(a.email):'');
       for(const d of S.drives[a.email]||[])h+=`<div class="nv sub${on(a.email,'sd:'+d.id)?' cur':''}" data-sec="sd:${esc(d.id)}" data-email="${esc(a.email)}"><svg class="i"><use href="#i-users"/></svg><span class="l">${esc(d.name)}</span></div>`;
       h+=`<div class="nv sub${on(a.email,'large')?' cur':''}" data-sec="large" data-email="${esc(a.email)}"><svg class="i"><use href="#i-chart"/></svg><span class="l">大型檔案</span></div>`}
@@ -1249,7 +1250,7 @@ function renderToolbar(){
   $('.cmd [data-a="viewList"]').classList.toggle('on',S.view==='list');$('.cmd [data-a="viewGrid"]').classList.toggle('on',S.view!=='list');$('.cmd [data-a="toggleDet"]').classList.toggle('on',S.details);$('.cmd [data-a="toggleFlt"]').classList.toggle('on',S.flt.on);
   $('#q').placeholder=P?`搜尋 ${P.short}・${mailOf(c.email)}`:'搜尋這個帳號';
 }
-function renderStatus(){const c=S.cur;const n=S.sel.size;$('#status').innerHTML=`<span>${c&&!c.home?shown.length+' 個項目':''}</span>${n?`<span>已選取 ${n} 個</span>`:''}${S.clip?`<span>剪貼簿：${S.clip.items.length} 個（${S.clip.mode==='cut'?'剪下':'複製'}・${esc(S.clip.groups&&S.clip.groups.length>1?new Set(S.clip.groups.map(g=>g.email)).size+' 個帳號':mailOf(S.clip.email))}）</span>`:''}<span style="flex:1"></span><span>${S.accs.filter(a=>tokOk(a.email)).length}/${S.accs.length} 個帳號已連線</span>`}
+function renderStatus(){const c=S.cur;const n=S.sel.size;$('#status').innerHTML=`<span>${c&&!c.home?shown.length+' 個項目':''}</span>${n?`<span>已選取 ${n} 個</span>`:''}${S.clip?`<span>剪貼簿：${S.clip.items.length} 個（${S.clip.mode==='cut'?'剪下':'複製'}・${esc(S.clip.groups&&S.clip.groups.length>1?new Set(S.clip.groups.map(g=>g.email)).size+' 個帳號':mailOf(S.clip.email))}）</span>`:''}<span style="flex:1"></span>${c&&!c.home&&acc(c.email)&&maxUp(acc(c.email)).lim!=null?`<span>單一檔案上限：${esc(fmtSize(maxUp(acc(c.email)).lim))}</span>`:''}<span>${S.accs.filter(a=>tokOk(a.email)).length}/${S.accs.length} 個帳號已連線</span>`}
 
 /* ================= 預覽 ================= */
 let pv=null;

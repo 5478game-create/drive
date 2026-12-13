@@ -525,12 +525,12 @@ const LS={get(k,d){try{const v=localStorage.getItem('gfx.'+k);return v==null?d:J
 const SS={get(k,d){try{const v=sessionStorage.getItem('gfx.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{sessionStorage.setItem('gfx.'+k,JSON.stringify(v))}catch{}}};
 const oldCid=LS.get('cid','');
 const S={cfg:{...CFG0,...(oldCid?{google:oldCid}:{}),...LS.get('cfg',{})},
-  accs:LS.get('accs',[]).map(a=>({...a,prov:a.prov||'google',mail:a.mail||a.email})),tok:SS.get('tok',{}),open:new Set(LS.get('openAcc',[])),
+  accs:LS.get('accs',[]).map(a=>({...a,prov:a.prov||'google',mail:a.mail||a.email})),tok:{...(LS.get('keep',true)?LS.get('tok',{}):{}),...SS.get('tok',{})},open:new Set(LS.get('openAcc',[])),
   cur:null,items:[],sel:new Set(),anchor:null,view:LS.get('view','list'),sort:LS.get('sort',{k:'n',d:1}),details:LS.get('details',true),
   q:'',clip:null,loading:false,err:'',hist:[],hi:-1,xfers:[],drives:{},ren:null,quotaBusy:new Set(),
   pins:LS.get('pins',[]),favs:LS.get('favs',[]),recent:LS.get('recentOpen',[]),player:{rep:'off',shuf:false,rate:1},slide:false,qScope:'all',vset:{thumbs:true,confirm:true,warn:90,theme:'auto',df:'full',unit:'gb',hidden:false,...LS.get('vset',{})},flt:{on:false,type:'',date:'',size:''},scan:{},scanBusy:new Set(),homeAcc:LS.get('homeAcc',''),anaSel:new Set(),warned:new Set()};
 const saveAccs=()=>{LS.set('accs',S.accs.map(a=>({email:a.email,prov:a.prov,mail:a.mail,name:a.name,photo:a.photo,quota:a.quota,qAt:a.qAt,root:a.root,ntype:a.ntype,alias:a.alias,safe:a.safe})));LS.set('openAcc',[...S.open])};
-const saveTok=()=>SS.set('tok',S.tok);
+const saveTok=()=>{SS.set('tok',S.tok);LS.set('tok',LS.get('keep',true)?S.tok:{})};
 const saveCfg=()=>LS.set('cfg',S.cfg);
 if(!S.cfg.dropbox)S.cfg.dropbox=CFG0.dropbox;
 const acc=key=>S.accs.find(a=>a.email===key);
@@ -572,9 +572,10 @@ async function tfetch(t,url,o={}){
   if(o.raw)return r;if(r.status===204)return null;const tx=await r.text();if(!tx)return null;try{return JSON.parse(tx)}catch{return null}
 }
 async function hreq(key,url,o){
-  if(!tokOk(key))throw{status:401,auth:true,message:'需要重新連線'};
+  if(!tokOk(key)&&!(canRefresh(key)&&await refreshTok(key)))throw{status:401,auth:true,message:'需要重新連線'};
   try{return await tfetch(S.tok[key].t,url,o)}
-  catch(e){if(e.status===401){delete S.tok[key];saveTok();renderNav();e.auth=true;e.message='連線已過期，請重新連線'}throw e}
+  catch(e){if(e.status===401&&canRefresh(key)&&await refreshTok(key))return tfetch(S.tok[key].t,url,o);
+    if(e.status===401){if(S.tok[key]&&S.tok[key].rt)S.tok[key].exp=0;else delete S.tok[key];saveTok();renderNav();e.auth=true;e.message='連線已過期，請重新連線'}throw e}
 }
 function xhrSend(url,{method='POST',headers={},body,onProgress}){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open(method,url);for(const k in headers)x.setRequestHeader(k,headers[k]);
   x.upload.onprogress=e=>{if(e.lengthComputable&&onProgress)onProgress(e.loaded)};
@@ -647,7 +648,7 @@ const DJ={'Content-Type':'application/json'};
 function dnorm(e){const d=e['.tag']==='folder',p=e.path_display||('/'+e.name),par=dparent(p);return{id:p,name:e.name,mimeType:d?FOLDER:guessMime(e.name),size:d?undefined:e.size,modifiedTime:e.server_modified||e.client_modified,parents:[par],webViewLink:'https://www.dropbox.com/home'+encodeURI(d?p:par==='root'?'':par)+(d?'':'?preview='+enc(e.name)),_hash:e.content_hash,_hl:'Dropbox content hash',capabilities:{}}}
 async function dList(k,body,max=10000){let r=await hreq(k,DBX+'/files/list_folder',{body});let out=r.entries||[];while(r.has_more&&out.length<max){r=await hreq(k,DBX+'/files/list_folder/continue',{body:{cursor:r.cursor}});out=out.concat(r.entries||[])}return out.filter(e=>e['.tag']!=='deleted').map(dnorm)}
 const D={id:'dropbox',name:'Dropbox',short:'Dropbox',color:'#0061fe',letter:'D',root:'root',rootName:'Dropbox',trashSec:true,secs:[['drive','Dropbox','i-drive'],['trash','已刪除的檔案','i-trash']],storageUrl:'https://www.dropbox.com/account/plan',
-  authUrl({st,c,hint}){const p=new URLSearchParams({client_id:S.cfg.dropbox,response_type:'code',redirect_uri:REDIR(),code_challenge:c,code_challenge_method:'S256',state:st,token_access_type:'online'});if(!hint&&S.accs.some(a=>a.prov==='dropbox'))p.set('force_reauthentication','true');return'https://www.dropbox.com/oauth2/authorize?'+p},
+  authUrl({st,c,hint}){const p=new URLSearchParams({client_id:S.cfg.dropbox,response_type:'code',redirect_uri:REDIR(),code_challenge:c,code_challenge_method:'S256',state:st,token_access_type:LS.get('keep',true)?'offline':'online'});if(!hint&&S.accs.some(a=>a.prov==='dropbox'))p.set('force_reauthentication','true');return'https://www.dropbox.com/oauth2/authorize?'+p},
   token:(code,v)=>tokenPost('https://api.dropboxapi.com/oauth2/token',{code,grant_type:'authorization_code',client_id:S.cfg.dropbox,redirect_uri:REDIR(),code_verifier:v}),
   async about(t){const a=await tfetch(t,DBX+'/users/get_current_account',{method:'POST',headers:DJ,body:'null'});const s=await tfetch(t,DBX+'/users/get_space_usage',{method:'POST',headers:DJ,body:'null'});const al=s.allocation||{};const lim=al.allocated!=null?al.allocated:null;return{mail:a.email,name:a.name&&a.name.display_name,photo:a.profile_photo_url||'',quota:{limit:lim,usage:+s.used||0,drive:+s.used||0,trash:0}}},
   list:(k,id)=>dList(k,{path:dpath(id),limit:2000}),
@@ -779,13 +780,13 @@ function reconnect(key){const a=acc(key);if(a&&PROV[a.prov].noAuth){toast(NATIVE
 const cleanUrl=()=>history.replaceState(null,'',location.pathname);
 async function fromRedirect(){
   const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),pend=SS.get('pend',null);
-  let prov,t,exp;
+  let prov,t,exp,rt;
   if(h.get('access_token')){prov='google';t=h.get('access_token');exp=+h.get('expires_in')||3600}
-  else if(q.get('code')&&pend&&q.get('state')===pend.st){prov=pend.prov;cleanUrl();const tt=toast('正在完成登入…',0);try{const r=await PROV[prov].token(q.get('code'),pend.v);t=r.access_token;exp=+r.expires_in||3600}catch(e){tt.remove();toast(`${PROV[prov].name} 登入失敗：${e.message||''}`,9000);return false}tt.remove()}
+  else if(q.get('code')&&pend&&q.get('state')===pend.st){prov=pend.prov;cleanUrl();const tt=toast('正在完成登入…',0);try{const r=await PROV[prov].token(q.get('code'),pend.v);t=r.access_token;exp=+r.expires_in||3600;rt=r.refresh_token}catch(e){tt.remove();toast(`${PROV[prov].name} 登入失敗：${e.message||''}`,9000);return false}tt.remove()}
   else if(h.get('error')||q.get('error')){cleanUrl();SS.set('pend',null);const m=q.get('error_description')||q.get('error')||h.get('error');toast('登入失敗：'+(m==='access_denied'?'你沒有允許存取，或這個帳號不在允許名單中':m),9000);return false}
   else return false;
   cleanUrl();SS.set('pend',null);
-  try{const ab=await PROV[prov].about(t);const key=prov==='google'?ab.mail:prov+':'+ab.mail;S.tok[key]={t,exp:Date.now()+exp*1000};saveTok();
+  try{const ab=await PROV[prov].about(t);const key=prov==='google'?ab.mail:prov+':'+ab.mail;S.tok[key]={t,exp:Date.now()+exp*1000,...((rt||(S.tok[key]&&S.tok[key].rt))?{rt:rt||S.tok[key].rt}:{})};saveTok();
     let a=acc(key);if(!a){a={email:key,prov,mail:ab.mail,name:ab.name||ab.mail,photo:ab.photo||''};S.accs.push(a);toast(`已登入 ${PROV[prov].name}：${ab.mail}`)}else{a.name=ab.name||a.name;a.photo=ab.photo||a.photo;toast(`已重新連線 ${ab.mail}`)}
     setQuota(a,ab.quota);S.open.add(key);saveAccs();checkFull(a);
     if(pend&&pend.hint&&pend.back&&pend.back.email===key){S.cur=pend.back;pushHist();load()}else openSec(key,'drive');return true}
@@ -1801,7 +1802,7 @@ function allGoSrc(r,s){S.q='';$('#q').value='';S.cur={email:s.key,sec:'drive',pa
 const SILENT=new Set(['google','onedrive']);
 const cloudReady=id=>S.cfg[id]&&(id!=='box'||S.cfg.boxSecret);
 function lqItems(mode){
-  const accs=S.accs.filter(a=>!PROV[a.prov].noAuth&&cloudReady(a.prov));
+  const accs=S.accs.filter(a=>!PROV[a.prov].noAuth&&cloudReady(a.prov)&&!(mode==='auto'&&canRefresh(a.email)&&tokOk(a.email)));
   const it=accs.map(a=>({prov:a.prov,hint:a.mail,key:a.email,label:`${PROV[a.prov].name}・${dn(a)}`,ok:tokOk(a.email),silent:mode==='auto'&&SILENT.has(a.prov)}));
   const add=PORDER.filter(id=>cloudReady(id)&&!S.accs.some(a=>a.prov===id)).map(id=>({prov:id,hint:'',key:'',label:`${PROV[id].name}（新增帳號）`,ok:false,add:true,silent:false}));
   return{it,add};
@@ -1827,12 +1828,12 @@ function lqManualDlg(){
     if(e.target.closest('[data-go]')){const pick=[...o.querySelectorAll('[data-lq]')].filter(c=>c.checked).map(c=>all[+c.dataset.lq]);o.remove();lqStart('manual',pick)}});
   document.body.appendChild(o);
 }
-function lqMenu(x,y){setTimeout(()=>showMenu(x,y,[{gh:'一鍵登入'},{l:'一鍵登入所有雲端（自動）',ic:'refresh',f:lqAuto},{l:'手動一鍵登入所有雲端',ic:'users',f:lqManualDlg},'-',{l:'開啟網頁時自動登入',chk:!!LS.get('autoLogin',false),f:()=>{const v=!LS.get('autoLogin',false);LS.set('autoLogin',v);toast(v?'以後開啟時，會自動重新登入已過期的雲端':'已關閉開啟時自動登入')}}]))}
+function lqMenu(x,y){setTimeout(()=>showMenu(x,y,[{gh:'一鍵登入'},{l:'保持登入（關掉後再打開也不用重新登入）',chk:KEEP(),f:keepToggle},'-',{l:'一鍵登入所有雲端（自動）',ic:'refresh',f:lqAuto},{l:'手動一鍵登入所有雲端',ic:'users',f:lqManualDlg},'-',{l:'開啟網頁時自動登入',chk:!!LS.get('autoLogin',false),f:()=>{const v=!LS.get('autoLogin',false);LS.set('autoLogin',v);toast(v?'以後開啟時，會自動重新登入已過期的雲端':'已關閉開啟時自動登入')}}]))}
 let lqOv=null;
 function lqStep(q){
   lqOv&&lqOv.remove();lqOv=null;
   if(q.i>=q.list.length){SS.set('lq',null);
-    const msg=`一鍵登入完成：成功 ${q.ok.length} 個${q.fail.length?`，未完成 ${q.fail.length} 個（${q.fail.map(x=>x.label).join('、')}）`:''}`;toast(msg,q.fail.length?9000:5000);renderNav();return}
+    const msg=`一鍵登入完成：成功 ${q.ok.length} 個${q.fail.length?`，未完成 ${q.fail.length} 個（${q.fail.map(x=>x.label).join('、')}）`:''}`;toast(msg,q.fail.length?9000:5000);renderNav();const rs=SS.get('resume',null);if(rs){SS.set('resume',null);goTo(rs)}return}
   const it=q.list[q.i],n=q.list.length;
   const o=document.createElement('div');o.className='ov';lqOv=o;
   const prog=`<div class="lqprog">${q.list.map((x,i)=>`<span class="${i<q.i?(q.ok.includes(x)||q.ok.some(y=>y.label===x.label)?'ok':'bad'):i===q.i?'now':''}">${pbadge(PROV[x.prov])}${esc(x.label)}</span>`).join('')}</div>`;
@@ -1854,7 +1855,7 @@ async function lqBoot(){
   const q0=SS.get('lq',null),c0=q0&&q0.list[q0.i];let r;
   if(c0&&c0.silent&&/[#&?]error=/.test(location.hash+location.search)){cleanUrl();SS.set('pend',null);r=false}else r=await fromRedirect();
   const q=SS.get('lq',null);
-  if(!q){if(!had&&LS.get('autoLogin',false)&&!SS.get('autoTried',false)){SS.set('autoTried',true);const {it}=lqItems('auto');if(it.some(x=>!x.ok))lqAuto()}return}
+  if(!q){if(!had&&(LS.get('autoLogin',false)||KEEP())&&!SS.get('autoTried',false)){SS.set('autoTried',true);const {it}=lqItems('auto');if(it.some(x=>!x.ok))lqAuto()}return}
   const it=q.list[q.i];if(!it){SS.set('lq',null);return}
   if(!had){ // 從登入畫面按了上一頁
     const o=document.createElement('div');o.className='ov';lqOv=o;
@@ -2180,10 +2181,41 @@ function delChoice({title,lines,keys,sh}){return new Promise(res=>{
   document.body.appendChild(o);ok.focus();
 })}
 
+/* ================= 保持登入 ================= */
+const KEEP=()=>LS.get('keep',true);
+const RTF={dropbox:rt=>tokenPost('https://api.dropboxapi.com/oauth2/token',{grant_type:'refresh_token',refresh_token:rt,client_id:S.cfg.dropbox}),
+  onedrive:rt=>tokenPost('https://login.microsoftonline.com/common/oauth2/v2.0/token',{client_id:S.cfg.onedrive,scope:OSCOPE,grant_type:'refresh_token',refresh_token:rt}),
+  box:rt=>tokenPost('https://api.box.com/oauth2/token',{grant_type:'refresh_token',refresh_token:rt,client_id:S.cfg.box,client_secret:S.cfg.boxSecret})};
+const rtBusy=new Map();
+function canRefresh(key){const a=acc(key),t=S.tok[key];return!!(a&&t&&t.rt&&RTF[a.prov])}
+function refreshTok(key){
+  if(rtBusy.has(key))return rtBusy.get(key);const a=acc(key),t=S.tok[key];
+  const p=RTF[a.prov](t.rt).then(r=>{S.tok[key]={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000,rt:r.refresh_token||t.rt};saveTok();renderNav();return true})
+    .catch(e=>{if(/invalid_grant|expired|revoked|invalid/i.test(e&&e.message||'')&&S.tok[key]){delete S.tok[key].rt;saveTok()}return false})
+    .finally(()=>rtBusy.delete(key));
+  rtBusy.set(key,p);return p}
+let lastAct=Date.now();for(const t of['pointerdown','keydown','wheel'])addEventListener(t,()=>{lastAct=Date.now()},true);
+async function keepTick(){
+  if(!KEEP())return;
+  for(const a of S.accs){const t=S.tok[a.email];if(t&&t.rt&&t.exp<Date.now()+5*60000)await refreshTok(a.email)}
+  // Google 沒有長期憑證：到期時，在你沒有操作、也沒有檔案在傳的時候，自動安靜地重新登入一次（畫面會回到原本的位置）
+  const g=S.accs.filter(a=>a.prov==='google'&&S.tok[a.email]&&!tokOk(a.email));
+  if(!g.length||SS.get('lq',null)||document.querySelector('.ov')||pv)return;
+  if(S.xfers.some(x=>!/完成|失敗|取消/.test(x.st||'')))return;
+  if(!document.hidden&&Date.now()-lastAct<90000)return;
+  if(SS.get('keepTry',0)>Date.now()-10*60000)return;SS.set('keepTry',Date.now());
+  SS.set('resume',S.cur?JSON.parse(JSON.stringify(S.cur)):null);
+  lqStart('auto',g.map(a=>({prov:a.prov,hint:a.mail,key:a.email,label:`${PROV[a.prov].name}・${dn(a)}`,ok:false,silent:true})));
+}
+async function keepBoot(){if(!KEEP())return;await Promise.all(S.accs.filter(a=>!tokOk(a.email)&&canRefresh(a.email)).map(a=>refreshTok(a.email)));renderNav();if(S.cur&&S.cur.home)renderMain()}
+function keepToggle(){const v=!KEEP();LS.set('keep',v);saveTok();
+  toast(v?'已開啟保持登入：關掉瀏覽器或電腦版再打開，也不用重新登入（公用電腦請不要開）':'已關閉保持登入：關掉瀏覽器後需要重新登入',8000)}
+setInterval(keepTick,60000);
+
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();
 openHome();
-lqBoot();
+keepBoot().finally(lqBoot);
 nativeInit();
 for(const a of S.accs)if(tokOk(a.email))refreshQuota(a.email);
 if(LS.get('dual',false))setDual(true);renderTabs();

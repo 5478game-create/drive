@@ -441,6 +441,19 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .dopt input{margin-top:3px;width:16px;height:16px;flex:none}.dopt span{display:flex;flex-direction:column;gap:2px}.dopt small{color:var(--mute);font-size:12px}
 .dnote{font-size:12px;color:var(--warn);margin-top:8px}
 .fput{margin:8px 10px 6px}
+/* 照片自動上傳 */
+.phst{margin-left:6px;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;background:var(--line);color:var(--mute)}
+.phst.on{background:#16a34a;color:#fff}
+.phdlg .phsec{margin:12px 0;padding-top:10px;border-top:1px solid var(--line)}
+.phdlg .pht{font-weight:600;margin-bottom:6px}
+.phdlg .phsrc{display:flex;gap:8px;align-items:center}
+.phdlg .phsrc code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px}
+.phdlg .phck,.phdlg .phsw{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+.phdlg .phsw{flex-wrap:wrap}
+.phdlg .phm{color:var(--mute);font-size:12px;margin-left:auto}
+.phdlg p.phm{margin:6px 0}
+.phdlg .lqlist{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.phdlg .row2{flex-wrap:wrap}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -1200,7 +1213,7 @@ function renderNav(){TREF=[];
       for(const d of S.drives[a.email]||[])h+=`<div class="nv sub${on(a.email,'sd:'+d.id)?' cur':''}" data-sec="sd:${esc(d.id)}" data-email="${esc(a.email)}"><svg class="i"><use href="#i-users"/></svg><span class="l">${esc(d.name)}</span></div>`;
       h+=`<div class="nv sub${on(a.email,'large')?' cur':''}" data-sec="large" data-email="${esc(a.email)}"><svg class="i"><use href="#i-chart"/></svg><span class="l">大型檔案</span></div>`}
   }
-  h+=`<div class="nv" data-a="addAcc" style="margin-top:8px;color:var(--mute)"><svg class="i"><use href="#i-new"/></svg><span class="l">新增雲端帳號</span></div><div class="nv" data-lqm style="color:var(--mute)"><svg class="i"><use href="#i-refresh"/></svg><span class="l">一鍵登入所有雲端</span></div><div class="nv" data-safe="" style="color:var(--mute)"><svg class="i"><use href="#i-chart"/></svg><span class="l">安全使用量</span></div><div class="nv" data-mfd style="color:var(--mute)"><svg class="i"><use href="#i-upload"/></svg><span class="l">單一檔案上限</span></div>${NATIVE?`<div class="nv" data-a="addNet" style="color:var(--mute)"><svg class="i"><use href="#i-link"/></svg><span class="l">新增網路位置</span></div>`:''}<div class="nv" data-a="settings" style="color:var(--mute)"><svg class="i"><use href="#i-gear"/></svg><span class="l">設定</span></div>`;
+  h+=`<div class="nv" data-a="addAcc" style="margin-top:8px;color:var(--mute)"><svg class="i"><use href="#i-new"/></svg><span class="l">新增雲端帳號</span></div><div class="nv" data-lqm style="color:var(--mute)"><svg class="i"><use href="#i-refresh"/></svg><span class="l">一鍵登入所有雲端</span></div><div class="nv" data-safe="" style="color:var(--mute)"><svg class="i"><use href="#i-chart"/></svg><span class="l">安全使用量</span></div><div class="nv" data-mfd style="color:var(--mute)"><svg class="i"><use href="#i-upload"/></svg><span class="l">單一檔案上限</span></div>${photoNav()}${NATIVE?`<div class="nv" data-a="addNet" style="color:var(--mute)"><svg class="i"><use href="#i-link"/></svg><span class="l">新增網路位置</span></div>`:''}<div class="nv" data-a="settings" style="color:var(--mute)"><svg class="i"><use href="#i-gear"/></svg><span class="l">設定</span></div>`;
   $('#nav').innerHTML=h;
 }
 function renderCrumbs(){
@@ -2211,6 +2224,144 @@ async function keepBoot(){if(!KEEP())return;await Promise.all(S.accs.filter(a=>!
 function keepToggle(){const v=!KEEP();LS.set('keep',v);saveTok();
   toast(v?'已開啟保持登入：關掉瀏覽器或電腦版再打開，也不用重新登入（公用電腦請不要開）':'已關閉保持登入：關掉瀏覽器後需要重新登入',8000)}
 setInterval(keepTick,60000);
+
+/* ================= 照片自動上傳 ================= */
+const PH_IMG=/\.(jpe?g|png|heic|heif|webp|gif|bmp|tiff?|dng|raw|cr2|cr3|nef|arw|orf|rw2|avif)$/i,PH_VID=/\.(mp4|mov|m4v|3gp|avi|mkv|webm)$/i;
+const PH0={on:false,targets:[],mode:'one',folder:'照片自動上傳',month:true,sub:true,video:false,src:null};
+const PH=()=>({...PH0,...LS.get('photo',{})});
+const PHDB=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gfx-photo',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('done')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=async(st,m,f)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction(st,m);const q=f(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+  return{get:(st,k)=>tx(st,'readonly',s=>s.get(k)),set:(st,k,v)=>tx(st,'readwrite',s=>s.put(v,k)),keys:st=>tx(st,'readonly',s=>s.getAllKeys()),clear:st=>tx(st,'readwrite',s=>s.clear()),
+    addMany:(st,ks)=>tx(st,'readwrite',s=>{for(const k of ks)s.put(1,k)})}})();
+const PHS={running:false,need:false,failed:new Set(),done:null,last:LS.get('photoLast',null)};
+const phCanFsa=()=>typeof window.showDirectoryPicker==='function';
+function phSrcLabel(c){const s=c.src;if(!s)return'尚未選擇';return s.kind==='native'?s.path:`（瀏覽器資料夾）${s.name||''}`}
+async function phDone(){if(!PHS.done){try{PHS.done=new Set(await PHDB.keys('done'))}catch{PHS.done=new Set()}}return PHS.done}
+async function phMark(keys){const d=await phDone();keys=keys.filter(k=>!d.has(k));if(!keys.length)return;keys.forEach(k=>d.add(k));try{await PHDB.addMany('done',keys)}catch{}}
+/* 掃描來源資料夾，回傳 {id,name,size,mtime,file()} */
+async function phScan(c,interactive){
+  const want=n=>PH_IMG.test(n)||(c.video&&PH_VID.test(n)),out=[],s=c.src;if(!s)return null;
+  if(s.kind==='native'){
+    const walk=async(dir,rel,d)=>{let ls=[];try{ls=await nat('list',{conn:'local',path:dir})}catch(e){if(!d)throw e;return}
+      for(const f of ls){if(isDir(f)){if(c.sub&&d<4&&!/^\./.test(f.name))await walk(f.id,rel+f.name+'/',d+1);continue}
+        if(!want(f.name))continue;const mt=f.modifiedTime?Date.parse(f.modifiedTime):0;
+        out.push({id:rel+f.name,name:f.name,size:+f.size||0,mtime:mt,file:async()=>{const b=await nat('read',{conn:'local',path:f.id});return new File([b],f.name,{lastModified:mt})}})}};
+    await walk(s.path,'',0);return out}
+  const h=await PHDB.get('kv','dir');if(!h){PHS.need=true;return null}
+  let pm=await h.queryPermission({mode:'read'});
+  if(pm!=='granted'&&interactive)pm=await h.requestPermission({mode:'read'});
+  if(pm!=='granted'){PHS.need=true;renderNav();return null}
+  PHS.need=false;
+  const walk=async(dh,rel,d)=>{for await(const e of dh.values()){
+    if(e.kind==='directory'){if(c.sub&&d<4&&!/^\./.test(e.name))await walk(e,rel+e.name+'/',d+1);continue}
+    if(!want(e.name))continue;let f;try{f=await e.getFile()}catch{continue}
+    out.push({id:rel+e.name,name:e.name,size:f.size,mtime:f.lastModified,file:async()=>f})}};
+  await walk(h,'',0);return out}
+const phKey=(it,t)=>`${it.id}|${it.size}|${it.mtime}@${t}`;
+function phTargets(c){return c.targets.filter(k=>acc(k)&&!PV(k).noAuth)}
+function phFits(k,size,plan){const a=acc(k),m=maxUp(a);return tokOk(k)&&(m.lim==null||size<=m.lim)&&allRoom(a,plan.get(k))>=size}
+/* 主程序：找出還沒上傳的照片並上傳 */
+async function photoRun({interactive=false,list=null}={}){
+  if(PHS.running){if(interactive)toast('照片正在上傳中，請稍等');return}
+  const c=PH(),tg=phTargets(c);
+  if(!tg.length){if(interactive)toast('請先在「照片自動上傳」設定裡勾選要存放的雲端');return}
+  PHS.running=true;renderNav();
+  try{
+    const items=list||await phScan(c,interactive);
+    if(!items){if(interactive&&!c.src)toast('請先選擇照片資料夾');return}
+    const done=await phDone(),plan=new Map(),jobs=[],skipOff=new Set();
+    for(const it of items.sort((a,b)=>a.mtime-b.mtime)){
+      if(c.mode==='each'){for(const k of tg){const dk=phKey(it,k);if(done.has(dk)||PHS.failed.has(dk))continue;
+          if(!tokOk(k)){skipOff.add(k);continue}if(!phFits(k,it.size,plan)){PHS.failed.add(dk);continue}
+          plan.set(k,(plan.get(k)||0)+it.size);jobs.push({it,k,dk})}}
+      else{const dk=phKey(it,'*');if(done.has(dk)||PHS.failed.has(dk))continue;
+        const ok=tg.filter(k=>phFits(k,it.size,plan));
+        if(!ok.length){if(tg.some(k=>!tokOk(k)))tg.filter(k=>!tokOk(k)).forEach(k=>skipOff.add(k));else PHS.failed.add(dk);continue}
+        const k=ok.sort((x,y)=>allRoom(acc(y),plan.get(y))-allRoom(acc(x),plan.get(x)))[0];
+        plan.set(k,(plan.get(k)||0)+it.size);jobs.push({it,k,dk})}}
+    if(!jobs.length){PHS.last=Date.now();LS.set('photoLast',PHS.last);
+      if(interactive)toast(skipOff.size?`沒有可以上傳的照片：${[...skipOff].map(k=>dn(acc(k))).join('、')} 尚未連線，連線後會自動補傳`:'沒有新的照片需要上傳',6000);return}
+    const caches=new Map(),folders=new Map(),locks=new Map(),cnt=new Map();let fail=0;
+    const folderOf=async(k,mt)=>{const d=new Date(mt||Date.now()),parts=[(c.folder||'照片自動上傳').trim()||'照片自動上傳'];
+      if(c.month)parts.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+      const fk=k+'\n'+parts.join('/');if(folders.has(fk))return folders.get(fk);
+      const pr=(locks.get(k)||Promise.resolve()).then(async()=>{let cache=caches.get(k);if(!cache){cache=new Map();caches.set(k,cache)}let p=rootOf(k);for(const n of parts)p=await ensureFolder(k,p,n,cache);
+        const kids=await PV(k).list(k,p).catch(()=>[]);return{id:p,names:new Map(kids.filter(f=>!isDir(f)).map(f=>[f.name.toLowerCase(),+f.size||0])),taken:new Set(kids.map(f=>f.name.toLowerCase()))}});locks.set(k,pr.catch(()=>{}));
+      folders.set(fk,pr);pr.catch(()=>folders.delete(fk));return pr};
+    for(const j of jobs)j.x=xferAdd('📷 '+j.it.name,j.it.size);
+    let i=0;const run=async()=>{while(i<jobs.length){const j=jobs[i++];
+      try{const f=await folderOf(j.k,j.it.mtime),lk=j.it.name.toLowerCase();
+        if(f.names.get(lk)===j.it.size){xferDone(j.x);await phMark([j.dk]);continue}
+        j.x.st='上傳中';xferRender();const file=await j.it.file(),name=uniqName(j.it.name,f.taken);
+        await uploadFile(j.k,file,f.id,{name,onProgress:v=>{j.x.done=v;xferRender()}});
+        f.names.set(name.toLowerCase(),j.it.size);xferDone(j.x);await phMark([j.dk]);cnt.set(j.k,(cnt.get(j.k)||0)+1)}
+      catch(e){fail++;xferFail(j.x,errMsg(e))}}};
+    await Promise.all([run(),run()]);
+    for(const k of plan.keys()){invalidate(k);refreshQuota(k)}
+    PHS.last=Date.now();LS.set('photoLast',PHS.last);LS.set('photoCount',(LS.get('photoCount',0)||0)+[...cnt.values()].reduce((a,b)=>a+b,0));
+    if(cnt.size||fail)toast(`照片自動上傳：${cnt.size?[...cnt].map(([k,v])=>`${PV(k).name}・${dn(acc(k))} ${v} 張`).join('、'):'沒有成功上傳'}${fail?`，失敗 ${fail} 張（下次會再試）`:''}${skipOff.size?`；${[...skipOff].map(k=>dn(acc(k))).join('、')} 未連線，連線後補傳`:''}`,8000);
+  }catch(e){if(interactive)toast('照片自動上傳失敗：'+errMsg(e),8000)}
+  finally{PHS.running=false;renderNav()}
+}
+function photoNav(){const c=PH();const st=PHS.running?'上傳中…':PHS.need&&c.on?'按這裡允許讀取資料夾':c.on?'開':'關';
+  return`<div class="nv" data-photo style="color:var(--mute)"><svg class="i"><use href="#i-upload"/></svg><span class="l">照片自動上傳<b class="phst${c.on?' on':''}">${esc(st)}</b></span></div>`}
+function phChoice({title,body,a,b}){return new Promise(res=>{const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<div class="dlg"><h2></h2><p style="white-space:pre-line"></p><div class="row2"><button class="tb bd" data-r="b"></button><button class="tb pri" data-r="a"></button></div></div>`;
+  o.querySelector('h2').textContent=title;o.querySelector('p').textContent=body;o.querySelector('[data-r=a]').textContent=a;o.querySelector('[data-r=b]').textContent=b;
+  o.addEventListener('click',e=>{const x=e.target.closest('[data-r]');if(x){o.remove();res(x.dataset.r)}});document.body.appendChild(o)})}
+async function phPickSrc(c){
+  if(NATIVE){const p=await nat('pickFolder').catch(()=>null);if(p)return{kind:'native',path:p};return null}
+  if(!phCanFsa()){toast('這個瀏覽器不能自動監看資料夾（手機或 Safari／Firefox）。請用電腦版或電腦上的 Chrome／Edge；也可以按「挑選照片上傳」手動選照片',10000);return null}
+  try{const h=await showDirectoryPicker({id:'photo',mode:'read',startIn:'pictures'});await PHDB.set('kv','dir',h);return{kind:'fsa',name:h.name}}catch{return null}}
+async function photoDlg(){
+  const c=PH();
+  if(!c.src&&NATIVE){try{const inf=await nat('info');if(inf&&inf.paths&&inf.paths.pictures)c.src={kind:'native',path:inf.paths.pictures}}catch{}}
+  const accs=allAccs(),o=document.createElement('div');o.className='ov';
+  const row=a=>{const q=a.quota,room=q&&q.limit!=null?`剩 ${fmtSize(Math.max(0,allRoom(a)))}`:'';
+    return`<label class="lqrow"><input type="checkbox" data-pt="${esc(a.email)}"${c.targets.includes(a.email)?' checked':''}>${pbadge(PV(a.email))}<span>${esc(PV(a.email).name)}・${esc(dn(a))}</span><span class="phm">${tokOk(a.email)?room:'未連線'}</span></label>`};
+  const last=PHS.last?new Date(PHS.last).toLocaleString():'還沒有';
+  o.innerHTML=`<div class="dlg phdlg" style="max-width:560px"><h2>照片自動上傳</h2>
+  <label class="phsw"><input type="checkbox" data-pon${c.on?' checked':''}><b>開啟照片自動上傳</b><span class="phm">每 1 分鐘檢查一次新照片（程式開著的時候）</span></label>
+  <div class="phsec"><div class="pht">照片來源資料夾</div><div class="phsrc"><code data-psrc>${esc(phSrcLabel(c))}</code><button class="tb bd" data-pick>選擇資料夾</button></div>
+  ${!NATIVE&&!phCanFsa()?'<p class="phm">這個瀏覽器不能自動監看資料夾，請用電腦版；手機可以按下方「挑選照片上傳」手動挑選。</p>':''}
+  <label class="phck"><input type="checkbox" data-psub${c.sub?' checked':''}>包含子資料夾</label><label class="phck"><input type="checkbox" data-pvid${c.video?' checked':''}>影片也一起上傳</label></div>
+  <div class="phsec"><div class="pht">存放到哪些雲端（可多選）</div><div class="lqlist">${accs.map(row).join('')||'<p class="phm">還沒有雲端帳號</p>'}</div>
+  <div class="phmode"><label class="phck"><input type="radio" name="pmode" value="one"${c.mode!=='each'?' checked':''}>只存一份：自動放到勾選雲端中剩餘空間最多的</label>
+  <label class="phck"><input type="radio" name="pmode" value="each"${c.mode==='each'?' checked':''}>每個勾選的雲端都存一份（備份）</label></div></div>
+  <div class="phsec"><div class="pht">雲端上的資料夾</div><div class="phsrc"><input class="txt" data-pfold style="width:100%" value="${esc(c.folder)}"></div>
+  <label class="phck"><input type="checkbox" data-pmon${c.month?' checked':''}>依年月分資料夾（例如 照片自動上傳/2026-12）</label></div>
+  <p class="phm">上次檢查：${esc(last)}　累計自動上傳：${LS.get('photoCount',0)||0} 張</p>
+  <div class="row2"><button class="tb bd" data-pman>挑選照片上傳</button><button class="tb bd" data-pnow>立即檢查</button><button class="tb bd" data-r="0">取消</button><button class="tb pri" data-psave>儲存</button></div></div>`;
+  document.body.appendChild(o);
+  const collect=()=>({...c,on:o.querySelector('[data-pon]').checked,sub:o.querySelector('[data-psub]').checked,video:o.querySelector('[data-pvid]').checked,month:o.querySelector('[data-pmon]').checked,
+    folder:(o.querySelector('[data-pfold]').value||'').trim().replace(/[\\/:*?"<>|]/g,'')||'照片自動上傳',mode:o.querySelector('[name=pmode]:checked').value,
+    targets:[...o.querySelectorAll('[data-pt]:checked')].map(x=>x.dataset.pt)});
+  let srcChanged=false;
+  const save=async()=>{const n=collect();
+    if(n.on&&!n.src){toast('請先選擇照片來源資料夾');return false}
+    if(n.on&&!n.targets.length){toast('請至少勾選一個要存放的雲端');return false}
+    const first=n.on&&(!PH().on||srcChanged);LS.set('photo',n);PHS.failed.clear();
+    if(first){const ls=await phScan(n,true).catch(()=>null);
+      if(ls&&ls.length){const d=await phDone(),tg=phTargets(n),todo=ls.filter(it=>n.mode==='each'?tg.some(k=>!d.has(phKey(it,k))):!d.has(phKey(it,'*')));
+        if(todo.length){const r=await phChoice({title:'資料夾裡已經有照片',body:`有 ${todo.length} 張照片${n.video?'／影片':''}還沒上傳（共 ${fmtSize(todo.reduce((a,b)=>a+b.size,0))}）。\n要現在全部上傳，還是只上傳以後新增的？`,a:'全部上傳',b:'只上傳以後新增的'});
+          if(r==='b')await phMark(todo.flatMap(it=>n.mode==='each'?tg.map(k=>phKey(it,k)):[phKey(it,'*')]))}}}
+    renderNav();return true};
+  o.addEventListener('click',async e=>{
+    if(e.target===o||e.target.closest('[data-r="0"]')){o.remove();return}
+    if(e.target.closest('[data-pick]')){const s=await phPickSrc(c);if(s){c.src=s;srcChanged=true;o.querySelector('[data-psrc]').textContent=phSrcLabel(c)}return}
+    if(e.target.closest('[data-psave]')){if(await save()){o.remove();const n=PH();toast(n.on?`照片自動上傳已開啟，存到：${phTargets(n).map(k=>dn(acc(k))).join('、')}`:'照片自動上傳已關閉',6000);if(n.on)photoRun()}return}
+    if(e.target.closest('[data-pnow]')){if(await save()){o.remove();photoRun({interactive:true})}return}
+    if(e.target.closest('[data-pman]')){const n=collect();if(!n.targets.length){toast('請至少勾選一個要存放的雲端');return}LS.set('photo',{...n,on:PH().on&&n.on});
+      const inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.accept=n.video?'image/*,video/*':'image/*';
+      inp.onchange=()=>{const fs=[...inp.files];if(!fs.length)return;o.remove();
+        photoRun({interactive:true,list:fs.map(f=>({id:'pick/'+f.name,name:f.name,size:f.size,mtime:f.lastModified,file:async()=>f}))})};inp.click();return}
+  });
+  o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')o.remove()});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;e.stopPropagation();
+  const c=PH();if(c.on&&PHS.need&&c.src&&c.src.kind==='fsa'){photoRun({interactive:true});return}photoDlg()},true);
+function photoTick(){const c=PH();if(c.on&&!PHS.running&&!document.querySelector('.ov'))photoRun()}
+setInterval(photoTick,60000);setTimeout(photoTick,6000);
 
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();

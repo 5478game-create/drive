@@ -522,6 +522,14 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 <script>
 {
+/* 手機 App 登入回來：網頁版收到 App 的登入結果時，把它交回 App */
+(()=>{if(window.AndroidApp)return;const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
+  const st=q.get('state')||h.get('state')||'';if(!/^app_/.test(st))return;
+  const u='pofucloud://auth'+location.search+location.hash;
+  document.documentElement.innerHTML='<head><meta name="viewport" content="width=device-width,initial-scale=1"><title>回到潑婦雲端總管</title></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:60px 20px;color:#223"><h2>登入完成</h2><p>正在回到「潑婦雲端總管」App…</p><p><a id="go" href="'+u.replace(/"/g,'&quot;')+'" style="display:inline-block;margin-top:16px;padding:14px 28px;background:#3B4CCA;color:#fff;border-radius:12px;text-decoration:none;font-size:18px">回到 App</a></p><p style="color:#888;font-size:13px">如果沒有自動回去，請按上面的按鈕</p></body>';
+  setTimeout(()=>{location.href=u},50);
+  throw new Error('app-login-bounce');
+})();
 /* ================= 設定 ================= */
 const FOLDER='application/vnd.google-apps.folder';
 const GDOC='application/vnd.google-apps.';
@@ -597,7 +605,7 @@ function xhrSend(url,{method='POST',headers={},body,onProgress}){return new Prom
 async function tokenPost(url,params){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params)});let j={};try{j=await r.json()}catch{}if(!r.ok||!j.access_token)throw{message:j.error_description||j.error||('HTTP '+r.status)};return j}
 const qs=o=>Object.entries(o).filter(([,v])=>v!=null&&v!=='').map(([k,v])=>k+'='+enc(v)).join('&');
 const gq=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-const REDIR=()=>location.origin+location.pathname;
+const REDIR=()=>window.AndroidApp?'https://5478game-create.github.io/drive/':location.origin+location.pathname;
 
 /* ================= Google ================= */
 async function gList(key,params,max=5000){
@@ -781,7 +789,7 @@ async function startLogin(prov,hint,opt={}){
   const P=PROV[prov];if(!S.cfg[prov]||(prov==='box'&&!S.cfg.boxSecret)){settingsDialog(prov);toast(`請先填入 ${P.name} 的應用程式 ID`,5000);return}
   const st=b64u(crypto.getRandomValues(new Uint8Array(12)).buffer),v=b64u(crypto.getRandomValues(new Uint8Array(32)).buffer);
   const c=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
-  SS.set('pend',{st,prov,v,hint:hint||'',back:S.cur&&!S.cur.home?S.cur:null});location.href=P.authUrl({st,c,hint,silent:opt.silent});
+  const pd={st:(window.AndroidApp?'app_':'')+st,prov,v,hint:hint||'',back:S.cur&&!S.cur.home?S.cur:null};SS.set('pend',pd);const au=P.authUrl({st:pd.st,c,hint,silent:opt.silent});if(window.AndroidApp){LS.set('pendApp',pd);window.AndroidApp.openUrl(au)}else location.href=au;
 }
 function addAccount(){
   const o=document.createElement('div');o.className='ov';
@@ -792,13 +800,13 @@ function addAccount(){
 function reconnect(key){const a=acc(key);if(a&&PROV[a.prov].noAuth){toast(NATIVE?'無法連線，請稍後再試':'這個位置只有電腦版可以使用');return}startLogin(a?a.prov:'google',a?a.mail:key)}
 const cleanUrl=()=>history.replaceState(null,'',location.pathname);
 async function fromRedirect(){
-  const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),pend=SS.get('pend',null);
+  const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),pend=SS.get('pend',null)||LS.get('pendApp',null);
   let prov,t,exp,rt;
   if(h.get('access_token')){prov='google';t=h.get('access_token');exp=+h.get('expires_in')||3600}
   else if(q.get('code')&&pend&&q.get('state')===pend.st){prov=pend.prov;cleanUrl();const tt=toast('正在完成登入…',0);try{const r=await PROV[prov].token(q.get('code'),pend.v);t=r.access_token;exp=+r.expires_in||3600;rt=r.refresh_token}catch(e){tt.remove();toast(`${PROV[prov].name} 登入失敗：${e.message||''}`,9000);return false}tt.remove()}
-  else if(h.get('error')||q.get('error')){cleanUrl();SS.set('pend',null);const m=q.get('error_description')||q.get('error')||h.get('error');toast('登入失敗：'+(m==='access_denied'?'你沒有允許存取，或這個帳號不在允許名單中':m),9000);return false}
+  else if(h.get('error')||q.get('error')){cleanUrl();(SS.set('pend',null),LS.set('pendApp',null));const m=q.get('error_description')||q.get('error')||h.get('error');toast('登入失敗：'+(m==='access_denied'?'你沒有允許存取，或這個帳號不在允許名單中':m),9000);return false}
   else return false;
-  cleanUrl();SS.set('pend',null);
+  cleanUrl();(SS.set('pend',null),LS.set('pendApp',null));
   try{const ab=await PROV[prov].about(t);const key=prov==='google'?ab.mail:prov+':'+ab.mail;S.tok[key]={t,exp:Date.now()+exp*1000,...((rt||(S.tok[key]&&S.tok[key].rt))?{rt:rt||S.tok[key].rt}:{})};saveTok();
     let a=acc(key);if(!a){a={email:key,prov,mail:ab.mail,name:ab.name||ab.mail,photo:ab.photo||''};S.accs.push(a);toast(`已登入 ${PROV[prov].name}：${ab.mail}`)}else{a.name=ab.name||a.name;a.photo=ab.photo||a.photo;toast(`已重新連線 ${ab.mail}`)}
     setQuota(a,ab.quota);S.open.add(key);saveAccs();checkFull(a);
@@ -923,7 +931,7 @@ async function shareLink(f){
 
 /* 下載與內容 */
 const fileBlob=(key,f,exp)=>PV(key).blob(key,f,exp);
-function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function saveBlob(blob,name){if(window.AndroidApp){appSave(blob,name);return}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 let zipP=null;
 function loadZip(){return zipP||(zipP=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>{zipP=null;rej({message:'無法載入 ZIP 元件'})};document.head.appendChild(s)}))}
 async function zipOf(key,list,x){
@@ -1866,7 +1874,7 @@ function lqGo(q){const it=q.list[q.i];SS.set('lq',q);startLogin(it.prov,it.hint,
 async function lqBoot(){
   const had=/(access_token|error)=/.test(location.hash)||/[?&](code|error)=/.test(location.search);
   const q0=SS.get('lq',null),c0=q0&&q0.list[q0.i];let r;
-  if(c0&&c0.silent&&/[#&?]error=/.test(location.hash+location.search)){cleanUrl();SS.set('pend',null);r=false}else r=await fromRedirect();
+  if(c0&&c0.silent&&/[#&?]error=/.test(location.hash+location.search)){cleanUrl();(SS.set('pend',null),LS.set('pendApp',null));r=false}else r=await fromRedirect();
   const q=SS.get('lq',null);
   if(!q){if(!had&&(LS.get('autoLogin',false)||KEEP())&&!SS.get('autoTried',false)){SS.set('autoTried',true);const {it}=lqItems('auto');if(it.some(x=>!x.ok))lqAuto()}return}
   const it=q.list[q.i];if(!it){SS.set('lq',null);return}
@@ -2211,6 +2219,7 @@ let lastAct=Date.now();for(const t of['pointerdown','keydown','wheel'])addEventL
 async function keepTick(){
   if(!KEEP())return;
   for(const a of S.accs){const t=S.tok[a.email];if(t&&t.rt&&t.exp<Date.now()+5*60000)await refreshTok(a.email)}
+  if(window.AndroidApp)return;
   // Google 沒有長期憑證：到期時，在你沒有操作、也沒有檔案在傳的時候，自動安靜地重新登入一次（畫面會回到原本的位置）
   const g=S.accs.filter(a=>a.prov==='google'&&S.tok[a.email]&&!tokOk(a.email));
   if(!g.length||SS.get('lq',null)||document.querySelector('.ov')||pv)return;
@@ -2235,12 +2244,18 @@ const PHDB=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexe
     addMany:(st,ks)=>tx(st,'readwrite',s=>{for(const k of ks)s.put(1,k)})}})();
 const PHS={running:false,need:false,failed:new Set(),done:null,last:LS.get('photoLast',null)};
 const phCanFsa=()=>typeof window.showDirectoryPicker==='function';
-function phSrcLabel(c){const s=c.src;if(!s)return'尚未選擇';return s.kind==='native'?s.path:`（瀏覽器資料夾）${s.name||''}`}
+function phSrcLabel(c){const s=c.src;if(!s)return'尚未選擇';return s.kind==='android'?'手機相簿（相機拍的照片與截圖）':s.kind==='native'?s.path:`（瀏覽器資料夾）${s.name||''}`}
 async function phDone(){if(!PHS.done){try{PHS.done=new Set(await PHDB.keys('done'))}catch{PHS.done=new Set()}}return PHS.done}
 async function phMark(keys){const d=await phDone();keys=keys.filter(k=>!d.has(k));if(!keys.length)return;keys.forEach(k=>d.add(k));try{await PHDB.addMany('done',keys)}catch{}}
 /* 掃描來源資料夾，回傳 {id,name,size,mtime,file()} */
 async function phScan(c,interactive){
   const want=n=>PH_IMG.test(n)||(c.video&&PH_VID.test(n)),out=[],s=c.src;if(!s)return null;
+  if(s.kind==='android'){if(!APP)return null;
+    if(!APP.hasMediaPerm()){if(interactive){APP.requestMediaPerm();for(let i=0;i<120&&!APP.hasMediaPerm();i++)await new Promise(r=>setTimeout(r,500))}
+      if(!APP.hasMediaPerm()){PHS.need=true;renderNav();return null}}
+    PHS.need=false;let ls=[];try{ls=JSON.parse(APP.listMedia(!!c.video)||'[]')}catch{}
+    return ls.filter(f=>want(f.name)||(c.video&&/^video\//.test(f.mime||''))||/^image\//.test(f.mime||'')).map(f=>({id:(f.dir||'')+f.name,name:f.name,size:+f.size||0,mtime:+f.mtime||0,
+      file:async()=>{const b=APP.readMedia(f.id);if(!b)throw{message:'讀不到這張照片'};const bl=await (await fetch('data:'+(f.mime||'application/octet-stream')+';base64,'+b)).blob();return new File([bl],f.name,{type:f.mime||bl.type,lastModified:+f.mtime||0})}}))}
   if(s.kind==='native'){
     const walk=async(dir,rel,d)=>{let ls=[];try{ls=await nat('list',{conn:'local',path:dir})}catch(e){if(!d)throw e;return}
       for(const f of ls){if(isDir(f)){if(c.sub&&d<4&&!/^\./.test(f.name))await walk(f.id,rel+f.name+'/',d+1);continue}
@@ -2310,20 +2325,22 @@ function phChoice({title,body,a,b}){return new Promise(res=>{const o=document.cr
   o.querySelector('h2').textContent=title;o.querySelector('p').textContent=body;o.querySelector('[data-r=a]').textContent=a;o.querySelector('[data-r=b]').textContent=b;
   o.addEventListener('click',e=>{const x=e.target.closest('[data-r]');if(x){o.remove();res(x.dataset.r)}});document.body.appendChild(o)})}
 async function phPickSrc(c){
+  if(APP){APP.requestMediaPerm();return{kind:'android'}}
   if(NATIVE){const p=await nat('pickFolder').catch(()=>null);if(p)return{kind:'native',path:p};return null}
   if(!phCanFsa()){toast('這個瀏覽器不能自動監看資料夾（手機或 Safari／Firefox）。請用電腦版或電腦上的 Chrome／Edge；也可以按「挑選照片上傳」手動選照片',10000);return null}
   try{const h=await showDirectoryPicker({id:'photo',mode:'read',startIn:'pictures'});await PHDB.set('kv','dir',h);return{kind:'fsa',name:h.name}}catch{return null}}
 async function photoDlg(){
   const c=PH();
+  if(!c.src&&APP)c.src={kind:'android'};
   if(!c.src&&NATIVE){try{const inf=await nat('info');if(inf&&inf.paths&&inf.paths.pictures)c.src={kind:'native',path:inf.paths.pictures}}catch{}}
   const accs=allAccs(),o=document.createElement('div');o.className='ov';
   const row=a=>{const q=a.quota,room=q&&q.limit!=null?`剩 ${fmtSize(Math.max(0,allRoom(a)))}`:'';
     return`<label class="lqrow"><input type="checkbox" data-pt="${esc(a.email)}"${c.targets.includes(a.email)?' checked':''}>${pbadge(PV(a.email))}<span>${esc(PV(a.email).name)}・${esc(dn(a))}</span><span class="phm">${tokOk(a.email)?room:'未連線'}</span></label>`};
   const last=PHS.last?new Date(PHS.last).toLocaleString():'還沒有';
   o.innerHTML=`<div class="dlg phdlg" style="max-width:560px"><h2>照片自動上傳</h2>
-  <label class="phsw"><input type="checkbox" data-pon${c.on?' checked':''}><b>開啟照片自動上傳</b><span class="phm">每 1 分鐘檢查一次新照片（程式開著的時候）</span></label>
-  <div class="phsec"><div class="pht">照片來源資料夾</div><div class="phsrc"><code data-psrc>${esc(phSrcLabel(c))}</code><button class="tb bd" data-pick>選擇資料夾</button></div>
-  ${!NATIVE&&!phCanFsa()?'<p class="phm">這個瀏覽器不能自動監看資料夾，請用電腦版；手機可以按下方「挑選照片上傳」手動挑選。</p>':''}
+  <label class="phsw"><input type="checkbox" data-pon${c.on?' checked':''}><b>開啟照片自動上傳</b><span class="phm">每 1 分鐘檢查一次新照片（${APP?'App':'程式'}開著的時候）</span></label>
+  <div class="phsec"><div class="pht">照片來源資料夾</div><div class="phsrc"><code data-psrc>${esc(phSrcLabel(c))}</code><button class="tb bd" data-pick>${APP?'允許讀取相簿':'選擇資料夾'}</button></div>
+  ${!APP&&!NATIVE&&!phCanFsa()?'<p class="phm">這個瀏覽器不能自動監看資料夾，請用電腦版；手機可以按下方「挑選照片上傳」手動挑選。</p>':''}
   <label class="phck"><input type="checkbox" data-psub${c.sub?' checked':''}>包含子資料夾</label><label class="phck"><input type="checkbox" data-pvid${c.video?' checked':''}>影片也一起上傳</label></div>
   <div class="phsec"><div class="pht">存放到哪些雲端（可多選）</div><div class="lqlist">${accs.map(row).join('')||'<p class="phm">還沒有雲端帳號</p>'}</div>
   <div class="phmode"><label class="phck"><input type="radio" name="pmode" value="one"${c.mode!=='each'?' checked':''}>只存一份：自動放到勾選雲端中剩餘空間最多的</label>
@@ -2359,9 +2376,23 @@ async function photoDlg(){
   o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')o.remove()});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;e.stopPropagation();
-  const c=PH();if(c.on&&PHS.need&&c.src&&c.src.kind==='fsa'){photoRun({interactive:true});return}photoDlg()},true);
+  const c=PH();if(c.on&&PHS.need&&c.src&&c.src.kind!=='native'){photoRun({interactive:true});return}photoDlg()},true);
 function photoTick(){const c=PH();if(c.on&&!PHS.running&&!document.querySelector('.ov'))photoRun()}
 setInterval(photoTick,60000);setTimeout(photoTick,6000);
+
+/* ================= 手機 App（Android）專用 ================= */
+const APP=window.AndroidApp||null;
+function appSave(blob,name){const r=new FileReader();r.onload=()=>{const b=String(r.result).split(',')[1]||'';let m='';try{m=APP.saveFile(name,blob.type||'application/octet-stream',b)}catch(e){m='儲存失敗：'+(e&&e.message||e)}toast(m||'已存到「下載」資料夾',6000)};r.readAsDataURL(blob)}
+async function appCheckUpdate(manual){
+  if(!APP)return;try{const cur=+APP.versionCode();
+    const r=await (await fetch('https://api.github.com/repos/5478game-create/drive/releases?per_page=20',{cache:'no-store'})).json();
+    const a=(r||[]).find(x=>/^apk-1\.0\.\d+$/.test(x.tag_name));if(!a){if(manual)toast('找不到更新資訊');return}
+    const n=+a.tag_name.split('.').pop(),as=(a.assets||[]).find(x=>/\.apk$/i.test(x.name));
+    if(!(n>cur)||!as){if(manual)toast(`已經是最新版本（1.0.${cur}）`);return}
+    if(!manual&&LS.get('apkSkip',0)===n)return;
+    if(await ask({title:'有新版本',body:`潑婦雲端總管手機版有新版本 1.0.${n}（目前是 1.0.${cur}）。\n要下載更新嗎？下載完成後點一下檔案就能安裝。`,ok:'下載更新'}))APP.openUrl(as.browser_download_url);else LS.set('apkSkip',n);
+  }catch{if(manual)toast('檢查更新失敗，請確認網路')}}
+if(APP){document.documentElement.classList.add('in-app');setTimeout(()=>appCheckUpdate(false),8000)}
 
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();

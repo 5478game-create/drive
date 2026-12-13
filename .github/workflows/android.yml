@@ -1,0 +1,135 @@
+name: 建置手機版 APK
+
+on:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: 取回簽章金鑰（只存在 GitHub 快取，不放在公開程式碼裡）
+        id: ks
+        uses: actions/cache@v4
+        with:
+          path: keystore
+          key: apk-keystore-v1
+      - name: 第一次建置時產生簽章金鑰
+        if: steps.ks.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p keystore
+          keytool -genkeypair -keystore keystore/key.jks -storetype PKCS12 -storepass drive5478 -keypass drive5478 -alias drive -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Pofu Cloud, C=TW"
+      - name: 產生 Android 專案
+        run: |
+          mkdir -p app/src/main/res/values app/src/main/res/mipmap && cd app
+          cp ../keystore/key.jks key.jks
+          pip install --quiet pillow
+          python3 - <<'X'
+          from PIL import Image, ImageDraw
+          S=432; im=Image.new('RGBA',(S,S),(0,0,0,0)); d=ImageDraw.Draw(im)
+          g=Image.new('RGBA',(S,S)); gd=ImageDraw.Draw(g)
+          for y in range(S): gd.line([(0,y),(S,y)],fill=(int(70-20*y/S),int(95-35*y/S),int(230-25*y/S),255))
+          m=Image.new('L',(S,S),0); ImageDraw.Draw(m).rounded_rectangle([0,0,S-1,S-1],radius=96,fill=255); im.paste(g,(0,0),m)
+          w=(255,255,255,255)
+          for e in [(86,196,206,316),(140,130,290,280),(232,170,352,290)]: d.ellipse(e,fill=w)
+          d.rounded_rectangle([86,236,352,316],radius=40,fill=w)
+          y=(246,186,60,255); d.rounded_rectangle([160,198,214,222],radius=8,fill=(230,160,40,255)); d.rounded_rectangle([160,210,280,290],radius=10,fill=y)
+          im.resize((192,192),Image.LANCZOS).save('src/main/res/mipmap/ic_launcher.png')
+          X
+          cat > settings.gradle <<'X'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = 'pofu-drive'
+          X
+          cat > gradle.properties <<'X'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2g
+          X
+          cat > build.gradle <<'X'
+          plugins { id 'com.android.application' version '8.5.2' }
+          def vc = (System.getenv('VC') ?: '1').toInteger()
+          android {
+            namespace 'io.github.game5478.drive'
+            compileSdk 34
+            defaultConfig {
+              applicationId 'io.github.game5478.drive'
+              minSdk 21
+              targetSdk 34
+              versionCode vc
+              versionName "1.0.${vc}"
+            }
+            signingConfigs { rel { storeFile file('key.jks'); storePassword 'drive5478'; keyAlias 'drive'; keyPassword 'drive5478' } }
+            buildTypes { release { minifyEnabled false; signingConfig signingConfigs.rel } }
+          }
+          dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
+          X
+          cat > src/main/res/values/strings.xml <<'X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <string name="app_name">潑婦雲端總管</string>
+            <string name="asset_statements">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://5478game-create.github.io\"}}]</string>
+            <color name="bar">#3B4CCA</color>
+            <color name="bg">#FFFFFF</color>
+          </resources>
+          X
+          cat > src/main/AndroidManifest.xml <<'X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:allowBackup="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+              <meta-data android:name="asset_statements" android:resource="@string/asset_statements"/>
+              <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true" android:label="@string/app_name">
+                <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://5478game-create.github.io/drive/"/>
+                <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/bar"/>
+                <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/bg"/>
+                <meta-data android:name="android.support.customtabs.trusted.FALLBACK_STRATEGY" android:value="customtabs"/>
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+              <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity"/>
+              <activity android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity" android:configChanges="orientation|screenSize"/>
+            </application>
+            <queries>
+              <intent><action android:name="android.support.customtabs.action.CustomTabsService"/></intent>
+            </queries>
+          </manifest>
+          X
+      - name: 打包 APK
+        working-directory: app
+        env:
+          VC: ${{ github.run_number }}
+        run: |
+          gradle assembleRelease --no-daemon
+          cp build/outputs/apk/release/*.apk ../PofuCloud-${{ github.run_number }}.apk
+          ls -la ..
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: PofuCloud-*.apk
+      - name: 發佈到 Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "apk-1.0.${{ github.run_number }}" PofuCloud-*.apk \
+            --repo "${{ github.repository }}" \
+            --title "潑婦雲端總管 手機版 APK 1.0.${{ github.run_number }}" \
+            --notes "Android 手機下載 PofuCloud APK 安裝（需要允許安裝不明來源的應用程式）。手機需要有 Chrome 瀏覽器。" \
+            --latest=false

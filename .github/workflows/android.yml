@@ -53,8 +53,8 @@ jobs:
           im.resize((192,192),Image.LANCZOS).save('src/main/res/mipmap/ic_launcher.png')
           X
           cat > settings.gradle <<'X'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          pluginManagement { repositories { google(); maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }; mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }; mavenCentral() } }
           rootProject.name = 'pofu-drive'
           X
           cat > gradle.properties <<'X'
@@ -117,7 +117,7 @@ jobs:
         env:
           VC: ${{ github.run_number }}
         run: |
-          gradle assembleRelease --no-daemon
+          gradle assembleRelease --no-daemon || (sleep 60 && gradle assembleRelease --no-daemon) || (sleep 120 && gradle assembleRelease --no-daemon)
           cp build/outputs/apk/release/*.apk ../PofuCloud-${{ github.run_number }}.apk
           ls -la ..
       - uses: actions/upload-artifact@v4

@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/android.yml'
+      - 'index.html'
   workflow_dispatch:
 
 permissions:
@@ -17,6 +18,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -37,8 +41,9 @@ jobs:
           keytool -genkeypair -keystore keystore/key.jks -storetype PKCS12 -storepass drive5478 -keypass drive5478 -alias drive -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Pofu Cloud, C=TW"
       - name: 產生 Android 專案
         run: |
-          mkdir -p app/src/main/res/values app/src/main/res/mipmap && cd app
+          mkdir -p app/src/main/res/values app/src/main/res/mipmap app/src/main/assets app/src/main/java/io/github/game5478/drive && cd app
           cp ../keystore/key.jks key.jks
+          cp ../repo/index.html src/main/assets/index.html
           pip install --quiet pillow
           python3 - <<'X'
           from PIL import Image, ImageDraw
@@ -69,48 +74,298 @@ jobs:
             compileSdk 34
             defaultConfig {
               applicationId 'io.github.game5478.drive'
-              minSdk 21
+              minSdk 24
               targetSdk 34
               versionCode vc
               versionName "1.0.${vc}"
             }
             signingConfigs { rel { storeFile file('key.jks'); storePassword 'drive5478'; keyAlias 'drive'; keyPassword 'drive5478' } }
             buildTypes { release { minifyEnabled false; signingConfig signingConfigs.rel } }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
           }
-          dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
+          dependencies {
+            implementation 'androidx.webkit:webkit:1.11.0'
+            implementation 'androidx.browser:browser:1.8.0'
+          }
           X
           cat > src/main/res/values/strings.xml <<'X'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
             <string name="app_name">潑婦雲端總管</string>
-            <string name="asset_statements">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://5478game-create.github.io\"}}]</string>
             <color name="bar">#3B4CCA</color>
-            <color name="bg">#FFFFFF</color>
+            <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+              <item name="android:statusBarColor">@color/bar</item>
+              <item name="android:windowBackground">@android:color/white</item>
+            </style>
           </resources>
           X
           cat > src/main/AndroidManifest.xml <<'X'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
-            <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:allowBackup="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
-              <meta-data android:name="asset_statements" android:resource="@string/asset_statements"/>
-              <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true" android:label="@string/app_name">
-                <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://5478game-create.github.io/drive/"/>
-                <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/bar"/>
-                <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/bg"/>
-                <meta-data android:name="android.support.customtabs.trusted.FALLBACK_STRATEGY" android:value="customtabs"/>
+            <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+            <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+            <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+            <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+            <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+                android:allowBackup="true" android:theme="@style/AppTheme" android:hardwareAccelerated="true" android:requestLegacyExternalStorage="true">
+              <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+                  android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|smallestScreenSize|uiMode|density"
+                  android:windowSoftInputMode="adjustResize">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN"/>
                   <category android:name="android.intent.category.LAUNCHER"/>
                 </intent-filter>
+                <intent-filter>
+                  <action android:name="android.intent.action.VIEW"/>
+                  <category android:name="android.intent.category.DEFAULT"/>
+                  <category android:name="android.intent.category.BROWSABLE"/>
+                  <data android:scheme="pofucloud" android:host="auth"/>
+                </intent-filter>
               </activity>
-              <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity"/>
-              <activity android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity" android:configChanges="orientation|screenSize"/>
             </application>
             <queries>
               <intent><action android:name="android.support.customtabs.action.CustomTabsService"/></intent>
+              <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
             </queries>
           </manifest>
+          X
+          cat > src/main/java/io/github/game5478/drive/MainActivity.java <<'X'
+          package io.github.game5478.drive;
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.content.ContentResolver;
+          import android.content.ContentUris;
+          import android.content.ContentValues;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.database.Cursor;
+          import android.graphics.Color;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.provider.MediaStore;
+          import android.util.Base64;
+          import android.view.View;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Toast;
+
+          import androidx.browser.customtabs.CustomTabColorSchemeParams;
+          import androidx.browser.customtabs.CustomTabsIntent;
+          import androidx.webkit.WebViewAssetLoader;
+
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          import java.io.ByteArrayOutputStream;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+
+          public class MainActivity extends Activity {
+            static final String HOST = "appassets.androidplatform.net";
+            static final String HOME = "https://" + HOST + "/assets/index.html";
+            WebView wv;
+            ValueCallback<Uri[]> fileCb;
+
+            @Override
+            protected void onCreate(Bundle saved) {
+              super.onCreate(saved);
+              wv = new WebView(this);
+              wv.setBackgroundColor(Color.WHITE);
+              setContentView(wv);
+              WebSettings s = wv.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setDatabaseEnabled(true);
+              s.setAllowFileAccess(false);
+              s.setAllowContentAccess(true);
+              s.setMediaPlaybackRequiresUserGesture(false);
+              s.setSupportMultipleWindows(false);
+              s.setJavaScriptCanOpenWindowsAutomatically(false);
+              s.setLoadWithOverviewMode(true);
+              s.setUseWideViewPort(true);
+              s.setUserAgentString(s.getUserAgentString() + " PofuCloudApp/" + BuildConfigVersion());
+              final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                  .setDomain(HOST)
+                  .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                  .build();
+              wv.setWebViewClient(new WebViewClient() {
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                  return loader.shouldInterceptRequest(req.getUrl());
+                }
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                  Uri u = req.getUrl();
+                  if (HOST.equals(u.getHost())) return false;
+                  String sc = u.getScheme();
+                  if ("blob".equals(sc) || "data".equals(sc)) return false;
+                  openExternal(u);
+                  return true;
+                }
+              });
+              wv.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                  if (fileCb != null) fileCb.onReceiveValue(null);
+                  fileCb = cb;
+                  Intent it;
+                  try { it = p.createIntent(); } catch (Exception e) { it = new Intent(Intent.ACTION_GET_CONTENT); it.setType("*/*"); }
+                  it.addCategory(Intent.CATEGORY_OPENABLE);
+                  if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) it.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                  try { startActivityForResult(Intent.createChooser(it, "選擇檔案"), 1); }
+                  catch (Exception e) { fileCb = null; return false; }
+                  return true;
+                }
+              });
+              wv.addJavascriptInterface(new Bridge(), "AndroidApp");
+              if (saved != null) wv.restoreState(saved);
+              if (!handleAuth(getIntent()) && saved == null) wv.loadUrl(HOME);
+            }
+
+            String BuildConfigVersion() {
+              try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "1"; }
+            }
+
+            @Override
+            protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); wv.saveState(out); }
+
+            @Override
+            protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleAuth(i); }
+
+            boolean handleAuth(Intent i) {
+              Uri d = i == null ? null : i.getData();
+              if (d == null || !"pofucloud".equals(d.getScheme())) return false;
+              String q = d.getEncodedQuery(), f = d.getEncodedFragment();
+              wv.loadUrl(HOME + (q != null ? "?" + q : "") + (f != null ? "#" + f : ""));
+              i.setData(null);
+              return true;
+            }
+
+            void openExternal(Uri u) {
+              try {
+                CustomTabsIntent ct = new CustomTabsIntent.Builder()
+                    .setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder().setToolbarColor(0xFF3B4CCA).build())
+                    .setShowTitle(true).build();
+                ct.launchUrl(this, u);
+              } catch (Exception e) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { toast("沒有可以開啟的瀏覽器"); }
+              }
+            }
+
+            void toast(final String m) { runOnUiThread(() -> Toast.makeText(this, m, Toast.LENGTH_LONG).show()); }
+
+            @Override
+            protected void onActivityResult(int req, int res, Intent data) {
+              super.onActivityResult(req, res, data);
+              if (req != 1 || fileCb == null) return;
+              Uri[] r = null;
+              if (res == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                  int n = data.getClipData().getItemCount();
+                  r = new Uri[n];
+                  for (int k = 0; k < n; k++) r[k] = data.getClipData().getItemAt(k).getUri();
+                } else if (data.getData() != null) r = new Uri[]{data.getData()};
+              }
+              fileCb.onReceiveValue(r);
+              fileCb = null;
+            }
+
+            @Override
+            public void onBackPressed() {
+              if (wv.canGoBack()) wv.goBack(); else super.onBackPressed();
+            }
+
+            boolean hasMedia() {
+              if (Build.VERSION.SDK_INT >= 33)
+                return checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
+                    || (Build.VERSION.SDK_INT >= 34 && checkSelfPermission("android.permission.READ_MEDIA_VISUAL_USER_SELECTED") == PackageManager.PERMISSION_GRANTED);
+              return checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+            }
+
+            class Bridge {
+              @JavascriptInterface public void openUrl(String url) { runOnUiThread(() -> openExternal(Uri.parse(url))); }
+              @JavascriptInterface public String versionCode() {
+                try { return String.valueOf(getPackageManager().getPackageInfo(getPackageName(), 0).versionCode); } catch (Exception e) { return "0"; }
+              }
+              @JavascriptInterface public boolean hasMediaPerm() { return hasMedia(); }
+              @JavascriptInterface public void requestMediaPerm() {
+                if (hasMedia()) return;
+                runOnUiThread(() -> {
+                  if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO}, 2);
+                  else requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 2);
+                });
+              }
+              @JavascriptInterface public String listMedia(boolean video) {
+                JSONArray out = new JSONArray();
+                if (!hasMedia()) return out.toString();
+                query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, out);
+                if (video) query(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, out);
+                return out.toString();
+              }
+              void query(Uri base, JSONArray out) {
+                String[] cols = Build.VERSION.SDK_INT >= 29
+                    ? new String[]{"_id", "_display_name", "_size", "date_modified", "mime_type", "relative_path"}
+                    : new String[]{"_id", "_display_name", "_size", "date_modified", "mime_type", "bucket_display_name"};
+                try (Cursor c = getContentResolver().query(base, cols, null, null, "date_modified DESC")) {
+                  if (c == null) return;
+                  int n = 0;
+                  while (c.moveToNext() && n++ < 20000) {
+                    JSONObject o = new JSONObject();
+                    long id = c.getLong(0);
+                    o.put("id", ContentUris.withAppendedId(base, id).toString());
+                    o.put("name", c.getString(1));
+                    o.put("size", c.getLong(2));
+                    o.put("mtime", c.getLong(3) * 1000L);
+                    o.put("mime", c.getString(4));
+                    String dir = c.getString(5);
+                    if (dir != null && !dir.endsWith("/")) dir = dir + "/";
+                    o.put("dir", dir == null ? "" : dir);
+                    out.put(o);
+                  }
+                } catch (Exception ignored) { }
+              }
+              @JavascriptInterface public String readMedia(String uri) {
+                try (InputStream in = getContentResolver().openInputStream(Uri.parse(uri))) {
+                  ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                  byte[] buf = new byte[65536]; int r;
+                  while ((r = in.read(buf)) > 0) bo.write(buf, 0, r);
+                  return Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
+                } catch (Exception e) { return ""; }
+              }
+              @JavascriptInterface public String saveFile(String name, String mime, String b64) {
+                try {
+                  byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                  String safe = name.replaceAll("[\\\\/:*?\"<>|]", "_");
+                  if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, safe);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/潑婦雲端總管");
+                    ContentResolver cr = getContentResolver();
+                    Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    try (OutputStream os = cr.openOutputStream(u)) { os.write(data); }
+                  } else {
+                    File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "潑婦雲端總管");
+                    if (!d.exists() && !d.mkdirs()) d = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                    try (FileOutputStream os = new FileOutputStream(new File(d, safe))) { os.write(data); }
+                  }
+                  return "已存到「下載/潑婦雲端總管」：" + safe;
+                } catch (Exception e) { return "儲存失敗：" + e.getMessage(); }
+              }
+            }
+          }
           X
       - name: 打包 APK
         working-directory: app
@@ -131,5 +386,5 @@ jobs:
           gh release create "apk-1.0.${{ github.run_number }}" PofuCloud-*.apk \
             --repo "${{ github.repository }}" \
             --title "潑婦雲端總管 手機版 APK 1.0.${{ github.run_number }}" \
-            --notes "Android 手機下載 PofuCloud APK 安裝（需要允許安裝不明來源的應用程式）。手機需要有 Chrome 瀏覽器。" \
+            --notes "Android 原生 App：下載 PofuCloud APK 安裝（需要允許安裝不明來源的應用程式）。App 會自動提示新版本。" \
             --latest=false

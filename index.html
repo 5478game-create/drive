@@ -473,6 +473,27 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   .ov .dlg{max-width:calc(100vw - 24px)}
 }
 #main .cards article.card header{cursor:pointer}
+/* 手機版：資料庫放最上面、三欄小圖示 */
+@media (max-width:640px){
+  #main .home{display:flex;flex-direction:column}
+  #main .home>*{order:9}
+  #main .home>h2{order:0}
+  #main .home>h2+p{order:1;margin-top:0}
+  #main .home>.anah{order:2;margin-top:4px}
+  #main .home>.achips{order:3}
+  #main .home>.htiles{order:4}
+  #main .home>.tiles{order:5;margin-top:14px}
+  .htiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .htile{grid-template-columns:1fr;justify-items:center;text-align:center;row-gap:4px;padding:12px 4px}
+  .htile .hic{grid-row:auto}
+  .htile b{font-size:14px}
+  .htile small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .achips{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+  .achips .hchip{flex:none}
+  .mbh{font-weight:700;margin:14px 0 8px;display:flex;gap:8px;align-items:baseline}
+  .mbh small{font-weight:400;color:var(--mute)}
+  .mblib .achips{margin-bottom:8px}
+}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -2417,13 +2438,19 @@ if(APP){document.documentElement.classList.add('in-app');setTimeout(()=>appCheck
 function mobAccs(){
   const o=document.createElement('div');o.className='ov';
   const row=a=>{const ok=tokOk(a.email),q=a.quota;return`<button class="hrow mbacc" data-mopen="${esc(a.email)}">${avatar(a)}<span class="hn"><b>${esc(dn(a))}</b><small>${esc(PROV[a.prov].name)}・${esc(a.mail)}</small><small class="${ok?'':'bad'}">${ok?(q&&q.limit?`剩 ${esc(fmtSize(Math.max(0,q.limit-q.usage)))}`:'已連線'):'需要重新連線（按這裡）'}</small></span><svg class="i"><use href="#i-chev"/></svg></button>`};
-  o.innerHTML=`<div class="dlg mbdlg"><h2>我的檔案</h2><p class="sfine">選一個雲端帳號，打開裡面的檔案。</p>
+  let hk=homeKey();
+  const lib=()=>`<div class="mblib"><div class="mbh">資料庫${S.accs.length?`<small>${esc(dn(acc(hk)||{}))}</small>`:''}</div>
+    ${S.accs.length>1?`<div class="achips">${S.accs.map(a=>`<button class="hchip${a.email===hk?' on':''}" data-mhk="${esc(a.email)}">${pbadge(PROV[a.prov])}${esc(dn(a))}</button>`).join('')}</div>`:''}
+    <div class="htiles mbtiles">${Object.entries(CATV).map(([k,v])=>`<button class="htile" data-mcat="${k}" style="--c:${v.c}"><span class="hic">${catIcon(k)}</span><b>${v.l}</b></button>`).join('')}</div></div>`;
+  o.innerHTML=`<div class="dlg mbdlg"><h2>我的檔案</h2><div data-mlib>${S.accs.length?lib():''}</div><div class="mbh">雲端帳號</div>
   <button class="hrow mbacc" data-mall><span class="pb big" style="background:var(--acc)"><svg class="i" style="color:#fff"><use href="#i-drive"/></svg></span><span class="hn"><b>所有雲端</b><small>把全部雲端的檔案放在一起看</small></span><svg class="i"><use href="#i-chev"/></svg></button>
   ${S.accs.map(row).join('')}
   <button class="hrow mbacc" data-a="addAcc"><span class="pb big" style="background:#8892a0"><svg class="i" style="color:#fff"><use href="#i-new"/></svg></span><span class="hn"><b>新增雲端帳號</b><small>Google、Dropbox、OneDrive、Box</small></span></button>
   <div class="row2"><button class="tb bd" data-r>關閉</button></div></div>`;
   o.addEventListener('click',e=>{
     const m=e.target.closest('[data-mopen]');if(m){o.remove();const k=m.dataset.mopen;if(tokOk(k)||canRefresh(k))openSec(k,'drive');else reconnect(k);return}
+    const hc=e.target.closest('[data-mhk]');if(hc){hk=hc.dataset.mhk;S.homeAcc=hk;o.querySelector('[data-mlib]').innerHTML=lib();return}
+    const mc=e.target.closest('[data-mcat]');if(mc){o.remove();if(!hk)return;if(!tokOk(hk)&&!canRefresh(hk)){reconnect(hk);return}openSec(hk,'cat:'+mc.dataset.mcat);return}
     if(e.target.closest('[data-mall]')){o.remove();document.querySelector('#nav [data-a="openAll"]')?.click();return}
     if(e.target.closest('[data-a="addAcc"]')){o.remove();return}
     if(e.target===o||e.target.closest('[data-r]'))o.remove()});

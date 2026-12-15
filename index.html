@@ -567,7 +567,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   const st=q.get('state')||h.get('state')||'';if(!/^app_/.test(st))return;
   const u='pofucloud://auth'+location.search+location.hash;
   document.documentElement.innerHTML='<head><meta name="viewport" content="width=device-width,initial-scale=1"><title>回到潑婦雲端總管</title></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:60px 20px;color:#223"><h2>登入完成</h2><p>正在回到「潑婦雲端總管」App…</p><p><a id="go" href="'+u.replace(/"/g,'&quot;')+'" style="display:inline-block;margin-top:16px;padding:14px 28px;background:#3B4CCA;color:#fff;border-radius:12px;text-decoration:none;font-size:18px">回到 App</a></p><p style="color:#888;font-size:13px">如果沒有自動回去，請按上面的按鈕</p></body>';
-  setTimeout(()=>{location.href=u},50);
+  setTimeout(()=>{location.href=u},50);setTimeout(()=>{const g=document.getElementById('go');if(g)g.textContent='按這裡回到 App'},1500);
   throw new Error('app-login-bounce');
 })();
 /* ================= 設定 ================= */
@@ -2433,6 +2433,8 @@ async function appCheckUpdate(manual){
     if(await ask({title:'有新版本',body:`潑婦雲端總管手機版有新版本 1.0.${n}（目前是 1.0.${cur}）。\n要下載更新嗎？下載完成後點一下檔案就能安裝。`,ok:'下載更新'}))APP.openUrl(as.browser_download_url);else LS.set('apkSkip',n);
   }catch{if(manual)toast('檢查更新失敗，請確認網路')}}
 if(APP){document.documentElement.classList.add('in-app');setTimeout(()=>appCheckUpdate(false),8000)}
+/* App 收到登入結果時，如果只改了網址的 # 部分，頁面不會重新載入：這裡補上重新載入，讓登入完成 */
+if(APP)addEventListener('hashchange',()=>{if(/(access_token|error)=/.test(location.hash))location.reload()});
 
 /* ================= 手機版介面：底部選單、帳號清單 ================= */
 function mobAccs(){

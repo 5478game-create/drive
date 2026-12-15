@@ -248,7 +248,7 @@ jobs:
               Uri d = i == null ? null : i.getData();
               if (d == null || !"pofucloud".equals(d.getScheme())) return false;
               String q = d.getEncodedQuery(), f = d.getEncodedFragment();
-              wv.loadUrl(HOME + (q != null ? "?" + q : "") + (f != null ? "#" + f : ""));
+              wv.loadUrl(HOME + "?applogin=" + System.currentTimeMillis() + (q != null ? "&" + q : "") + (f != null ? "#" + f : ""));
               i.setData(null);
               return true;
             }

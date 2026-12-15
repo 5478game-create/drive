@@ -454,6 +454,25 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .phdlg p.phm{margin:6px 0}
 .phdlg .lqlist{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
 .phdlg .row2{flex-wrap:wrap}
+/* 手機版 */
+.mbar{display:none}
+@media (max-width:640px){
+  .mbar{display:flex;border-top:1px solid var(--line);background:var(--panel,#fff);padding:4px 2px calc(4px + env(safe-area-inset-bottom));z-index:30}
+  .mbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mute);font:inherit;font-size:11px;padding:6px 0;border-radius:10px}
+  .mbar button:active{background:var(--line)}
+  .mbar .i{width:22px;height:22px}
+  header.top .tag{display:none}
+  header.top .brand{font-size:15px;white-space:nowrap}
+  header.top .tb{font-size:0;padding:7px 9px;gap:0}
+  header.top .tb .i{width:20px;height:20px}
+  #main .cards article.card header{cursor:pointer}
+  .mbdlg{max-height:85vh;overflow:auto}
+  .mbacc{width:100%;margin:6px 0;text-align:left}
+  .mbacc .hn{flex:1;min-width:0}
+  .mbacc small.bad{color:#d33}
+  .ov .dlg{max-width:calc(100vw - 24px)}
+}
+#main .cards article.card header{cursor:pointer}
 @media (max-width:900px){.body,.body.nodet{grid-template-columns:220px minmax(0,1fr)}.det{display:none}.thead,.row{grid-template-columns:minmax(0,1fr) 130px 90px 36px}.thead .cow,.row .ow{display:none}}
 @media (max-width:640px){
   .hamb{display:grid}.tag{display:none}
@@ -2393,6 +2412,43 @@ async function appCheckUpdate(manual){
     if(await ask({title:'有新版本',body:`潑婦雲端總管手機版有新版本 1.0.${n}（目前是 1.0.${cur}）。\n要下載更新嗎？下載完成後點一下檔案就能安裝。`,ok:'下載更新'}))APP.openUrl(as.browser_download_url);else LS.set('apkSkip',n);
   }catch{if(manual)toast('檢查更新失敗，請確認網路')}}
 if(APP){document.documentElement.classList.add('in-app');setTimeout(()=>appCheckUpdate(false),8000)}
+
+/* ================= 手機版介面：底部選單、帳號清單 ================= */
+function mobAccs(){
+  const o=document.createElement('div');o.className='ov';
+  const row=a=>{const ok=tokOk(a.email),q=a.quota;return`<button class="hrow mbacc" data-mopen="${esc(a.email)}">${avatar(a)}<span class="hn"><b>${esc(dn(a))}</b><small>${esc(PROV[a.prov].name)}・${esc(a.mail)}</small><small class="${ok?'':'bad'}">${ok?(q&&q.limit?`剩 ${esc(fmtSize(Math.max(0,q.limit-q.usage)))}`:'已連線'):'需要重新連線（按這裡）'}</small></span><svg class="i"><use href="#i-chev"/></svg></button>`};
+  o.innerHTML=`<div class="dlg mbdlg"><h2>我的檔案</h2><p class="sfine">選一個雲端帳號，打開裡面的檔案。</p>
+  <button class="hrow mbacc" data-mall><span class="pb big" style="background:var(--acc)"><svg class="i" style="color:#fff"><use href="#i-drive"/></svg></span><span class="hn"><b>所有雲端</b><small>把全部雲端的檔案放在一起看</small></span><svg class="i"><use href="#i-chev"/></svg></button>
+  ${S.accs.map(row).join('')}
+  <button class="hrow mbacc" data-a="addAcc"><span class="pb big" style="background:#8892a0"><svg class="i" style="color:#fff"><use href="#i-new"/></svg></span><span class="hn"><b>新增雲端帳號</b><small>Google、Dropbox、OneDrive、Box</small></span></button>
+  <div class="row2"><button class="tb bd" data-r>關閉</button></div></div>`;
+  o.addEventListener('click',e=>{
+    const m=e.target.closest('[data-mopen]');if(m){o.remove();const k=m.dataset.mopen;if(tokOk(k)||canRefresh(k))openSec(k,'drive');else reconnect(k);return}
+    if(e.target.closest('[data-mall]')){o.remove();document.querySelector('#nav [data-a="openAll"]')?.click();return}
+    if(e.target.closest('[data-a="addAcc"]')){o.remove();return}
+    if(e.target===o||e.target.closest('[data-r]'))o.remove()});
+  document.body.appendChild(o)}
+(()=>{const bar=document.createElement('div');bar.className='mbar';
+  bar.innerHTML=`<button data-mb="home"><svg class="i"><use href="#i-home"/></svg><span>主頁</span></button>
+  <button data-mb="files"><svg class="i"><use href="#i-drive"/></svg><span>我的檔案</span></button>
+  <button data-mb="up"><svg class="i"><use href="#i-upload"/></svg><span>上傳</span></button>
+  <button data-mb="photo"><svg class="i"><use href="#i-cloud"/></svg><span>照片備份</span></button>
+  <button data-mb="more"><svg class="i"><use href="#i-menu"/></svg><span>更多功能</span></button>`;
+  ($('#app')||document.body).appendChild(bar);
+  bar.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(!b)return;e.stopPropagation();const k=b.dataset.mb;$('#nav').classList.remove('open');
+    if(k==='home')document.querySelector('#nav [data-a="home"]')?.click();
+    else if(k==='files')mobAccs();
+    else if(k==='up')document.querySelector('.cmd [data-a="menuUpload"]')?.click();
+    else if(k==='photo')photoDlg();
+    else if(k==='more')$('#nav').classList.add('open')});
+})();
+/* 主頁面的帳號卡片：點一下就打開那個雲端的檔案 */
+document.addEventListener('click',e=>{const c=e.target.closest('#main .cards article.card');if(!c||e.target.closest('button,a,input,label,select'))return;
+  const k=c.querySelector('[data-safe]')?.dataset.safe||c.dataset.key;if(!k)return;if(tokOk(k)||canRefresh(k))openSec(k,'drive');else reconnect(k)});
+/* 側欄打開時，點旁邊就關起來；在側欄選了東西也自動關起來 */
+document.addEventListener('click',e=>{const n=$('#nav');if(!n.classList.contains('open')||innerWidth>900)return;
+  if(!e.target.closest('#nav')&&!e.target.closest('#hamb'))n.classList.remove('open');
+  else if(e.target.closest('#nav .nv[data-a],#nav [data-acc],#nav .tn'))setTimeout(()=>n.classList.remove('open'),150)});
 
 /* ================= 啟動 ================= */
 $('#setup').hidden=true;$('#app').hidden=false;applyTheme();
